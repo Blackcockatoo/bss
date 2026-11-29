@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  LEGACY_INLINE_SCRIPT_PAGES,
   buildContentSecurityPolicy,
   contentSecurityPolicyForPath,
   createCspNonce,
@@ -16,8 +15,17 @@ function directive(policy: string, name: string): string[] {
 
 const prod = { isDevelopment: false, mapsEnabled: false, frameAncestors: "'self'" } as const;
 
+const LEGACY_HTML_PAGES = [
+  "/geometry-sound.html",
+  "/moss60.html",
+  "/moss60-enhanced.html",
+  "/moss60-ultimate.html",
+  "/monkey-invaders.html",
+  "/alchemest.html",
+] as const;
+
 describe("content security policy", () => {
-  it("uses a nonce and no unsafe-inline/eval for app-route scripts in production", () => {
+  it("uses a nonce and no unsafe-inline/eval for scripts in production", () => {
     const { nonce, header } = contentSecurityPolicyForPath("/pet", prod);
     expect(nonce).toBeTruthy();
     const scriptSrc = directive(header, "script-src");
@@ -28,25 +36,31 @@ describe("content security policy", () => {
     expect(directive(header, "script-src-attr")).toEqual(["'none'"]);
   });
 
-  it("never allows cdnjs or any third-party script host by default", () => {
+  it("never allows cdnjs, Google Fonts, or any third-party script host by default", () => {
     for (const path of ["/", "/geometry-sound.html", "/moss60.html"]) {
       const { header } = contentSecurityPolicyForPath(path, prod);
       expect(header).not.toContain("cdnjs");
+      expect(header).not.toContain("fonts.googleapis.com");
+      expect(header).not.toContain("fonts.gstatic.com");
       for (const source of directive(header, "script-src")) {
         expect(source.startsWith("http")).toBe(false);
       }
     }
   });
 
-  it("gives the static legacy HTML pages an inline-only policy without a nonce", () => {
-    for (const path of LEGACY_INLINE_SCRIPT_PAGES) {
+  it("applies the same nonce policy to the static legacy HTML pages", () => {
+    for (const path of LEGACY_HTML_PAGES) {
       const { nonce, header } = contentSecurityPolicyForPath(path, prod);
-      expect(nonce).toBeNull();
-      expect(directive(header, "script-src")).toEqual(["'self'", "'unsafe-inline'"]);
+      expect(nonce).toBeTruthy();
+      expect(directive(header, "script-src")).toEqual(["'self'", `'nonce-${nonce}'`]);
+      expect(directive(header, "script-src-attr")).toEqual(["'none'"]);
     }
-    // Only exact paths qualify.
-    expect(contentSecurityPolicyForPath("/geometry-sound", prod).nonce).toBeTruthy();
-    expect(contentSecurityPolicyForPath("/x/geometry-sound.html", prod).nonce).toBeTruthy();
+  });
+
+  it("self-hosts fonts and styles; style-src still allows inline CSS", () => {
+    const header = buildContentSecurityPolicy({ ...prod, nonce: "abc" });
+    expect(directive(header, "font-src")).toEqual(["'self'", "data:"]);
+    expect(directive(header, "style-src")).toEqual(["'self'", "'unsafe-inline'"]);
   });
 
   it("mints a fresh, unguessable nonce per request", () => {
@@ -79,5 +93,8 @@ describe("content security policy", () => {
     expect(directive(maps, "script-src")).toEqual(
       expect.arrayContaining(["https://maps.googleapis.com", "https://forge.example"]),
     );
+    // Maps may use Google hosts for tiles and scripts, but not for fonts.
+    expect(directive(maps, "font-src")).not.toContain("https://fonts.gstatic.com");
+    expect(directive(maps, "style-src")).not.toContain("https://fonts.googleapis.com");
   });
 });

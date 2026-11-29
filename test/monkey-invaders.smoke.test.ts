@@ -3,14 +3,13 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const htmlPath = path.resolve(process.cwd(), 'public/monkey-invaders.html');
+const scriptPath = path.resolve(process.cwd(), 'public/games/monkey-invaders.js');
 const html = readFileSync(htmlPath, 'utf8');
-const scriptMatch = html.match(/<script>([\s\S]*)<\/script>/);
+const script = readFileSync(scriptPath, 'utf8');
 
-if (!scriptMatch) {
-  throw new Error('Could not locate the Monkey Invaders inline script.');
+if (!html.includes('src="/games/monkey-invaders.js"')) {
+  throw new Error('Could not locate the Monkey Invaders external script tag.');
 }
-
-const script = scriptMatch[1];
 const phoneHintDismissMatch = script.match(/const PHONE_HINT_DISMISS_MS = (\d+);/);
 
 if (!phoneHintDismissMatch) {
