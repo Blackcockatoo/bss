@@ -16,3 +16,7 @@ Used by `public/geometry-sound.html`, which pins them with `integrity`
 
 The npm `three` / `tone` dependencies in package.json are newer versions used
 by the React app; these legacy copies are only for the standalone page.
+
+Fonts used by the Geometry Sound and MOSS60 pages live in `fonts/` and
+are documented in `fonts/README.md`. They are self-hosted so the CSP
+does not allow `fonts.googleapis.com` or `fonts.gstatic.com`.

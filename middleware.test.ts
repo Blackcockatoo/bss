@@ -521,15 +521,19 @@ describe("content security policy header", () => {
     );
   });
 
-  it("keeps the legacy inline policy for static HTML toys", async () => {
+  it("applies the same nonce script policy to the static HTML toys", async () => {
     const { proxy } = await loadProxy("core");
     const { NextRequest: RuntimeNextRequest } = await import("next/server");
     const response = proxy(
       new RuntimeNextRequest("https://www.bluesnakestudios.com/geometry-sound.html"),
     );
     const csp = response.headers.get("content-security-policy") ?? "";
-    expect(csp).toMatch(/script-src 'self' 'unsafe-inline'/);
-    expect(csp).not.toContain("nonce-");
+    const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(csp).toContain("script-src-attr 'none'");
+    expect(csp).not.toContain("fonts.googleapis.com");
+    expect(csp).not.toContain("fonts.gstatic.com");
     expect(csp).not.toContain("cdnjs");
   });
 

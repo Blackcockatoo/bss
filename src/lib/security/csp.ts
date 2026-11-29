@@ -1,35 +1,26 @@
 /**
  * Content Security Policy for every response that passes through the proxy.
  *
- * App routes (everything React renders) get a strict, per-request nonce
- * policy: scripts run only if they come from this origin or carry the nonce
- * that Next.js stamps on its own inline bootstrap scripts. There is no
- * 'unsafe-inline' for scripts, so an injected <script> or inline handler is
- * refused by the browser.
+ * Every route gets a strict, per-request nonce policy: scripts run only if
+ * they come from this origin or carry the nonce that Next.js stamps on its
+ * own inline bootstrap scripts. There is no 'unsafe-inline' for scripts, so
+ * an injected <script> or inline handler is refused by the browser.
  *
- * The standalone legacy HTML toys in /public (Geometry Sound, MOSS60 classic,
- * Monkey Invaders, Alchemest) are plain static files with inline <script>
- * blocks and onclick= attributes. A static file cannot receive a per-request
- * nonce, so those exact paths keep a narrower legacy policy that still allows
- * inline script but no third-party script host at all.
+ * The standalone legacy HTML toys in /public (Geometry Sound, MOSS60,
+ * Monkey Invaders, Alchemest) load only same-origin scripts and have no
+ * inline handlers, so they share this policy. They do not need the nonce
+ * themselves; 'self' is enough for their <script src> tags.
  *
  * Styles keep 'unsafe-inline': React `style={}` props, framer-motion and
  * Next's injected styles write inline style attributes, which a nonce cannot
  * cover. Style injection cannot run script, so the XSS protection comes from
  * script-src.
+ *
+ * Fonts are served from this origin (`public/vendor/fonts`). The policy does
+ * not allow fonts.googleapis.com or fonts.gstatic.com.
  */
 
 export const CSP_NONCE_HEADER = "x-nonce";
-
-/** Static HTML pages in /public that rely on inline script. */
-export const LEGACY_INLINE_SCRIPT_PAGES: ReadonlySet<string> = new Set([
-  "/geometry-sound.html",
-  "/moss60.html",
-  "/moss60-enhanced.html",
-  "/moss60-ultimate.html",
-  "/monkey-invaders.html",
-  "/alchemest.html",
-]);
 
 const DEFAULT_MAPS_FORGE_URL = "https://forge.butterfly-effect.dev";
 
@@ -49,7 +40,7 @@ function toOrigin(value: string | undefined): string | null {
 }
 
 export type CspOptions = {
-  /** Per-request nonce; omit for the legacy static-page policy. */
+  /** Per-request nonce. */
   nonce?: string | null;
   isDevelopment?: boolean;
   mapsEnabled?: boolean;
@@ -80,13 +71,11 @@ export function buildContentSecurityPolicy(options: CspOptions = {}): string {
   const scriptSrc = new Set<string>(["'self'"]);
   if (nonce) {
     scriptSrc.add(`'nonce-${nonce}'`);
-  } else {
-    scriptSrc.add("'unsafe-inline'");
   }
   // React's dev build uses eval for error overlays and stack reconstruction.
   if (isDevelopment) scriptSrc.add("'unsafe-eval'");
 
-  const styleSrc = new Set(["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"]);
+  const styleSrc = new Set(["'self'", "'unsafe-inline'"]);
   const imgSrc = new Set(["'self'", "data:", "blob:"]);
   // The app only talks to its own origin (API routes, Vercel Analytics at
   // /_vercel/insights, the Field Mode offline pack). `next dev` needs a
@@ -96,7 +85,7 @@ export function buildContentSecurityPolicy(options: CspOptions = {}): string {
     connectSrc.add("ws:");
     connectSrc.add("wss:");
   }
-  const fontSrc = new Set(["'self'", "data:", "https://fonts.gstatic.com"]);
+  const fontSrc = new Set(["'self'", "data:"]);
 
   if (mapsEnabled) {
     if (mapsForgeOrigin) {
@@ -113,9 +102,9 @@ export function buildContentSecurityPolicy(options: CspOptions = {}): string {
   return [
     "default-src 'self'",
     `script-src ${Array.from(scriptSrc).join(" ")}`,
-    // Inline event-handler attributes (onclick=) are never allowed on app
-    // routes, even if a nonce leaks.
-    ...(nonce ? ["script-src-attr 'none'"] : []),
+    // Inline event-handler attributes (onclick=) are never allowed, even if a
+    // nonce leaks.
+    "script-src-attr 'none'",
     `style-src ${Array.from(styleSrc).join(" ")}`,
     `img-src ${Array.from(imgSrc).join(" ")}`,
     "media-src 'self' blob:",
@@ -138,21 +127,14 @@ export function createCspNonce(): string {
   return btoa(binary);
 }
 
-export function isLegacyInlineScriptPage(pathname: string): boolean {
-  return LEGACY_INLINE_SCRIPT_PAGES.has(pathname);
-}
-
 /**
- * The policy for one request. Returns the nonce (or null for the legacy
- * static pages) and the header value to send.
+ * The policy for one request. Returns the nonce and the header value to send.
  */
 export function contentSecurityPolicyForPath(
   pathname: string,
   options: Omit<CspOptions, "nonce"> = cspOptionsFromEnv(),
 ): { nonce: string | null; header: string } {
-  if (isLegacyInlineScriptPage(pathname)) {
-    return { nonce: null, header: buildContentSecurityPolicy({ ...options, nonce: null }) };
-  }
+  void pathname;
   const nonce = createCspNonce();
   return { nonce, header: buildContentSecurityPolicy({ ...options, nonce }) };
 }

@@ -4,10 +4,13 @@
  *
  * Loads key routes against a running production server (`npm run build &&
  * npm run start -- -p 3001`), and fails if:
- *  - a response lacks the expected CSP (nonce on app routes, no cdnjs);
+ *  - a response lacks the expected CSP (nonce on every route, no cdnjs,
+ *    no Google Font hosts);
  *  - the browser reports any CSP violation (console or
  *    `securitypolicyviolation` event, in any frame);
- *  - a page throws an uncaught error.
+ *  - a page throws an uncaught error;
+ *  - a legacy static HTML toy logs a console error, requests a Google
+ *    domain, or fails to load its same-origin scripts or fonts.
  *
  * Usage: node scripts/csp-smoke.mjs [baseUrl]
  */
@@ -28,15 +31,40 @@ const ROUTES = [
   { path: "/legal/privacy", nonce: true },
   { path: "/arcade", nonce: true },
   { path: "/geometry-sound", nonce: true, frame: "/geometry-sound.html", expectFrameGlobals: ["THREE", "Tone"] },
-  { path: "/geometry-sound.html", nonce: false, expectGlobals: ["THREE", "Tone"] },
-  { path: "/moss60-ultimate.html", nonce: false },
   { path: "/alchemest", nonce: true },
+  {
+    path: "/geometry-sound.html",
+    nonce: true,
+    legacy: true,
+    expectGlobals: ["THREE", "Tone"],
+    expectFonts: ["Inter", "Cinzel"],
+  },
+  { path: "/moss60.html", nonce: true, legacy: true, expectFonts: ["Orbitron", "Share Tech Mono", "JetBrains Mono"] },
+  { path: "/moss60-enhanced.html", nonce: true, legacy: true, expectFonts: ["Orbitron", "Share Tech Mono"] },
+  { path: "/moss60-ultimate.html", nonce: true, legacy: true, expectFonts: ["Orbitron", "Share Tech Mono"] },
+  { path: "/monkey-invaders.html", nonce: true, legacy: true },
+  { path: "/alchemest.html", nonce: true, legacy: true },
 ];
 
 const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
 ];
+
+function isGoogleHost(hostname) {
+  const host = hostname.toLowerCase();
+  const exact = new Set([
+    "google.com",
+    "googleapis.com",
+    "gstatic.com",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "doubleclick.net",
+    "googleadservices.com",
+  ]);
+  if (exact.has(host)) return true;
+  return [...exact].some((domain) => host.endsWith(`.${domain}`));
+}
 
 const failures = [];
 const report = [];
@@ -62,14 +90,38 @@ try {
       });
       const page = await context.newPage();
       const consoleCsp = [];
+      const consoleErrors = [];
       const pageErrors = [];
+      const googleRequests = [];
+      const failedRequests = [];
       page.on("console", (msg) => {
         const text = msg.text();
         if (/content security policy|Content-Security-Policy|violates the following/i.test(text)) {
           consoleCsp.push(text);
         }
+        if (msg.type() === "error") consoleErrors.push(text);
       });
       page.on("pageerror", (error) => pageErrors.push(String(error?.message || error)));
+      page.on("request", (request) => {
+        try {
+          const host = new URL(request.url()).hostname;
+          if (isGoogleHost(host)) googleRequests.push(request.url());
+        } catch {
+          /* ignore invalid URLs */
+        }
+      });
+      page.on("requestfailed", (request) => {
+        const url = request.url();
+        if (url.startsWith(base) || url.startsWith("/")) {
+          failedRequests.push(`${url} (${request.failure()?.errorText || "failed"})`);
+        }
+      });
+      page.on("response", (response) => {
+        const url = response.url();
+        if ((url.startsWith(base) || url.startsWith("/")) && response.status() >= 400) {
+          failedRequests.push(`${url} (${response.status()})`);
+        }
+      });
 
       const label = `${viewport.name} ${route.path}`;
       const response = await page.goto(`${base}${route.path}`, { waitUntil: "load", timeout: 60000 });
@@ -79,6 +131,9 @@ try {
       const nonce = /'nonce-([^']+)'/.exec(csp)?.[1] || null;
       if (!csp) failures.push(`${label}: no Content-Security-Policy header`);
       if (csp.includes("cdnjs")) failures.push(`${label}: CSP still allows cdnjs`);
+      if (csp.includes("fonts.googleapis.com") || csp.includes("fonts.gstatic.com")) {
+        failures.push(`${label}: CSP still allows Google Font hosts`);
+      }
       if (route.nonce) {
         if (!nonce) failures.push(`${label}: expected a nonce in script-src`);
         if (/script-src[^;]*'unsafe-inline'/.test(csp)) failures.push(`${label}: script-src allows 'unsafe-inline'`);
@@ -106,9 +161,22 @@ try {
         }
       }
 
+      if (route.expectFonts?.length) {
+        await page.evaluate(() => document.fonts.ready);
+        for (const family of route.expectFonts) {
+          const loaded = await page.evaluate((name) => document.fonts.check(`16px "${name}"`), family);
+          if (!loaded) failures.push(`${label}: font family "${family}" did not load`);
+        }
+      }
+
       const violations = await page.evaluate(() => window.__cspViolations || []);
       for (const v of [...violations, ...consoleCsp]) failures.push(`${label}: CSP violation: ${v}`);
       for (const e of pageErrors) failures.push(`${label}: page error: ${e}`);
+      if (route.legacy) {
+        for (const e of consoleErrors) failures.push(`${label}: console error: ${e}`);
+        for (const url of failedRequests) failures.push(`${label}: failed request: ${url}`);
+      }
+      for (const url of googleRequests) failures.push(`${label}: request to Google domain: ${url}`);
 
       report.push({
         route: label,
@@ -117,6 +185,8 @@ try {
         nonce: Boolean(nonce),
         violations: violations.length + consoleCsp.length,
         pageErrors: pageErrors.length,
+        consoleErrors: consoleErrors.length,
+        googleRequests: googleRequests.length,
       });
       await page.close();
       await context.close();
@@ -131,4 +201,4 @@ if (failures.length) {
   console.error(`\nCSP smoke FAILED (${failures.length}):\n- ${failures.join("\n- ")}`);
   process.exit(1);
 }
-console.log("\nCSP smoke passed: no CSP violations or page errors on any route.");
+console.log("\nCSP smoke passed: no CSP violations, page errors, or Google-domain requests on any route.");

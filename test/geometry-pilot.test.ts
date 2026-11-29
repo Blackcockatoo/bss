@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GEOMETRY_PILOT_KEY } from '../src/lib/games/geometryPilot';
 
 const source = readFileSync('public/games/geometry-pilot.js', 'utf8');
-const html = readFileSync('public/monkey-invaders.html', 'utf8');
+const game = readFileSync('public/games/monkey-invaders.js', 'utf8');
 const global = new Function('window', source + '; return window.MetaPetGeometryPilot;')({});
 
 describe('Monkey Invaders geometry pilot', () => {
@@ -31,12 +31,12 @@ describe('Monkey Invaders geometry pilot', () => {
     expect(button.textContent).toBe('Pilot: Monkey');
   });
   it('runs the real player draw path with the geometry pilot and shared weapon effects', () => {
-    const start=html.indexOf('        function drawMonkey(');
-    const end=html.indexOf('        function drawAlien(', start);
+    const start=game.indexOf('        function drawMonkey(');
+    const end=game.indexOf('        function drawAlien(', start);
     const monkey={width:60,height:60,powerups:{bazooka:true}};
     const context=Object.fromEntries(['save','translate','scale','fillRect','beginPath','arc','fill','restore'].map(name=>[name,vi.fn()]));
     const pilot={draw:vi.fn(()=>true)};
-    const draw=new Function('ctx','monkey','geometryPilot', 'return ('+html.slice(start,end).trim()+');')(context,monkey,pilot);
+    const draw=new Function('ctx','monkey','geometryPilot', 'return ('+game.slice(start,end).trim()+');')(context,monkey,pilot);
     draw(100,200,true);
     expect(pilot.draw).toHaveBeenCalledWith(context,-40,-40,80,80);
     expect(context.scale).toHaveBeenCalledWith(-1,1);
