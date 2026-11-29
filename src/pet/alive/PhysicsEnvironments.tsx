@@ -17,6 +17,7 @@ const rooms = {
 
 const button = "min-h-11 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 hover:border-cyan-300 aria-pressed:border-cyan-300 aria-pressed:bg-cyan-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-50";
 const range = "h-11 w-full accent-cyan-300";
+const MAX_FRAME_DELTA = .5;
 
 function eventBetween(setup: PhysicsSetup, before: PhysicsFrame, after: PhysicsFrame, playful: boolean) {
   switch (setup.scene) {
@@ -52,7 +53,7 @@ export function PhysicsEnvironments({ director }: { director: Director }) {
     let stillSteps = 0;
 
     function tick(now: number) {
-      const delta = last !== undefined ? Math.min((now - last) / 1000, .05) : PHYSICS_STEP;
+      const delta = last !== undefined ? Math.min((now - last) / 1000, MAX_FRAME_DELTA) : PHYSICS_STEP;
       last = now;
       elapsed += delta;
       const steps = Math.min(budget, reduced ? budget : Math.floor(elapsed / PHYSICS_STEP));
