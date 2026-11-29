@@ -33,3 +33,21 @@ describe("Check-in", () => {
     expect(screen.getByRole("button", { name: "Start check-in" })).toBeVisible();
   });
 });
+
+it("lets the player choose comfort, then leads a three-beat exchange", () => {
+  const onCue = vi.fn();
+  render(<MoodCheckIn onCue={onCue} />);
+  tap("Rough day");
+  expect(onCue).toHaveBeenLastCalledWith(expect.objectContaining({ expression: "hug" }));
+  tap("Continue");
+  tap("Hang out with my pet");
+  tap("Tap a beat (0/3)");
+  tap("Tap a beat (1/3)");
+  tap("Tap a beat (2/3)");
+  expect(screen.getByRole("status")).toHaveTextContent(/echoes all three beats/);
+  expect(onCue).toHaveBeenLastCalledWith(expect.objectContaining({ expression: "dance" }));
+  tap("Sit together");
+  expect(onCue).toHaveBeenLastCalledWith(expect.objectContaining({ expression: "peace" }));
+  tap("Done for now");
+  expect(onCue).toHaveBeenLastCalledWith(null);
+});

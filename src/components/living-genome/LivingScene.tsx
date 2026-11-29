@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/lib/store';
 import { usePetRegistryStore } from '@/lib/registry';
 import './living-genome.css';
+import { ScenePerformance } from "@/pet/alive/AliveContext";
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import type { PetMovementPreset } from '../SriYantraPetEngine';
 
 const Companion = dynamic(() => import('../PetRuntimeStage').then(m => m.PetRuntimeStage), {
@@ -15,7 +17,7 @@ const Companion = dynamic(() => import('../PetRuntimeStage').then(m => m.PetRunt
 const Geometry = dynamic(() => import('../GeometryAvatarRenderer').then(module => module.GeometryAvatarRenderer), { ssr: false, loading: () => <p role="status">Preparing geometry…</p> });
 
 /** Reuses the canonical renderer, including the active genome, body and cosmetics. */
-export function LivingCompanion({ geometry = false, movement }: { geometry?: boolean; movement?: PetMovementPreset } = {}) {
+export function LivingCompanion({ geometry = false, movement, cue }: { geometry?: boolean; movement?: PetMovementPreset; cue?: SceneCue | null } = {}) {
   const petType = useStore(state => state.petType);
   const showGeometry = geometry || petType === 'geometry';
   const container = useRef<HTMLElement>(null);
@@ -31,8 +33,9 @@ export function LivingCompanion({ geometry = false, movement }: { geometry?: boo
     return () => { observer.disconnect(); document.removeEventListener('visibilitychange', updatePage); };
   }, []);
   const name = usePetRegistryStore(s => s.activeRecord?.name) ?? 'Your Pet';
+  const sprite = !pageVisible ? null : showGeometry ? <Geometry animated={visible} movement={movement} compact showPersonality={false} /> : visible ? <Companion compact /> : null;
   return <figure ref={container} className="living-companion" aria-label={name}>
-    <div className={`living-companion-form ${showGeometry ? "living-geometry-form" : ""}`} aria-hidden="true" inert>{pageVisible ? showGeometry ? <Geometry animated={visible} movement={movement} compact showPersonality={false} /> : visible ? <Companion compact /> : null : null}</div>
+    <div className={`living-companion-form ${showGeometry ? "living-geometry-form" : ""}`} aria-hidden="true" inert>{cue === undefined ? sprite : <ScenePerformance form={showGeometry ? "geometry" : petType} cue={pageVisible && visible ? cue : null}>{sprite}</ScenePerformance>}</div>
     <figcaption>{name}</figcaption>
   </figure>;
 }

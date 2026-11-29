@@ -29,9 +29,17 @@ import {
   type StatusCondition,
 } from '@/lib/battle';
 
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import type { PetMovementPreset } from './SriYantraPetEngine';
 
 type Phase = 'idle' | 'opponentSelect' | 'battling' | 'result';
+
+const battleExpressions: Record<(typeof RELAY_MOVES)[number]["name"], SceneCue> = {
+  Strike: { expression: "brave", description: "Your pet surges toward the Warden’s core." },
+  Guard: { expression: "focus", description: "Your pet braces beside you and gathers a charge." },
+  Shift: { expression: "blue-streak", description: "Your pet darts sideways." },
+  Sync: { expression: "resonance", description: "Your pet meets your timing with a paired pulse." },
+};
 
 const STATUS_COLORS: Record<StatusCondition, string> = {
   Phased:       'text-indigo-300 bg-indigo-900/50',
@@ -106,6 +114,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
   const reduceMotion = useReducedMotion();
   const companionName = usePetRegistryStore(s => s.activeRecord?.name) ?? 'Your Pet';
   const turnLock = useRef(false);
+  const [cue, setCue] = useState<SceneCue | null>(null);
   const [movement, setMovement] = useState<PetMovementPreset>('shuffle');
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -137,6 +146,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
     setMovement("shuffle");
     setResolving(false);
     setSelectedMove(null);
+    setCue(relay ? { expression: "ready", description: "Your pet takes its place beside you." } : null);
     setTurn(0);
     setSyncReady(false);
     setOpponent(opponentName);
@@ -196,6 +206,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
     );
 
     setResolving(true);
+    if (relayAction) setCue({ ...battleExpressions[relayAction] });
 
     const outcome = executeTurn({
       playerName: companionName,
@@ -249,9 +260,17 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
         setResultMsg(won
           ? `Victory! ${opponent} yielded to your resonance!`
           : `Defeated! ${opponent} was too strong — rest and return.`);
+        if (relay) setCue(won
+          ? { expression: "high-five", description: "Your pet turns back to you for a victory high five." }
+          : { expression: "peace", description: "Your pet shakes it off and stays beside you." });
         setPhase('result');
       }
 
+      if (relay && !outcome.battleOver) {
+        if (relayAction === "Guard") setCue({ expression: "shimmer", description: "Your pet’s aura brightens. Sync is ready." });
+        else if (relayAction === "Shift" && oppMove.name === "Mirror Beam") setCue({ expression: "cheer", description: "Your pet glances back. You both cleared the beam." });
+        else if (outcome.playerHpAfter < playerHp) setCue({ expression: "wobbly", description: "Your pet recoils, then finds its balance." });
+      }
       if (reactionTimer.current) clearTimeout(reactionTimer.current);
       setMovement(outcome.battleOver ? (outcome.winner === 'player' ? 'dance' : 'lotus') : 'shuffle');
       turnLock.current = false;
@@ -395,7 +414,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
 
         </div>
         <div className={relay ? "living-arena relay-arena" : "living-arena"} data-warning={incoming?.name === "Mirror Beam" && !resolving} data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0} style={relay ? undefined : { backgroundImage: `radial-gradient(ellipse at 75% 55%, ${TYPE_COLORS[opponentType]}22, transparent 65%)` }}>
-          <LivingCompanion movement={reduceMotion ? "idle" : movement} />
+          <LivingCompanion movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} />
           {resolving && <div className="living-damage" aria-hidden="true"><span>{damage.player > 0 ? `−${damage.player} HP` : ''}</span><span>{damage.opponent > 0 ? `−${damage.opponent} HP` : ''}</span></div>}
           <figure className="living-rival" aria-label={`${opponent} ${opponentType} signal`}>
             <svg viewBox="0 0 160 160" role="img" aria-label={`${opponentType} opponent sigil`}>
@@ -413,6 +432,10 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
           </figure>
         </div>
         {incoming && !resolving && <p role="status" className="rounded-lg border border-rose-300/50 bg-rose-950/70 px-3 py-2 font-semibold text-rose-100">{incoming.name === 'Mirror Beam' ? 'Beam incoming · Shift to evade' : 'Wide pulse incoming · Guard to charge Sync'}</p>}
+        {relay && <p role="status" className="text-sm text-cyan-100">{cue?.description}</p>}
+        {relay && !resolving && <Button variant="ghost" onClick={() => setCue(incoming?.name === "Mirror Beam"
+          ? { expression: "focus", description: "Your pet tracks the narrow beam. Shift can clear its path." }
+          : { expression: "ready", description: "Your pet braces for the wide pulse. Guard can charge Sync." })}>Read the Warden together</Button>}
         <p className="text-xs text-slate-300" aria-live="polite">{battleLog.filter(line => line !== '─────────').slice(-1)[0]}</p>
         <details><summary>Battle history &amp; type guide</summary>
           <p className="text-xs text-slate-300 pb-2">Type affects damage. Move uses (PP) are spent once per turn. Status effects and effectiveness appear in the history.</p>
@@ -478,8 +501,12 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
       <div className={`text-2xl font-bold ${resultMsg.startsWith('Victory') ? 'text-emerald-300' : 'text-rose-300'}`}>
         {resultMsg.startsWith('Victory') ? '🏆 Victory!' : '💀 Defeated'}
       </div>
-      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion movement={reduceMotion ? "idle" : movement} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
+      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
       <p className="text-sm text-zinc-400" role="status">{resultMsg}</p>
+      {relay && <p className="text-sm text-cyan-100" role="status">{cue?.description}</p>}
+      {relay && resultMsg.startsWith("Victory") && <Button variant="ghost" onClick={() => setCue({
+        expression: "high-five", description: "Your pet gives you another victory high five.",
+      })}>Victory high five</Button>}
       {!relay && <GeometryArcadeLauncher scene={sceneRef} />}
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Button onClick={() => startBattle(opponent)} variant="outline" className="gap-2">

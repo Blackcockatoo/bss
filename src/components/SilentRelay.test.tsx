@@ -23,3 +23,16 @@ it.each([
   render(<Flight />);
   expect(screen.getByText(/Pulse Scanner online/)).toBeVisible();
 });
+
+it("lets the pet show a clue again after a missed lane", () => {
+  render(<Flight />);
+  const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+  press(/^Drift/);
+  press("Right");
+  expect(screen.getByText(/wobbles, then steadies/)).toBeVisible();
+  press("Ask your pet for a clue");
+  expect(screen.getByText(/looks toward the left gap/)).toBeVisible();
+  press("Left");
+  press("Ask your pet for a clue");
+  expect(screen.getByText(/looks toward the right gap/)).toBeVisible();
+});

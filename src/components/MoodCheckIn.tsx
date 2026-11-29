@@ -4,10 +4,25 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Moon, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import { LivingCompanion } from "./living-genome/LivingScene";
 
-const moods = ["Pretty good", "Okay", "A bit off", "Rough day", "Hard to tell"];
-const feelings = ["Tired", "Worried", "Frustrated", "Excited", "Sad", "Full of energy"];
+const moods = {
+  "Pretty good": { expression: "happy", description: "Your pet perks up and leans in." },
+  "Okay": { expression: "hello", description: "Your pet gives you a small wave." },
+  "A bit off": { expression: "peace", description: "Your pet settles beside you.", intensity: .55 },
+  "Rough day": { expression: "hug", description: "Your pet moves closer and goes still.", intensity: .55 },
+  "Hard to tell": { expression: "curious", description: "Your pet tilts its head and waits.", intensity: .65 },
+} satisfies Record<string, SceneCue>;
+const greeting: SceneCue = { expression: "hello", description: "Your pet is here with you." };
+const feelings = {
+  Tired: { expression: "peace", description: "Your pet lets its shoulders drop, ready for a slower pace.", intensity: .5 },
+  Worried: { expression: "focus", description: "Your pet grows still and gives you its attention.", intensity: .55 },
+  Frustrated: { expression: "ready", description: "Your pet plants itself beside you.", intensity: .6 },
+  Excited: { expression: "cheer", description: "Your pet springs up with a cheer." },
+  Sad: { expression: "hug", description: "Your pet curls up beside you.", intensity: .55 },
+  "Full of energy": { expression: "dance", description: "Your pet breaks into a little dance." },
+} satisfies Record<string, SceneCue>;
 const options = [
   ["Hang out with my pet", "Take as long as you like. Your pet is here with you."],
   ["Take a quiet minute", "Look away from the screen or settle somewhere comfortable. Come back when you’re ready."],
@@ -16,12 +31,15 @@ const options = [
 const button = "inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200/40 bg-slate-950/85 px-3 py-2 text-center text-sm font-semibold text-white hover:border-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200";
 const promptKey = "metapet:check-in-prompt";
 
-export function MoodCheckIn({ daily = false, showCompanion = true, className }: {
+export function MoodCheckIn({ daily = false, showCompanion = true, className, onCue }: {
   daily?: boolean;
   showCompanion?: boolean;
   className?: string;
+  onCue?: (cue: SceneCue | null) => void;
 }) {
   const [step, setStep] = useState<"closed" | "mood" | "feelings" | "choice" | "response">(daily ? "closed" : "mood");
+  const [cue, setCue] = useState<SceneCue | null>(null);
+  const [beat, setBeat] = useState(0);
   const [mood, setMood] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [response, setResponse] = useState("");
@@ -53,7 +71,22 @@ export function MoodCheckIn({ daily = false, showCompanion = true, className }: 
     setStep(next);
   }
 
+  function react(next: SceneCue | null) {
+    setCue(next);
+    onCue?.(next);
+  }
+
+  function echoBeat() {
+    const next = beat + 1;
+    setBeat(next === 3 ? 0 : next);
+    react(next === 3
+      ? { expression: "dance", description: "Your pet echoes all three beats and finishes with a flourish." }
+      : { expression: "resonance", description: `Your pet catches beat ${next} of 3.`, intensity: .55 });
+  }
+
   function reset(next: typeof step) {
+    react(null);
+    setBeat(0);
     setMood("");
     setPicked([]);
     setResponse("");
@@ -71,25 +104,33 @@ export function MoodCheckIn({ daily = false, showCompanion = true, className }: 
   return (
     <section aria-labelledby={id} className={cn("metapet-checkin overflow-hidden rounded-2xl border border-indigo-300/30 p-4 text-white sm:p-6", className)} data-quiet={response === options[1][0]}>
       <h2 id={id} ref={title} tabIndex={-1} className="text-lg font-bold">{heading}</h2>
-      {showCompanion && step !== "closed" && response !== options[1][0] && <LivingCompanion movement={mood === "Pretty good" ? "wave" : "idle"} />}
-      {step === "closed" && <button type="button" className={cn(button, "mt-3")} onClick={() => go("mood")}><Moon aria-hidden="true" className="mr-2 size-4" />Start check-in</button>}
+      {showCompanion && step !== "closed" && response !== options[1][0] && <LivingCompanion cue={cue} movement="idle" />}
+      {step === "closed" && <button type="button" className={cn(button, "mt-3")} onClick={() => { react(greeting); go("mood"); }}><Moon aria-hidden="true" className="mr-2 size-4" />Start check-in</button>}
       {step === "mood" && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {moods.map(label => <button type="button" key={label} className={button} onClick={() => { setMood(label); go("feelings"); }}>{label}</button>)}
-          <button type="button" className={button} onClick={() => go("choice")}>Skip question</button>
+          {Object.entries(moods).map(([label, reaction]) => <button type="button" key={label} className={button} onClick={() => { setMood(label); react(reaction); go("feelings"); }}>{label}</button>)}
+          <button type="button" className={button} onClick={() => { react(null); go("choice"); }}>Skip question</button>
         </div>
       )}
       {step === "feelings" && <>
         <p className="mt-2 text-sm text-slate-200">Pick up to two, or continue.</p>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {feelings.map(label => <button type="button" key={label} aria-pressed={picked.includes(label)} disabled={picked.length === 2 && !picked.includes(label)} className={cn(button, "aria-pressed:border-cyan-200 aria-pressed:bg-cyan-950 disabled:opacity-50")} onClick={() => setPicked(previous => previous.includes(label) ? previous.filter(value => value !== label) : [...previous, label].slice(0, 2))}>{label}</button>)}
+          {Object.entries(feelings).map(([label, reaction]) => <button type="button" key={label} aria-pressed={picked.includes(label)} disabled={picked.length === 2 && !picked.includes(label)} className={cn(button, "aria-pressed:border-cyan-200 aria-pressed:bg-cyan-950 disabled:opacity-50")} onClick={() => {
+            const selected = picked.includes(label);
+            setPicked(selected ? picked.filter(value => value !== label) : [...picked, label].slice(0, 2));
+            react(selected ? null : reaction);
+          }}>{label}</button>)}
           <button type="button" className={button} onClick={() => go("choice")}>Continue</button>
         </div>
       </>}
       {step === "choice" && <>
         {mood && <p className="mt-2 text-sm text-slate-200">You picked {["“" + mood + "”", ...picked.map(feeling => feeling.toLowerCase())].join(" · ")}.</p>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {options.map(([label]) => <button type="button" key={label} className={button} onClick={() => { setResponse(label); go("response"); }}>{label}</button>)}
+          {options.map(([label]) => <button type="button" key={label} className={button} onClick={() => { setBeat(0); setResponse(label);
+            react(label === options[0][0] ? { expression: "peace", description: "Your pet settles in and waits for your cue." }
+              : label === options[2][0] ? { expression: "focus", description: "Your pet sits with you while you find the words.", intensity: .55 }
+              : null);
+            go("response"); }}>{label}</button>)}
           <Link href="/app/activities?tab=vimana" className={button}>Go flying</Link>
           <Link href="/app/battle" className={button}>Try a battle</Link>
           <Link href="/app/activities?tab=games" className={button}><Sparkles aria-hidden="true" className="mr-2 size-4" />Play a game</Link>
@@ -97,8 +138,14 @@ export function MoodCheckIn({ daily = false, showCompanion = true, className }: 
       </>}
       {step === "response" && <>
         <p className="mt-3 max-w-prose text-sm text-slate-100">{options.find(([label]) => label === response)?.[1]}</p>
-        <button type="button" className={cn(button, "mt-3")} onClick={() => { setResponse(""); go("choice"); }}>Choose something else</button>
+        {response === options[0][0] && <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className={button} onClick={() => { setBeat(0); react({ expression: "high-five", description: "Your pet reaches up for a high five." }); }}>High five</button>
+          <button type="button" className={button} onClick={echoBeat}>Tap a beat ({beat}/3)</button>
+          <button type="button" className={button} onClick={() => { setBeat(0); react({ expression: "peace", description: "Your pet settles into a quiet rest beside you.", intensity: .5 }); }}>Sit together</button>
+        </div>}
+        <button type="button" className={cn(button, "mt-3")} onClick={() => { react(null); setResponse(""); go("choice"); }}>Choose something else</button>
       </>}
+      <p role="status" className="mt-2 text-sm text-cyan-100 empty:hidden">{cue?.description}</p>
       {step !== "closed" && <button type="button" className="mt-2 min-h-11 px-2 text-sm text-cyan-100 underline underline-offset-4" onClick={() => reset("closed")}>{step === "mood" ? "Skip check-in" : "Done for now"}</button>}
       {daily && <label className="mt-2 flex min-h-11 w-fit items-center gap-3 text-sm text-slate-200">
         <input type="checkbox" checked={!promptOff} onChange={event => {
