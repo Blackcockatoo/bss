@@ -7,7 +7,7 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "npm run sync:school-docs && npm run prepare:moss60-production && next build --webpack",
     "start": "next start",
-    "lint": "npm run check:school-docs && tsc --noEmit && eslint src",
+    "lint": "npm run check:school-docs && tsc --noEmit && eslint src && npm run check:school-claims",
     "format": "npx biome format --write",
     "test": "npm run check:school-docs && vitest",
     "test:ui": "vitest --ui",
@@ -19,6 +19,7 @@
     "prepare:moss60-production": "node scripts/prepare-moss60-production.mjs",
     "sync:kpps-exports": "node scripts/sync-kpps-package-exports.mjs",
     "sync:school-docs": "node scripts/sync-school-docs.mjs",
+    "check:school-claims": "node scripts/audit-metapet-school-claims.mjs",
     "check:school-docs": "node scripts/sync-school-docs.mjs --check",
     "generate:school-docs": "node scripts/generate-school-docs.cjs",
     "check:expressions-visual": "node scripts/expressions-visual-baseline.mjs"
