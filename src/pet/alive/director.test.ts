@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { deriveMoss60Embodiment, type Moss60Embodiment } from "@/lib/moss60/embodiment";
 import type { PersonalityTraits } from "@/genome/types";
 import { parseTake, readTake, sampleTake, saveTake, takeDuration, takeFramePlan, weightedFrame } from "@/lib/expressions/take";
 import { createDirector, gestureExpression, idleDelayMs, idleExpression } from "./director";
@@ -11,13 +12,13 @@ const personality: PersonalityTraits = {
   temperament: "playful", quirks: [],
 };
 
-function rig() {
+function rig(embodiment?: Moss60Embodiment) {
   let time = 0;
   let fn: FrameRequestCallback | undefined;
   let blocked = false;
   let reduced = false;
   const director = createDirector({
-    form: "evolved", seed: 81, personality,
+    form: "evolved", seed: 81, personality, embodiment,
     blocked: () => blocked, reduced: () => reduced,
     clock: {
       now: () => time, request: callback => { fn = callback; return 1; }, cancel: () => { fn = undefined; },
@@ -163,4 +164,21 @@ describe("live performance director", () => {
     expect(parseTake(JSON.stringify(augmented))).toEqual(take);
     expect(() => parseTake(JSON.stringify({ ...take, cues: [...take.cues].reverse() }))).toThrow();
   });
+});
+
+
+it("performs the same gesture differently across Moss60 genomes and preserves explicit beat timing", () => {
+  const strand = (digit: number) => Array(60).fill(digit);
+  const soft = rig(deriveMoss60Embodiment({ red60: strand(0), blue60: strand(0), black60: strand(0) }));
+  const bold = rig(deriveMoss60Embodiment({ red60: strand(9), blue60: strand(9), black60: strand(0) }));
+  const tap = { kind: "tap", direction: 1, intensity: .5 } as const;
+  soft.director.gesture(tap);
+  bold.director.gesture(tap);
+  soft.at(360);
+  bold.at(360);
+  expect(bold.director.getFrame()!.cue.intensity).toBeGreaterThan(soft.director.getFrame()!.cue.intensity);
+  expect(bold.director.getFrame()!.cue.duration).toBeLessThan(soft.director.getFrame()!.cue.duration);
+  bold.director.play("resonance", { source: "directed", duration: 400, record: false });
+  bold.at(570);
+  expect(bold.director.getFrame()!.cue.duration).toBe(400);
 });

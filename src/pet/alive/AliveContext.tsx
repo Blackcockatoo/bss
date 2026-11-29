@@ -9,6 +9,7 @@ import { useStore } from "@/lib/store";
 import type { PetRecordV2 } from "@/lib/registry";
 import { usePetRegistryStore } from "@/lib/registry/runtime";
 import type { PetForm } from "@/lib/petForms";
+import { deriveMoss60Embodiment } from "@/lib/moss60/embodiment";
 import { seedFor } from "@/lib/expressions/studio";
 import { getGenomeVisualFingerprint } from "@/visual-dna/bodyForgeAdapter";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -67,10 +68,12 @@ export function ScenePerformance({ form, cue, children }: {
   const record = usePetRegistryStore(state => state.activeRecord);
   const runtimeTraits = useStore(state => state.traits);
   const personality = record?.traits.personality ?? runtimeTraits?.personality;
-  const genome = record?.genome;
+  const runtimeGenome = useStore(state => state.genome);
+  const genome = record?.genome ?? runtimeGenome;
   const director = useMemo(() => personality ? createDirector({
     form,
     personality,
+    embodiment: genome ? deriveMoss60Embodiment(genome) : undefined,
     seed: seedFor(genome ? getGenomeVisualFingerprint(genome) : form),
     blocked: () => document.hidden || useStore.getState().systemState === "sealed",
     reduced: () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -106,7 +109,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
   }
   const clock = useRef({ stage: record.evolution.state, ceremonyUntil: 0, editing });
   const [director] = useState(() => createDirector({
-    form, personality: record.traits.personality, seed: seedFor(getGenomeVisualFingerprint(record.genome)),
+    form, personality: record.traits.personality, embodiment: deriveMoss60Embodiment(record.genome), seed: seedFor(getGenomeVisualFingerprint(record.genome)),
     blocked: () => {
       const state = useStore.getState();
       const now = Date.now();
@@ -180,7 +183,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
         const id = idleExpression(director.seed, index, director.getMode(), vitals.energy < 33, director.personality.curiosity);
         if (director.play(id, { source: "ambient", intensity: .65 + director.personality.energy / 380 })) index++;
         schedule();
-      }, idleDelayMs(director.seed, index, director.getMode()));
+      }, idleDelayMs(director.seed, index, director.getMode()) * (director.embodiment?.idleRest ?? 1));
     }
 
     const observer = typeof IntersectionObserver === "function" && instance ? new IntersectionObserver(([entry]) => {
