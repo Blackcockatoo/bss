@@ -66,11 +66,15 @@ vi.mock("./WellnessSettings", () => ({
 }));
 
 describe("WellnessDashboard", () => {
-  it("shows the mood check-in and graph by default", () => {
+  it("offers a private check-in by default", () => {
     render(<WellnessDashboard />);
 
-    expect(screen.getByText(/How are you feeling\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mood over time/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How’s it going today?" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Pretty good" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Done for now" }));
+    expect(checkInMood).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Mood over time/i)).not.toBeInTheDocument();
   });
 
   it("switches to the body tab and opens the hydration dialog", () => {
