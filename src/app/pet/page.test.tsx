@@ -27,7 +27,9 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@/components/PetRuntimeStage", () => ({
-  PetRuntimeStage: () => <div data-testid="pet-runtime-stage" />,
+  PetRuntimeStage: ({ interactivePerformance }: { interactivePerformance?: boolean }) => (
+    <div data-testid={interactivePerformance ? "pet-runtime-stage" : "compact-pet-stage"} />
+  ),
 }));
 
 vi.mock("@/components/BreedingChamber", () => ({

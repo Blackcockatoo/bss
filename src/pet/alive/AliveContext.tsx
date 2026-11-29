@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
+import { PhysicsEnvironments } from "./PhysicsEnvironments";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
 import { useStore } from "@/lib/store";
@@ -90,6 +91,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
   const habit = useRef<number | null>(null);
   const [habitEnabled, setHabitEnabled] = useState(false);
   const [garden, setGarden] = useState(false);
+  const [physicsOpen, setPhysicsOpen] = useState(false);
   const [stageVisible, setStageVisible] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [stageStatus, setStageStatus] = useState("");
@@ -230,22 +232,30 @@ export function AliveProvider({ record, form, editing, children, controls }: {
                 setStageStatus("");
                 setDrawing(!drawing);
               }}>{drawing ? "Cancel drawing" : "Draw on pet"}</button>
+            <button type="button" aria-expanded={physicsOpen && !editing}
+              className="min-h-11 rounded-lg px-2 font-semibold text-cyan-100 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
+              disabled={editing} onClick={() => setPhysicsOpen(open => !open)}>
+              {physicsOpen && !editing ? "Close interactive environments" : "Interactive environments"}
+            </button>
             <span role="status" data-stage-gesture-status>{stageStatus}</span>
           </div>
-          <div ref={stage} className="relative" style={drawing && !editing ? { touchAction: "none" } : undefined}
-            onPointerDownCapture={event => {
-              if (!drawing || editing || !(event.target instanceof Element)) return;
-              const surface = event.target.closest("[data-alive-touch]");
-              if (!surface || event.target.closest("button, a, input, select, [data-alive-interactive]")) return;
-              event.stopPropagation();
-              trace.start(event, surface);
-            }}
-            onPointerMoveCapture={trace.move}
-            onPointerUpCapture={trace.end}
-            onPointerCancel={trace.cancel}
-            onLostPointerCapture={trace.cancel}>
-            {children}
-            {garden && stageVisible && <MoonlitGarden director={director} />}
+          <div className={physicsOpen && !editing ? "grid items-start gap-3 px-3 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]" : undefined}>
+            <div ref={stage} className="relative min-w-0" style={drawing && !editing ? { touchAction: "none" } : undefined}
+              onPointerDownCapture={event => {
+                if (!drawing || editing || !(event.target instanceof Element)) return;
+                const surface = event.target.closest("[data-alive-touch]");
+                if (!surface || event.target.closest("button, a, input, select, [data-alive-interactive]")) return;
+                event.stopPropagation();
+                trace.start(event, surface);
+              }}
+              onPointerMoveCapture={trace.move}
+              onPointerUpCapture={trace.end}
+              onPointerCancel={trace.cancel}
+              onLostPointerCapture={trace.cancel}>
+              {children}
+              {garden && stageVisible && <MoonlitGarden director={director} />}
+            </div>
+            {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
           {controls}
         </div>
