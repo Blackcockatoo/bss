@@ -21,6 +21,20 @@ export interface BattleResult {
   message: string;
 }
 
+export const MIRROR_WARDEN = 'Mirror Warden';
+
+export const RELAY_MOVES = [
+  { name: 'Strike', power: 50, description: 'Hit the exposed core. Repeated strikes lose power.' },
+  { name: 'Guard', power: 0, description: 'Soften the hit and charge Sync.' },
+  { name: 'Shift', power: 25, description: 'Move out of a focused beam and counter.' },
+  { name: 'Sync', power: 85, description: 'Spend the charge from Guard on a paired pulse.' },
+] as const;
+
+export const WARDEN_ATTACKS: BattleMove[] = [
+  { name: 'Mirror Beam', type: 'Prism', power: 45, accuracy: 100, pp: 99 },
+  { name: 'Wide Pulse', type: 'Prism', power: 30, accuracy: 100, pp: 99 },
+];
+
 export const OPPONENTS = [
   'Echo Wisp',
   'Prism Lurker',
@@ -209,6 +223,7 @@ export interface TurnParams {
   opponentType: ConsciousnessType;
   opponentStatus: StatusCondition | null;
   opponentMove: BattleMove;
+  relayAction?: (typeof RELAY_MOVES)[number]["name"];
 }
 
 export interface TurnOutcome {
@@ -492,6 +507,8 @@ function resolveAction(params: {
  */
 export function executeTurn(p: TurnParams): TurnOutcome {
   const messages: string[] = [];
+  if (p.relayAction === 'Guard') messages.push('Guard absorbs most of the pulse and charges Sync.');
+  if (p.relayAction === 'Shift' && p.opponentMove.name === 'Mirror Beam') messages.push('Shift clears the beam.');
   let { playerHp, opponentHp, playerStatus, opponentStatus } = p;
 
   // Voided drains HP at the start of each turn
@@ -520,6 +537,7 @@ export function executeTurn(p: TurnParams): TurnOutcome {
     curOpponentStatus: StatusCondition | null,
   ) {
     if (isPlayer) {
+      if (p.relayAction === 'Guard') return { pH: curPlayerHp, oH: curOpponentHp, pS: curPlayerStatus, oS: curOpponentStatus };
       const r = resolveAction({
         actorName: p.playerName, actorAtk: p.playerAtk, actorType: p.playerType, actorStatus: curPlayerStatus,
         targetName: p.opponentName, targetDef: p.opponentDef, targetType: p.opponentType, targetStatus: curOpponentStatus,
@@ -528,13 +546,16 @@ export function executeTurn(p: TurnParams): TurnOutcome {
       messages.push(...r.messages);
       return { pH: curPlayerHp, oH: Math.max(0, curOpponentHp - r.damage), pS: r.newActorStatus, oS: r.newTargetStatus };
     } else {
+      if (p.relayAction === 'Shift' && p.opponentMove.name === 'Mirror Beam') {
+        return { pH: curPlayerHp, oH: curOpponentHp, pS: curPlayerStatus, oS: curOpponentStatus };
+      }
       const r = resolveAction({
         actorName: p.opponentName, actorAtk: p.opponentAtk, actorType: p.opponentType, actorStatus: curOpponentStatus,
         targetName: p.playerName, targetDef: p.playerDef, targetType: p.playerType, targetStatus: curPlayerStatus,
         move: p.opponentMove,
       });
       messages.push(...r.messages);
-      return { pH: Math.max(0, curPlayerHp - r.damage), oH: curOpponentHp, pS: r.newTargetStatus, oS: r.newActorStatus };
+      return { pH: Math.max(0, curPlayerHp - (p.relayAction === 'Guard' ? Math.floor(r.damage / 4) : r.damage)), oH: curOpponentHp, pS: r.newTargetStatus, oS: r.newActorStatus };
     }
   }
 

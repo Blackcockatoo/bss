@@ -25,6 +25,7 @@ export function LivingCompanion({ geometry = false, movement }: { geometry?: boo
     const updatePage = () => setPageVisible(!document.hidden);
     document.addEventListener('visibilitychange', updatePage);
     updatePage();
+    if (typeof IntersectionObserver === "undefined") return () => document.removeEventListener("visibilitychange", updatePage);
     const observer = new IntersectionObserver(entries => setVisible(entries[0]?.isIntersecting ?? false));
     if (container.current) observer.observe(container.current);
     return () => { observer.disconnect(); document.removeEventListener('visibilitychange', updatePage); };

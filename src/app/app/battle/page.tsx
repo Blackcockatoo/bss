@@ -28,6 +28,9 @@ export default function AppBattlePage() {
       </header>
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <Link href="/app/activities?tab=vimana#silent-relay" className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-amber-300/40 bg-blue-950 px-4 text-sm font-semibold text-amber-100 hover:border-cyan-200">
+          Find the Mirror Warden in Vimana
+        </Link>
         <BattleArena />
       </div>
     </main>

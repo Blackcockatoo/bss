@@ -1,229 +1,112 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useRef } from 'react';
-import { cn } from '@/lib/utils';
-import { Button } from './button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './card';
-import type { UserMood } from '@/lib/bond';
-import { USER_MOOD_LABELS, USER_MOOD_ICONS } from '@/lib/bond';
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { Moon, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { LivingCompanion } from "./living-genome/LivingScene";
 
-interface MoodCheckInProps {
-  onCheckIn: (mood: UserMood, note?: string) => void;
-  currentMood?: UserMood | null;
-  lastCheckIn?: number | null;
-  compact?: boolean;
+const moods = ["Pretty good", "Okay", "A bit off", "Rough day", "Hard to tell"];
+const feelings = ["Tired", "Worried", "Frustrated", "Excited", "Sad", "Full of energy"];
+const options = [
+  ["Hang out with my pet", "Take as long as you like. Your pet is here with you."],
+  ["Take a quiet minute", "Look away from the screen or settle somewhere comfortable. Come back when you’re ready."],
+  ["Help me find the words", "“Could I talk to you for a minute? I’d like some help with how I’m feeling.” You can say this or show it to a trusted adult."],
+] as const;
+const button = "inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200/40 bg-slate-950/85 px-3 py-2 text-center text-sm font-semibold text-white hover:border-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200";
+const promptKey = "metapet:check-in-prompt";
+
+export function MoodCheckIn({ daily = false, showCompanion = true, className }: {
+  daily?: boolean;
+  showCompanion?: boolean;
   className?: string;
-}
+}) {
+  const [step, setStep] = useState<"closed" | "mood" | "feelings" | "choice" | "response">(daily ? "closed" : "mood");
+  const [mood, setMood] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [response, setResponse] = useState("");
+  const [promptOff, setPromptOff] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const openedByPlayer = useRef(false);
+  const id = useId();
 
-const MOOD_OPTIONS: UserMood[] = ['struggling', 'low', 'neutral', 'good', 'great'];
+  useEffect(() => {
+    if (!daily) return;
+    try {
+      const last = localStorage.getItem(promptKey);
+      // Read the browser preference after hydration so the server markup stays deterministic.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPromptOff(last === "off");
+      const today = new Date().toDateString();
+      if (last === "off" || last === today) return;
+      localStorage.setItem(promptKey, today);
+      setStep("mood");
+    } catch { /* Manual check-in is still available. */ }
+  }, [daily]);
 
-const MOOD_COLORS: Record<UserMood, string> = {
-  struggling: 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 hover:bg-red-200 dark:hover:bg-red-900/50',
-  low: 'bg-orange-100 dark:bg-orange-900/30 border-orange-300 dark:border-orange-700 hover:bg-orange-200 dark:hover:bg-orange-900/50',
-  neutral: 'bg-gray-100 dark:bg-gray-800/50 border-gray-300 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-800/70',
-  good: 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 hover:bg-green-200 dark:hover:bg-green-900/50',
-  great: 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-200 dark:hover:bg-emerald-900/50',
-};
+  useEffect(() => {
+    if (openedByPlayer.current) title.current?.focus();
+  }, [step]);
 
-const MOOD_SELECTED_COLORS: Record<UserMood, string> = {
-  struggling: 'bg-red-200 dark:bg-red-800/50 border-red-500 ring-2 ring-red-400',
-  low: 'bg-orange-200 dark:bg-orange-800/50 border-orange-500 ring-2 ring-orange-400',
-  neutral: 'bg-gray-200 dark:bg-gray-700 border-gray-500 ring-2 ring-gray-400',
-  good: 'bg-green-200 dark:bg-green-800/50 border-green-500 ring-2 ring-green-400',
-  great: 'bg-emerald-200 dark:bg-emerald-800/50 border-emerald-500 ring-2 ring-emerald-400',
-};
-
-export function MoodCheckIn({
-  onCheckIn,
-  currentMood,
-  lastCheckIn,
-  compact = false,
-  className,
-}: MoodCheckInProps) {
-  const [selectedMood, setSelectedMood] = React.useState<UserMood | null>(null);
-  const [note, setNote] = React.useState('');
-  const [showNoteInput, setShowNoteInput] = React.useState(false);
-  const [submitted, setSubmitted] = React.useState(false);
-
-  // Check if checked in recently (within 4 hours)
-  const [mountTime] = React.useState(() => Date.now());
-  const recentlyCheckedIn = lastCheckIn && mountTime - lastCheckIn < 4 * 60 * 60 * 1000;
-
-  const handleMoodSelect = (mood: UserMood) => {
-    setSelectedMood(mood);
-    if (compact) {
-      // In compact mode, submit immediately
-      onCheckIn(mood);
-      setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 2000);
-    }
-  };
-
-  const handleSubmit = () => {
-    if (selectedMood) {
-      onCheckIn(selectedMood, note.trim() || undefined);
-      setSubmitted(true);
-      setSelectedMood(null);
-      setNote('');
-      setShowNoteInput(false);
-      setTimeout(() => setSubmitted(false), 2000);
-    }
-  };
-
-  // Compact mode: just the mood buttons
-  if (compact) {
-    return (
-      <div className={cn('flex items-center gap-2', className)}>
-        <span className="text-sm text-muted-foreground mr-1">How are you?</span>
-        <AnimatePresence mode="wait">
-          {submitted ? (
-            <motion.span
-              key="thanks"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="text-sm text-green-600 dark:text-green-400"
-            >
-              Noted
-            </motion.span>
-          ) : (
-            <motion.div
-              key="buttons"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex gap-1"
-            >
-              {MOOD_OPTIONS.map((mood) => (
-                <button
-                  key={mood}
-                  onClick={() => handleMoodSelect(mood)}
-                  className={cn(
-                    'w-8 h-8 rounded-full border transition-all text-lg',
-                    currentMood === mood
-                      ? MOOD_SELECTED_COLORS[mood]
-                      : MOOD_COLORS[mood]
-                  )}
-                  title={USER_MOOD_LABELS[mood]}
-                  aria-label={USER_MOOD_LABELS[mood]}
-                >
-                  {USER_MOOD_ICONS[mood]}
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
+  function go(next: typeof step) {
+    openedByPlayer.current = true;
+    setStep(next);
   }
 
-  // Full mode: card with mood selection and optional note
-  return (
-    <Card className={cn('overflow-hidden', className)}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg">How are you feeling?</CardTitle>
-        <CardDescription>
-          {recentlyCheckedIn
-            ? "You checked in recently, but feel free to update"
-            : "Your companion wants to know how you're doing"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <AnimatePresence mode="wait">
-          {submitted ? (
-            <motion.div
-              key="success"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="py-8 text-center"
-            >
-              <span className="text-4xl mb-2 block">
-                {selectedMood ? USER_MOOD_ICONS[selectedMood] : '💚'}
-              </span>
-              <p className="text-muted-foreground">Thank you for sharing</p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="form"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              {/* Mood buttons */}
-              <div className="flex justify-center gap-2 mb-4">
-                {MOOD_OPTIONS.map((mood) => (
-                  <motion.button
-                    key={mood}
-                    onClick={() => handleMoodSelect(mood)}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={cn(
-                      'flex flex-col items-center p-3 rounded-xl border transition-all min-w-[64px]',
-                      selectedMood === mood
-                        ? MOOD_SELECTED_COLORS[mood]
-                        : MOOD_COLORS[mood]
-                    )}
-                  >
-                    <span className="text-2xl mb-1">{USER_MOOD_ICONS[mood]}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {USER_MOOD_LABELS[mood]}
-                    </span>
-                  </motion.button>
-                ))}
-              </div>
+  function reset(next: typeof step) {
+    setMood("");
+    setPicked([]);
+    setResponse("");
+    go(next);
+  }
 
-              {/* Optional note */}
-              {selectedMood && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  className="space-y-3"
-                >
-                  {!showNoteInput ? (
-                    <div className="flex justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowNoteInput(true)}
-                      >
-                        Add a note (optional)
-                      </Button>
-                      <Button onClick={handleSubmit}>Done</Button>
-                    </div>
-                  ) : (
-                    <>
-                      <textarea
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="What's on your mind? (optional)"
-                        className="w-full p-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
-                        rows={2}
-                        maxLength={200}
-                      />
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setShowNoteInput(false);
-                            setNote('');
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                        <Button onClick={handleSubmit}>Save</Button>
-                      </div>
-                    </>
-                  )}
-                </motion.div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </CardContent>
-    </Card>
+  const heading = {
+    closed: "Check in",
+    mood: "How’s it going today?",
+    feelings: "Anything else you want to add?",
+    choice: "What would help right now?",
+    response: response,
+  }[step];
+
+  return (
+    <section aria-labelledby={id} className={cn("metapet-checkin overflow-hidden rounded-2xl border border-indigo-300/30 p-4 text-white sm:p-6", className)} data-quiet={response === options[1][0]}>
+      <h2 id={id} ref={title} tabIndex={-1} className="text-lg font-bold">{heading}</h2>
+      {showCompanion && step !== "closed" && response !== options[1][0] && <LivingCompanion movement={mood === "Pretty good" ? "wave" : "idle"} />}
+      {step === "closed" && <button type="button" className={cn(button, "mt-3")} onClick={() => go("mood")}><Moon aria-hidden="true" className="mr-2 size-4" />Start check-in</button>}
+      {step === "mood" && (
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {moods.map(label => <button type="button" key={label} className={button} onClick={() => { setMood(label); go("feelings"); }}>{label}</button>)}
+          <button type="button" className={button} onClick={() => go("choice")}>Skip question</button>
+        </div>
+      )}
+      {step === "feelings" && <>
+        <p className="mt-2 text-sm text-slate-200">Pick up to two, or continue.</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {feelings.map(label => <button type="button" key={label} aria-pressed={picked.includes(label)} disabled={picked.length === 2 && !picked.includes(label)} className={cn(button, "aria-pressed:border-cyan-200 aria-pressed:bg-cyan-950 disabled:opacity-50")} onClick={() => setPicked(previous => previous.includes(label) ? previous.filter(value => value !== label) : [...previous, label].slice(0, 2))}>{label}</button>)}
+          <button type="button" className={button} onClick={() => go("choice")}>Continue</button>
+        </div>
+      </>}
+      {step === "choice" && <>
+        {mood && <p className="mt-2 text-sm text-slate-200">You picked {["“" + mood + "”", ...picked.map(feeling => feeling.toLowerCase())].join(" · ")}.</p>}
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {options.map(([label]) => <button type="button" key={label} className={button} onClick={() => { setResponse(label); go("response"); }}>{label}</button>)}
+          <Link href="/app/activities?tab=vimana" className={button}>Go flying</Link>
+          <Link href="/app/battle" className={button}>Try a battle</Link>
+          <Link href="/app/activities?tab=games" className={button}><Sparkles aria-hidden="true" className="mr-2 size-4" />Play a game</Link>
+        </div>
+      </>}
+      {step === "response" && <>
+        <p className="mt-3 max-w-prose text-sm text-slate-100">{options.find(([label]) => label === response)?.[1]}</p>
+        <button type="button" className={cn(button, "mt-3")} onClick={() => { setResponse(""); go("choice"); }}>Choose something else</button>
+      </>}
+      {step !== "closed" && <button type="button" className="mt-2 min-h-11 px-2 text-sm text-cyan-100 underline underline-offset-4" onClick={() => reset("closed")}>{step === "mood" ? "Skip check-in" : "Done for now"}</button>}
+      {daily && <label className="mt-2 flex min-h-11 w-fit items-center gap-3 text-sm text-slate-200">
+        <input type="checkbox" checked={!promptOff} onChange={event => {
+          const enabled = event.target.checked;
+          setPromptOff(!enabled);
+          try { localStorage.setItem(promptKey, enabled ? new Date().toDateString() : "off"); } catch { /* Preference lasts for this visit. */ }
+        }} /> Ask me once a day
+      </label>}
+    </section>
   );
 }

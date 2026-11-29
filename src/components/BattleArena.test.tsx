@@ -155,3 +155,21 @@ describe('authored geometry battle movements', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+it('telegraphs the Warden attack, lets Shift dodge it, and spends a Guard charge on Sync', () => {
+  motion.reduced = true;
+  useStore.setState({ battle: createDefaultBattleStats(), recordBattle: originalRecordBattle });
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  render(<BattleArena relay />);
+  fireEvent.click(screen.getByRole('button', { name: 'Challenge the Warden' }));
+  const move = (name: string) => screen.getByRole('button', { name: new RegExp('^' + name) });
+  expect(screen.getByText(/Beam incoming/)).toBeVisible();
+  expect(move('Sync')).toBeDisabled();
+  fireEvent.click(move('Shift'));
+  expect(screen.getAllByRole('progressbar')[1]).toHaveAttribute('aria-valuenow', '80');
+  expect(screen.getByText(/Wide pulse incoming/)).toBeVisible();
+  fireEvent.click(move('Guard'));
+  expect(move('Sync')).not.toBeDisabled();
+  fireEvent.click(move('Sync'));
+  expect(move('Sync')).toBeDisabled();
+});

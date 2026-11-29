@@ -106,3 +106,22 @@
 .living-geometry-form [data-geometry-sprite]>svg:first-child{flex:none;display:block;width:100%;height:100%}
 @media(max-width:480px){.living-companion .living-geometry-form{width:min(100%,180px)}}
 @media(max-height:500px) and (orientation:landscape){.living-companion .living-geometry-form{width:min(100%,160px)}}
+
+.metapet-checkin {
+  background: linear-gradient(#02061799,#020617ed), url('/metapet-scenes/garden.webp') center 48% / cover, #071329;
+}
+.metapet-checkin[data-quiet=true] { background: #081421; }
+.relay-window {
+  background: linear-gradient(0deg,#020617ee,transparent 62%), url('/metapet-scenes/relay.webp') center / cover, #071329;
+  border: 5px solid #334158;
+  box-shadow: inset 0 0 0 1px #ede2ac70, inset 0 0 40px #020617aa;
+}
+.living-arena.relay-arena {
+  background: linear-gradient(0deg,#020617ee,#02061722), url('/metapet-scenes/relay.webp') center / cover, #071329;
+}
+.relay-arena[data-warning=true] .living-rival { background: radial-gradient(ellipse at 50% 85%, #f43f5e66, transparent 45%); }
+.living-arena[data-celebrate=true] .living-companion { animation: relay-celebrate .8s ease-out both; }
+@keyframes relay-celebrate {
+  30% { transform: translateY(-14px) rotate(-5deg); filter: drop-shadow(0 0 16px #67e8f9); }
+  65% { transform: translateY(-8px) rotate(4deg); }
+}
