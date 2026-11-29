@@ -23,9 +23,11 @@ export interface BattleResult {
 
 export const MIRROR_WARDEN = 'Mirror Warden';
 
+export const RELAY_GUARD_DIVISOR = 4;
+
 export const RELAY_MOVES = [
   { name: 'Strike', power: 50, description: 'Hit the exposed core. Repeated strikes lose power.' },
-  { name: 'Guard', power: 0, description: 'Soften the hit and charge Sync.' },
+  { name: 'Guard', power: 0, description: 'Take one quarter of the damage, rounded down, and charge Sync.' },
   { name: 'Shift', power: 25, description: 'Move out of a focused beam and counter.' },
   { name: 'Sync', power: 85, description: 'Spend the charge from Guard on a paired pulse.' },
 ] as const;
@@ -555,7 +557,12 @@ export function executeTurn(p: TurnParams): TurnOutcome {
         move: p.opponentMove,
       });
       messages.push(...r.messages);
-      return { pH: Math.max(0, curPlayerHp - (p.relayAction === 'Guard' ? Math.floor(r.damage / 4) : r.damage)), oH: curOpponentHp, pS: r.newTargetStatus, oS: r.newActorStatus };
+      const damage = p.relayAction === 'Guard' ? Math.floor(r.damage / RELAY_GUARD_DIVISOR) : r.damage;
+      if (p.relayAction === 'Guard' && r.hit) {
+        const exact = r.damage % RELAY_GUARD_DIVISOR === 0;
+        messages.push(`Guard: ${r.damage} ÷ ${RELAY_GUARD_DIVISOR} ${exact ? '=' : 'rounds down to'} ${damage} damage.`);
+      }
+      return { pH: Math.max(0, curPlayerHp - damage), oH: curOpponentHp, pS: r.newTargetStatus, oS: r.newActorStatus };
     }
   }
 

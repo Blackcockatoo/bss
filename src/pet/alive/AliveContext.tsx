@@ -52,6 +52,7 @@ export function SceneCuePlayer({ cue }: { cue?: SceneCue | null }) {
       // These reactions must never enter Expressions takes or learn habits.
       record: false,
       intensity: cue.intensity,
+      duration: cue.duration,
       direction: cue.direction,
     });
     return () => director.stopCue(cue.expression);

@@ -432,6 +432,9 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
           </figure>
         </div>
         {incoming && !resolving && <p role="status" className="rounded-lg border border-rose-300/50 bg-rose-950/70 px-3 py-2 font-semibold text-rose-100">{incoming.name === 'Mirror Beam' ? 'Beam incoming · Shift to evade' : 'Wide pulse incoming · Guard to charge Sync'}</p>}
+        {relay && !resolving && <p className="text-sm text-slate-200">
+          Attack {turn % WARDEN_ATTACKS.length + 1} of {WARDEN_ATTACKS.length} in the repeating pattern: {WARDEN_ATTACKS.map(attack => attack.name).join(" → ")}.
+        </p>}
         {relay && <p role="status" className="text-sm text-cyan-100">{cue?.description}</p>}
         {relay && !resolving && <Button variant="ghost" onClick={() => setCue(incoming?.name === "Mirror Beam"
           ? { expression: "focus", description: "Your pet tracks the narrow beam. Shift can clear its path." }

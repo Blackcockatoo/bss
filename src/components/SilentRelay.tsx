@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Compass, Radio, Radar, Swords } from "lucide-react";
 import type { SceneCue } from "@/pet/alive/sceneCue";
+import { usePulsePlayback } from "@/pet/alive/usePulsePlayback";
+import { PetPulseGroups } from "./PetPulseGroups";
 import { BattleArena } from "./BattleArena";
 import { LivingCompanion } from "./living-genome/LivingScene";
 import { Button } from "./ui/button";
@@ -15,14 +17,19 @@ const routes = [
 
 type Route = (typeof routes)[number]["id"];
 type Reward = "scanner" | "warden";
-const panels = [
-  ["Left", "Centre", "Right"],
-  ["Short", "Long"],
-] as const;
+const panels = {
+  drift: ["Left", "Centre", "Right"],
+  signal: ["Short", "Long"],
+} as const;
 const paths = {
   drift: ["Left", "Right", "Centre"],
   signal: ["Short", "Short", "Long"],
-};
+} as const;
+const pulseBeats = { Short: 1, Long: 2 } as const;
+const signalGroups = paths.signal.map(pulse => pulseBeats[pulse]);
+const signalTotal = signalGroups.reduce((total, count) => total + count, 0);
+const lanes = { Left: -1, Centre: 0, Right: 1 } as const;
+const laneLabel = (value: number) => value > 0 ? `+${value}` : String(value);
 const checkpoint = "metapet:silent-relay";
 
 export function SilentRelay({ scanner, setScanner }: {
@@ -30,6 +37,7 @@ export function SilentRelay({ scanner, setScanner }: {
   setScanner: (unlocked: boolean) => void;
 }) {
   const [cue, setCue] = useState<SceneCue | null>(null);
+  const playback = usePulsePlayback(setCue);
   const [route, setRoute] = useState<Route | null>(null);
   const [showSignal, setShowSignal] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -56,6 +64,7 @@ export function SilentRelay({ scanner, setScanner }: {
   }
 
   function select(next: Route | null) {
+    playback.stop();
     setRoute(next);
     setCue(next === "rift" ? null : {
       expression: next ? "curious" : "hello",
@@ -67,6 +76,7 @@ export function SilentRelay({ scanner, setScanner }: {
   }
 
   function advance(choice: string, path: readonly string[]) {
+    playback.stop();
     if (choice !== path[progress]) {
       setFeedback("That didn’t line up. Try another choice.");
       setCue({ expression: "wobbly", description: "Your pet wobbles, then steadies itself." });
@@ -103,28 +113,38 @@ export function SilentRelay({ scanner, setScanner }: {
             </button>
           ))}
         </div>
-        <p role="status" className="text-sm text-cyan-100 empty:hidden">{cue?.description}</p>
+        <p role="status" className="text-sm text-cyan-100 empty:hidden">{cue?.duration ? "" : cue?.description}</p>
         {(route === "drift" || route === "signal") && <>
-          {progress < 3 && <>
-            <p className="text-sm text-slate-100">{route === "drift" ? `Gap ${progress + 1} of 3 · Pick a lane through the storm.` : `Pulse ${progress + 1} of 3 · Enter the next pulse.`}</p>
+          {progress < paths[route].length && <>
+            <p className="text-sm text-slate-100">{route === "drift" ? `Gap ${progress + 1} of ${paths.drift.length} · Pick a lane. Left is −1, centre is 0, right is +1.` : `Pulse ${progress + 1} of ${paths.signal.length} · Enter the next pulse. Short is one beat, long is two.`}</p>
             <Button variant="ghost" onClick={() => {
-              if (route === "signal") setShowSignal(true);
+              if (route === "signal") {
+                setShowSignal(true);
+                playback.play(signalGroups);
+                return;
+              }
               const gap = paths.drift[progress];
-              setCue(route === "drift"
-                ? { expression: gap === "Centre" ? "focus" : "curious",
-                    direction: gap === "Left" ? -1 : 1,
-                    description: `Your pet looks toward the ${gap.toLowerCase()} gap.` }
-                : { expression: "resonance", description: "Your pet echoes the relay’s call. Short, short, long." });
+              const current = progress === 0 ? 0 : lanes[paths.drift[progress - 1]];
+              const offset = lanes[gap] - current;
+              setCue({
+                expression: offset === 0 ? "focus" : "curious",
+                direction: offset < 0 ? -1 : 1,
+                description: `Your pet looks toward the ${gap.toLowerCase()} gap. From ${laneLabel(current)}, move ${laneLabel(offset)} to reach ${laneLabel(lanes[gap])}.`,
+              });
             }}>Ask your pet for a clue</Button>
-            {route === "signal" && showSignal && <div className="flex gap-2" aria-hidden="true">
-              {paths.signal.map((pulse, index) => (
-                <span key={index} className={`h-2 rounded-full ${pulse === "Long" ? "w-12" : "w-5"} ${index < progress ? "bg-cyan-950" : index === progress ? "bg-cyan-200" : "bg-cyan-600"}`} />
-              ))}
+            {route === "signal" && showSignal && <div className="space-y-2">
+              <p className="text-sm text-cyan-100">{signalGroups.join(" + ")} = {signalTotal} beats.</p>
+              <PetPulseGroups groups={signalGroups} played={playback.played} />
             </div>}
             <div className="flex flex-wrap gap-2">
-              {panels[route === "drift" ? 0 : 1].map(choice => <Button key={choice} variant="outline" onClick={() => advance(choice, paths[route])}>{choice}</Button>)}
+              {panels[route].map(choice => <Button key={choice} variant="outline" onClick={() => advance(choice, paths[route])}>{choice}
+                {route === "drift" && <span aria-hidden="true" className="ml-2 text-cyan-200">{laneLabel(lanes[choice as keyof typeof lanes])}</span>}
+              </Button>)}
             </div>
           </>}
+          {route === "signal" && progress === paths.signal.length && <p className="text-sm text-cyan-100">
+            You sent {paths.signal.length} pulses using {signalTotal} beats.
+          </p>}
           <p role="status" className="text-sm text-cyan-100">{feedback}</p>
           <Button variant="ghost" onClick={() => select(null)}>Return to cockpit</Button>
         </>}

@@ -170,6 +170,7 @@ it('telegraphs the Warden attack, lets Shift dodge it, and spends a Guard charge
   expect(screen.getByText(/Wide pulse incoming/)).toBeVisible();
   fireEvent.click(move('Guard'));
   expect(move('Sync')).not.toBeDisabled();
+  expect(screen.getByText(/^Guard: \d+ ÷ 4 .*damage\./)).toBeVisible();
   fireEvent.click(move('Sync'));
   expect(move('Sync')).toBeDisabled();
 });

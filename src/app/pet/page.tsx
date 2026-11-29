@@ -1,5 +1,6 @@
 "use client";
 
+import { PetMathRhythm } from "@/components/PetMathRhythm";
 import { MoodCheckIn } from "@/components/MoodCheckIn";
 import { EvolutionPanel } from "@/components/EvolutionPanel";
 import { ForgeMemoryBadge } from "@/components/ForgeMemoryBadge";
@@ -341,6 +342,7 @@ export default function PetPage() {
 
           <div className="flex-shrink-0 border-t border-slate-700/50 bg-slate-900/90 p-4 sm:p-6">
             <MoodCheckIn daily onCue={setCheckInCue} className="mb-4" />
+            <div className="mb-4"><PetMathRhythm /></div>
             <HUD mode="simple" />
             <PetResponseOverlay enableAudio={true} enableAnticipation={true} />
             <nav aria-label={t.adventures} className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
