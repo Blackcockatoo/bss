@@ -514,6 +514,51 @@ const CUSTOM_ADDON_LIST: AddonTemplate[] = [
       maxEditions: 3,
     },
   },
+  {
+    id: "custom-addon-1025",
+    name: "Blue Moon Crest",
+    description: "A crescent headpiece with a little star nestled between its tips.",
+    category: "headwear",
+    rarity: "epic",
+    attachment: { ...ACCESSORY_ATTACHMENT, anchorPoint: "head", offset: { x: 0, y: -12 }, scale: 0.82 },
+    visual: {
+      svgPath: "M 74 16 A 37 37 0 1 0 82 73 A 31 31 0 0 1 74 16 Z M 68 33 L 71 42 80 45 71 48 68 57 65 48 56 45 65 42 Z",
+      colors: { primary: "#2865D8", secondary: "#101D52", accent: "#ABF4FF", glow: "#2865D866" },
+      animation: { type: "float", duration: 2400, easing: "ease-in-out" },
+    },
+    modifiers: { curiosity: 8 },
+    metadata: { creator, tags: ["moon-garden"] },
+  },
+  {
+    id: "custom-addon-1026",
+    name: "Black Cockatoo Brooch",
+    description: "Three dark feathers fan out from a gold clasp, each tipped with sunset red.",
+    category: "accessory",
+    rarity: "epic",
+    attachment: { ...ACCESSORY_ATTACHMENT, anchorPoint: "body", offset: { x: 0, y: 8 }, scale: 0.82 },
+    visual: {
+      svgPath: "M 46 78 Q 11 64 10 24 Q 40 32 48 70 Z M 49 72 Q 30 36 46 7 Q 66 29 53 72 Z M 55 72 Q 57 34 88 20 Q 87 54 58 77 Z M 42 78 L 52 70 63 79 52 91 Z",
+      colors: { primary: "#30253D", secondary: "#FF554D", accent: "#EDB858", glow: "#30253D66" },
+      animation: { type: "float", duration: 2400, easing: "ease-in-out" },
+    },
+    modifiers: { bond: 8 },
+    metadata: { creator, tags: ["moon-garden"] },
+  },
+  {
+    id: "custom-addon-1027",
+    name: "Moon Moth",
+    description: "A cobalt moth with four broad wings and a silver body that floats alongside your pet.",
+    category: "companion",
+    rarity: "epic",
+    attachment: { ...ACCESSORY_ATTACHMENT, anchorPoint: "floating", offset: { x: 26, y: -12 }, scale: 0.82 },
+    visual: {
+      svgPath: "M 49 48 Q 32 18 8 20 Q 8 47 35 55 Q 17 55 23 77 Q 42 80 50 59 Q 60 81 78 77 Q 84 56 65 55 Q 92 46 92 20 Q 67 19 52 48 Z M 48 42 L 52 42 54 62 50 73 47 62 Z",
+      colors: { primary: "#3552A3", secondary: "#AE79ED", accent: "#E6E2FF", glow: "#3552A366" },
+      animation: { type: "float", duration: 2400, easing: "ease-in-out" },
+    },
+    modifiers: { luck: 8 },
+    metadata: { creator, tags: ["moon-garden"] },
+  },
 ];
 
 export const CUSTOM_ADDONS: Record<string, AddonTemplate> = Object.fromEntries(
