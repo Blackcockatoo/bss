@@ -318,7 +318,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
           </div>
         </div>
 
-        <div className="living-arena"><LivingCompanion movement="wave" /><div className="p-4 text-sm text-cyan-100"><p className="text-xs uppercase tracking-widest text-cyan-300 mb-2">Living Genome</p>Challenge. Adapt. Return stronger.</div></div>
+        <div className="living-arena"><LivingCompanion geometry movement="wave" /><div className="p-4 text-sm text-cyan-100"><p className="text-xs uppercase tracking-widest text-cyan-300 mb-2">Living Genome</p>Challenge. Adapt. Return stronger.</div></div>
         <GeometryArcadeLauncher scene={sceneRef} />
         <div className="rounded-2xl border border-slate-700 bg-slate-900/60 p-4 space-y-3">
           <div className="flex items-center gap-3">
@@ -414,7 +414,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
 
         </div>
         <div className={relay ? "living-arena relay-arena" : "living-arena"} data-warning={incoming?.name === "Mirror Beam" && !resolving} data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0} style={relay ? undefined : { backgroundImage: `radial-gradient(ellipse at 75% 55%, ${TYPE_COLORS[opponentType]}22, transparent 65%)` }}>
-          <LivingCompanion movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} />
+          <LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} />
           {resolving && <div className="living-damage" aria-hidden="true"><span>{damage.player > 0 ? `−${damage.player} HP` : ''}</span><span>{damage.opponent > 0 ? `−${damage.opponent} HP` : ''}</span></div>}
           <figure className="living-rival" aria-label={`${opponent} ${opponentType} signal`}>
             <svg viewBox="0 0 160 160" role="img" aria-label={`${opponentType} opponent sigil`}>
@@ -504,7 +504,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
       <div className={`text-2xl font-bold ${resultMsg.startsWith('Victory') ? 'text-emerald-300' : 'text-rose-300'}`}>
         {resultMsg.startsWith('Victory') ? '🏆 Victory!' : '💀 Defeated'}
       </div>
-      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
+      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
       <p className="text-sm text-zinc-400" role="status">{resultMsg}</p>
       {relay && <p className="text-sm text-cyan-100" role="status">{cue?.description}</p>}
       {relay && resultMsg.startsWith("Victory") && <Button variant="ghost" onClick={() => setCue({
