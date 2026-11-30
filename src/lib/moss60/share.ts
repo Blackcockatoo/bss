@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { moss60Hash } from '@/lib/qr-messaging/crypto';
 
+// Keep share validation compatible with the site's script policy.
+z.config({ jitless: true });
+
 /** Share tokens arrive in the URL, so anyone can craft one. */
 const MAX_SHARE_TOKEN_LENGTH = 4096;
 const shareField = z.string().max(200);
