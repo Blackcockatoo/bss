@@ -50,10 +50,11 @@ describe("Child SPARK workspace", () => {
       ["Robot", "Maker Bench", "Run robot"],
       ["Plans", "Life Compass", "Add up my time"],
     ]) {
-      fireEvent.click(screen.getByRole("button", { name: tab, exact: true }));
-      expect(
-        screen.getByRole("button", { name: tab, exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(screen.getByRole("button", { name: tab }));
+      expect(screen.getByRole("button", { name: tab })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       fireEvent.change(screen.getByLabelText("Project title"), {
         target: { value: name + " work" },
       });
@@ -129,7 +130,7 @@ it("blocks stale execution while a numeric draft is invalid and applies correcte
   expect(
     screen.getByText("Constant difference 2; next value 6."),
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Music", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Music" }));
   const rhythm = screen.getByLabelText(/Beat lengths/);
   fireEvent.change(rhythm, { target: { value: "1, 3" } });
   expect(screen.getByRole("button", { name: "Check my tune" })).toBeDisabled();
@@ -151,7 +152,7 @@ it("does not reopen the old project when its save finishes after changing instru
   try {
     fireEvent.click(screen.getByRole("button", { name: "Check pattern" }));
     fireEvent.click(screen.getByRole("button", { name: "Save project" }));
-    fireEvent.click(screen.getByRole("button", { name: "Music", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Music" }));
     await act(async () => finish());
     expect(
       screen.getByRole("button", { name: "Save project" }),
