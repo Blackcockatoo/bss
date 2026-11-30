@@ -81,9 +81,12 @@ try {
   await page.getByRole("link", { name: "My Pet", exact: true }).first().click();
   await touch(page, "auralia").waitFor();
   await dismissTutorial(page);
-  await page.getByRole("button", { name: /Advanced.*Mechanics Lab/ }).click();
   for (const [form, label] of [["evolved", "Evolved / Body Forge"], ["geometry", "Geometry / Sri Yantra"]]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
+    await page.getByRole("button", { name: /Advanced.*Mechanics Lab/ }).click();
+    const lab = page.getByRole("dialog", { name: /Mechanics Lab/ });
+    await lab.getByRole("button", { name: "Form", exact: true }).click();
+    await lab.getByRole("button", { name: label, exact: true }).click();
+    await lab.getByRole("button", { name: "Close", exact: true }).click();
     await touch(page, form).waitFor();
     const controls = await openPanel(page);
     await controls.getByRole("combobox").selectOption("dance");

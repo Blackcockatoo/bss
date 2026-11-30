@@ -17,6 +17,7 @@ import {
   loadGuardianState,
   saveGuardianState,
 } from "@metapet/core/auralia/persistence";
+import Link from "next/link";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -100,26 +101,6 @@ type AuraRipple = {
   color: string;
 };
 type BondHistoryEntry = { timestamp: number; bond: number; event: string };
-type MiniGameType =
-  | "sigilPattern"
-  | "fibonacciTrivia"
-  | "snake"
-  | null;
-type PatternChallenge = {
-  sequence: number[];
-  userSequence: number[];
-  active: boolean;
-};
-type TriviaQuestion = { question: string; answer: number; options: number[] };
-type SnakeSegment = { x: number; y: number };
-type SnakeState = {
-  segments: SnakeSegment[];
-  food: { x: number; y: number };
-  direction: "up" | "down" | "left" | "right";
-  score: number;
-  gameOver: boolean;
-};
-
 // ===== MOSSPRIMESEED CORE =====
 const RED = MOSS_RED_STRAND;
 const BLACK = MOSS_BLACK_STRAND;
@@ -221,49 +202,6 @@ const initField = (seedName = "AURALIA") => {
     lucas,
   };
 };
-
-// ===== MINI-GAME HELPERS =====
-const generateFibonacciTrivia = (field: Field): TriviaQuestion => {
-  const questions = [
-    {
-      n: 7,
-      question: "What is the 7th Fibonacci number?",
-      answer: Number(field.fib(7)),
-    },
-    {
-      n: 10,
-      question: "What is the 10th Fibonacci number?",
-      answer: Number(field.fib(10)),
-    },
-    {
-      n: 8,
-      question: "What is the 8th Lucas number?",
-      answer: Number(field.lucas(8)),
-    },
-    {
-      n: 6,
-      question: "What is the 6th Lucas number?",
-      answer: Number(field.lucas(6)),
-    },
-    {
-      n: 12,
-      question: "What is the 12th Fibonacci number?",
-      answer: Number(field.fib(12)),
-    },
-  ];
-
-  const q = questions[Math.floor(field.prng() * questions.length)];
-  const wrong1 = q.answer + Math.floor(field.prng() * 20) - 10;
-  const wrong2 = q.answer * 2;
-  const wrong3 = Math.floor(q.answer / 2);
-
-  const options = [q.answer, wrong1, wrong2, wrong3].sort(
-    () => field.prng() - 0.5,
-  );
-
-  return { question: q.question, answer: q.answer, options };
-};
-
 
 // ===== AURALIA PERSONALITY SYSTEM =====
 // Innate traits: pedantic precision, spectral curiosity, ambient melancholy,
@@ -433,7 +371,6 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
 
   // Companion game wins also feed the main pet store so XP, achievements,
   // and vitals stay consistent with the Conscious Arcade.
-  const recordMiniGameResult = useStore((s) => s.recordMiniGameResult);
 
   // Evolution is companion state, not renderer state: the guardian shares the
   // same ladder as the Evolved and Geometry forms, so reaching a stage grows
@@ -441,28 +378,8 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
   const evolutionState = useStore((s) => s.evolution?.state ?? "GENETICS");
   const storeTraits = useStore((s) => s.traits);
 
-  const [currentGame, setCurrentGame] = useState<MiniGameType>(null);
-  const [patternChallenge, setPatternChallenge] = useState<PatternChallenge>({
-    sequence: [],
-    userSequence: [],
-    active: false,
-  });
-  const [triviaQuestion, setTriviaQuestion] = useState<TriviaQuestion | null>(
-    null,
-  );
   const [audioScale, setAudioScale] = useState<ScaleName>("harmonic");
   const [highContrast, setHighContrast] = useState<boolean>(false);
-  const [snakeState, setSnakeState] = useState<SnakeState>({
-    segments: [
-      { x: 7, y: 7 },
-      { x: 6, y: 7 },
-      { x: 5, y: 7 },
-    ],
-    food: { x: 10, y: 10 },
-    direction: "right",
-    score: 0,
-    gameOver: false,
-  });
   const [offspring, setOffspring] = useState<Offspring[]>([]);
   const [breedingPartner, setBreedingPartner] = useState<string>("");
 
@@ -1782,44 +1699,6 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
       }
     }, 300);
 
-    // If pattern game is active, handle differently
-    if (patternChallenge.active) {
-      const newUserSequence = [...patternChallenge.userSequence, index];
-      setPatternChallenge((prev) => ({
-        ...prev,
-        userSequence: newUserSequence,
-      }));
-
-      if (newUserSequence.length === patternChallenge.sequence.length) {
-        const success = newUserSequence.every(
-          (v, i) => v === patternChallenge.sequence[i],
-        );
-        if (success) {
-          setBond((b) => Math.min(100, b + 10));
-          setCuriosity((c) => Math.min(100, c + 5));
-          setGamesWon((prev) => prev + 1);
-          recordMiniGameResult({
-            game: "companion",
-            score: 10,
-            detail: "sigil-pattern",
-          });
-          addToBondHistory(
-            `Won pattern game! Sequence: ${patternChallenge.sequence.map((i) => i + 1).join(", ")}`,
-          );
-          handleWhisper(
-            "Perfect resonance. The pattern reveals itself with a precision I find deeply satisfying.",
-          );
-        } else {
-          handleWhisper(
-            "The pattern has not yet been fully internalised. The data from this attempt will inform the next.",
-          );
-        }
-        setPatternChallenge({ sequence: [], userSequence: [], active: false });
-        setCurrentGame(null);
-      }
-      return;
-    }
-
     if (!activatedPoints.has(index)) {
       setBond((b) => Math.min(100, b + 5));
       setActivatedPoints((prev) => new Set(prev).add(index));
@@ -1849,206 +1728,6 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
   const handleAvatarPointerUp = () => {
     setHoverIntensity((h) => Math.max(0.15, h * 0.6));
   };
-
-  const startPatternGame = () => {
-    const length = 3 + Math.floor(field.prng() * 3); // 3-5 points
-    const sequence: number[] = [];
-    for (let i = 0; i < length; i++) {
-      sequence.push(Math.floor(field.prng() * 7));
-    }
-    setPatternChallenge({ sequence, userSequence: [], active: true });
-    setCurrentGame("sigilPattern");
-    handleWhisper(
-      `Encode this sequence: ${sequence.map((i) => i + 1).join(" → ")}. Precision is the point of the exercise.`,
-    );
-
-    // Play the sequence
-    if (audioEnabled) {
-      sequence.forEach((note, i) =>
-        setTimeout(() => playNote(note, 0.5), i * 600),
-      );
-    }
-  };
-
-  const startTriviaGame = () => {
-    const question = generateFibonacciTrivia(field);
-    setTriviaQuestion(question);
-    setCurrentGame("fibonacciTrivia");
-    handleWhisper(question.question);
-  };
-
-  const answerTrivia = (answer: number) => {
-    if (!triviaQuestion) return;
-
-    if (answer === triviaQuestion.answer) {
-      setBond((b) => Math.min(100, b + 8));
-      setCuriosity((c) => Math.min(100, c + 12));
-      setGamesWon((prev) => prev + 1);
-      recordMiniGameResult({ game: "companion", score: 8, detail: "trivia" });
-      addToBondHistory(`Answered trivia correctly: ${triviaQuestion.answer}`);
-      handleWhisper(
-        "Correct. The Fibonacci sequence holds its structure regardless of who examines it. I find that reassuring.",
-      );
-      if (audioEnabled) {
-        [0, 2, 4].forEach((note, i) =>
-          setTimeout(() => playNote(note, 0.3), i * 150),
-        );
-      }
-    } else {
-      handleWhisper(
-        `Incorrect. The answer was ${triviaQuestion.answer}. The sequence does not deviate from its own logic — only our recall of it does.`,
-      );
-    }
-
-    setTriviaQuestion(null);
-    setCurrentGame(null);
-  };
-
-  // ===== SNAKE GAME LOGIC =====
-  const startSnakeGame = () => {
-    const initialSegments = [
-      { x: 7, y: 7 },
-      { x: 6, y: 7 },
-      { x: 5, y: 7 },
-    ];
-    // Generate food that doesn't overlap with snake
-    let initialFood = {
-      x: Math.floor(field.prng() * 15),
-      y: Math.floor(field.prng() * 15),
-    };
-    for (let attempts = 0; attempts < 50; attempts++) {
-      const overlaps = initialSegments.some(
-        (seg) => seg.x === initialFood.x && seg.y === initialFood.y,
-      );
-      if (!overlaps) break;
-      initialFood = {
-        x: Math.floor(field.prng() * 15),
-        y: Math.floor(field.prng() * 15),
-      };
-    }
-    setSnakeState({
-      segments: initialSegments,
-      food: initialFood,
-      direction: "right",
-      score: 0,
-      gameOver: false,
-    });
-    setCurrentGame("snake");
-    handleWhisper("Navigate the serpent through the grid!");
-  };
-
-  const resetSnakeGame = () => {
-    startSnakeGame();
-  };
-
-  useEffect(() => {
-    if (currentGame !== "snake" || snakeState.gameOver) return;
-
-    const handleKeyPress = (e: KeyboardEvent) => {
-      const { direction } = snakeState;
-      if (e.key === "ArrowUp" && direction !== "down")
-        setSnakeState((s) => ({ ...s, direction: "up" }));
-      if (e.key === "ArrowDown" && direction !== "up")
-        setSnakeState((s) => ({ ...s, direction: "down" }));
-      if (e.key === "ArrowLeft" && direction !== "right")
-        setSnakeState((s) => ({ ...s, direction: "left" }));
-      if (e.key === "ArrowRight" && direction !== "left")
-        setSnakeState((s) => ({ ...s, direction: "right" }));
-    };
-
-    window.addEventListener("keydown", handleKeyPress);
-    return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [currentGame, snakeState]);
-
-  useEffect(() => {
-    if (currentGame !== "snake" || snakeState.gameOver) return;
-
-    const gameLoop = setInterval(() => {
-      setSnakeState((prev) => {
-        const head = prev.segments[0];
-        const newHead = { ...head };
-
-        if (prev.direction === "up") newHead.y -= 1;
-        if (prev.direction === "down") newHead.y += 1;
-        if (prev.direction === "left") newHead.x -= 1;
-        if (prev.direction === "right") newHead.x += 1;
-
-        const willGrow = newHead.x === prev.food.x && newHead.y === prev.food.y;
-        const bodyToCheck = willGrow
-          ? prev.segments
-          : prev.segments.slice(0, -1);
-
-        // Check collision with walls or self
-        if (
-          newHead.x < 0 ||
-          newHead.x >= 15 ||
-          newHead.y < 0 ||
-          newHead.y >= 15 ||
-          bodyToCheck.some((seg) => seg.x === newHead.x && seg.y === newHead.y)
-        ) {
-          handleWhisper(`Snake game over! Score: ${prev.score}`);
-          return { ...prev, gameOver: true };
-        }
-
-        const newSegments = [newHead, ...prev.segments];
-
-        // Check if ate food
-        if (willGrow) {
-          let newFood = prev.food;
-          for (let attempts = 0; attempts < 50; attempts++) {
-            const candidate = {
-              x: Math.floor(field.prng() * 15),
-              y: Math.floor(field.prng() * 15),
-            };
-            const overlapsSnake = newSegments.some(
-              (seg) => seg.x === candidate.x && seg.y === candidate.y,
-            );
-            if (!overlapsSnake) {
-              newFood = candidate;
-              break;
-            }
-          }
-          if (audioEnabled) playNote(prev.score % 7, 0.2);
-
-          const newScore = prev.score + 10;
-          if (newScore >= 50 && !prev.gameOver) {
-            setBond((b) => Math.min(100, b + 15));
-            setEnergy((e) => Math.min(100, e + 10));
-            setGamesWon((g) => g + 1);
-            recordMiniGameResult({
-              game: "companion",
-              score: newScore,
-              detail: "snake",
-            });
-            addToBondHistory(`Won Snake game with score ${newScore}!`);
-            handleWhisper(`Serpent mastery achieved! ${newScore} points.`);
-            return { ...prev, gameOver: true };
-          }
-
-          return {
-            ...prev,
-            segments: newSegments,
-            food: newFood,
-            score: newScore,
-          };
-        } else {
-          newSegments.pop();
-          return { ...prev, segments: newSegments };
-        }
-      });
-    }, 200);
-
-    return () => clearInterval(gameLoop);
-  }, [
-    currentGame,
-    snakeState.gameOver,
-    audioEnabled,
-    playNote,
-    field,
-    addToBondHistory,
-    handleWhisper,
-    recordMiniGameResult,
-  ]);
 
   // ===== BREEDING SYSTEM =====
   const breedGuardian = () => {
@@ -2138,7 +1817,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
         annoyanceLevel,
         transformationMode,
         aiState,
-        currentGame,
+        currentGame: null,
         isBlinking,
         recentEvents,
       },
@@ -2153,7 +1832,6 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
     annoyanceLevel,
     transformationMode,
     aiState,
-    currentGame,
     isBlinking,
     recentEvents,
     currentForm.eyeColor,
@@ -3303,188 +2981,12 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                 </div>
               </div>
 
-              <div className="bg-gray-900/80 rounded-2xl p-6 border border-yellow-600/20">
-                <h3 className="text-xl font-semibold text-yellow-400 mb-4">
-                  Sacred Games
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={startPatternGame}
-                    disabled={currentGame !== null}
-                    className="px-3 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
-                    aria-label="Start sigil pattern matching game"
-                  >
-                    🔮 Sigil Pattern
-                  </button>
-                  <button
-                    onClick={startTriviaGame}
-                    disabled={currentGame !== null}
-                    className="px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
-                    aria-label="Start Fibonacci trivia quiz"
-                  >
-                    🧮 Number Quiz
-                  </button>
-                  <button
-                    onClick={startSnakeGame}
-                    disabled={currentGame !== null}
-                    className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
-                    aria-label="Start Snake game"
-                  >
-                    🐍 Snake
-                  </button>
-                </div>
-                <p className="text-xs text-gray-500 mt-2">
-                  Looking for Tetris? The Vimana Tetris Field now lives in the
-                  Conscious Arcade with evolution-scaled difficulty.
-                </p>
-                {gamesWon > 0 && (
-                  <p className="text-xs text-center text-green-400 mt-3">
-                    Games Won: {gamesWon}
-                  </p>
-                )}
-
-                {patternChallenge.active && (
-                  <div className="mt-4 p-3 bg-purple-900/20 border border-purple-500/30 rounded-lg">
-                    <p className="text-sm text-purple-300 mb-2">
-                      Pattern:{" "}
-                      {patternChallenge.sequence.map((i) => i + 1).join(" → ")}
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      Your input ({patternChallenge.userSequence.length}/
-                      {patternChallenge.sequence.length}):{" "}
-                      {patternChallenge.userSequence
-                        .map((i) => i + 1)
-                        .join(" → ")}
-                    </p>
-                  </div>
-                )}
-
-                {triviaQuestion && (
-                  <div className="mt-4 p-3 bg-indigo-900/20 border border-indigo-500/30 rounded-lg">
-                    <p className="text-sm text-indigo-200 mb-3 font-medium">
-                      {triviaQuestion.question}
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {triviaQuestion.options.map((opt) => (
-                        <button
-                          key={opt}
-                          onClick={() => answerTrivia(opt)}
-                          className="px-3 py-2 bg-indigo-700/40 hover:bg-indigo-600/60 rounded transition-colors text-sm"
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {currentGame === "snake" && (
-                  <div className="mt-4 p-3 bg-green-900/20 border border-green-500/30 rounded-lg">
-                    <div className="flex justify-between mb-2">
-                      <p className="text-sm text-green-300 font-medium">
-                        Snake Game
-                      </p>
-                      <p className="text-sm text-green-400">
-                        Score: {snakeState.score}
-                      </p>
-                    </div>
-                    {snakeState.gameOver ? (
-                      <div className="text-center py-4">
-                        <p className="text-sm text-red-400 mb-2">Game Over!</p>
-                        <button
-                          onClick={resetSnakeGame}
-                          className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded text-sm active:bg-green-400"
-                        >
-                          Play Again
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <div
-                          className="grid grid-cols-15 gap-0.5 bg-gray-950 p-2 rounded mx-auto"
-                          style={{ maxWidth: "fit-content" }}
-                        >
-                          {Array.from({ length: 15 }).map((_, y) => (
-                            <div key={y} className="flex gap-0.5">
-                              {Array.from({ length: 15 }).map((_, x) => {
-                                const isSnake = snakeState.segments.some(
-                                  (seg) => seg.x === x && seg.y === y,
-                                );
-                                const isHead =
-                                  snakeState.segments[0].x === x &&
-                                  snakeState.segments[0].y === y;
-                                const isFood =
-                                  snakeState.food.x === x &&
-                                  snakeState.food.y === y;
-                                return (
-                                  <div
-                                    key={x}
-                                    className={`w-4 h-4 sm:w-3 sm:h-3 rounded-sm ${isHead ? "bg-green-400" : isSnake ? "bg-green-600" : isFood ? "bg-red-500" : "bg-gray-800"}`}
-                                  />
-                                );
-                              })}
-                            </div>
-                          ))}
-                        </div>
-                        {/* Mobile touch controls for Snake */}
-                        <div className="flex flex-col items-center gap-2 mt-3">
-                          <button
-                            onClick={() =>
-                              snakeState.direction !== "down" &&
-                              setSnakeState((s) => ({ ...s, direction: "up" }))
-                            }
-                            className="w-12 h-12 rounded-lg bg-green-800/80 border border-green-600 flex items-center justify-center text-xl active:bg-green-700 select-none touch-manipulation"
-                          >
-                            ▲
-                          </button>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() =>
-                                snakeState.direction !== "right" &&
-                                setSnakeState((s) => ({
-                                  ...s,
-                                  direction: "left",
-                                }))
-                              }
-                              className="w-12 h-12 rounded-lg bg-green-800/80 border border-green-600 flex items-center justify-center text-xl active:bg-green-700 select-none touch-manipulation"
-                            >
-                              ◀
-                            </button>
-                            <button
-                              onClick={() =>
-                                snakeState.direction !== "up" &&
-                                setSnakeState((s) => ({
-                                  ...s,
-                                  direction: "down",
-                                }))
-                              }
-                              className="w-12 h-12 rounded-lg bg-green-800/80 border border-green-600 flex items-center justify-center text-xl active:bg-green-700 select-none touch-manipulation"
-                            >
-                              ▼
-                            </button>
-                            <button
-                              onClick={() =>
-                                snakeState.direction !== "left" &&
-                                setSnakeState((s) => ({
-                                  ...s,
-                                  direction: "right",
-                                }))
-                              }
-                              className="w-12 h-12 rounded-lg bg-green-800/80 border border-green-600 flex items-center justify-center text-xl active:bg-green-700 select-none touch-manipulation"
-                            >
-                              ▶
-                            </button>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                    <p className="text-xs text-gray-400 mt-2 text-center hidden sm:block">
-                      Use arrow keys or tap buttons to control
-                    </p>
-                  </div>
-                )}
-
-              </div>
+              <Link
+                href="/app/activities?tab=games"
+                className="block rounded-xl border border-teal-600/50 bg-gray-900 px-4 py-3 font-semibold text-teal-200 hover:bg-teal-950"
+              >
+                Play Snake, Sigil Pattern, and Number Quiz
+              </Link>
 
               <div className="bg-gray-900/80 rounded-2xl p-6 border border-yellow-600/20">
                 <h3 className="text-xl font-semibold text-yellow-400 mb-4">

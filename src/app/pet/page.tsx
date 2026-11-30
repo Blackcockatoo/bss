@@ -20,6 +20,7 @@ import {
 } from "@/components/RegistrationCertificate";
 import { WellnessSync } from "@/components/WellnessSync";
 import { Button } from "@/components/ui/button";
+import { ViewportDialog } from "@/components/ui/viewport-dialog";
 import { initializeStarterAddons } from "@/lib/addons/starter";
 import { useAppCopy } from "@/lib/appCopy";
 import { useDnaImprint } from "@/lib/dnaImprint";
@@ -29,8 +30,11 @@ import { getRouteProgression } from "@/lib/routeProgression";
 import { usePetRegistryStore } from "@/lib/registry";
 import { useStore, type PetType } from "@/lib/store";
 import {
-  ChevronDown,
-  ChevronUp,
+  Activity,
+  ArrowLeft,
+  ChevronRight,
+  Shapes,
+  SlidersHorizontal,
   Compass,
   Dna,
   Move,
@@ -42,7 +46,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { SceneCue } from "@/pet/alive/sceneCue";
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const PET_FORM_LABELS: Record<PetType, string> = {
   auralia: "Auralia Companion",
@@ -52,20 +56,12 @@ const PET_FORM_LABELS: Record<PetType, string> = {
 
 type AdvancedTab = "form" | "systems" | "stats" | "links";
 
-const ADVANCED_TABS: Array<{ id: AdvancedTab; label: string; hint: string }> = [
-  { id: "form", label: "Form", hint: "Pick which body renders your companion" },
-  {
-    id: "systems",
-    label: "Systems",
-    hint: "Profile, addons, evolution, breeding",
-  },
-  { id: "stats", label: "Stats", hint: "Raw vitals and runtime numbers" },
-  {
-    id: "links",
-    label: "Links",
-    hint: "Other routes that read this companion",
-  },
-];
+const LAB_SECTIONS = [
+  { id: "form", icon: Shapes },
+  { id: "systems", icon: SlidersHorizontal },
+  { id: "stats", icon: Activity },
+  { id: "links", icon: Compass },
+] as const;
 
 // One neutral control style for the whole lab; a single cyan accent marks the
 // active choice so the panel reads as one system instead of a colour grid.
@@ -101,10 +97,11 @@ export default function PetPage() {
   const [wardrobeOpen, setWardrobeOpen] = useState(false);
   const [addonsInitialized, setAddonsInitialized] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [advancedTab, setAdvancedTab] = useState<AdvancedTab>("form");
-  const tabRefs = useRef<
-    Partial<Record<AdvancedTab, HTMLButtonElement | null>>
-  >({});
+  const [advancedTab, setAdvancedTab] = useState<AdvancedTab | null>(null);
+  const [showStageTools, setShowStageTools] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const labBodyRef = useRef<HTMLDivElement>(null);
+  const labBackRef = useRef<HTMLButtonElement>(null);
   const [showCertificate, setShowCertificate] = useState(false);
   const [checkInCue, setCheckInCue] = useState<SceneCue | null>(null);
   const [showWellnessSync, setShowWellnessSync] = useState(false);
@@ -171,10 +168,10 @@ export default function PetPage() {
   }, [openFamily]);
 
   useEffect(() => {
-    if (!showBreedingPanel) return;
-    const timer = setTimeout(() => document.getElementById("companion-family")?.scrollIntoView({ block: "start" }), 0);
-    return () => clearTimeout(timer);
-  }, [showBreedingPanel]);
+    if (!showAdvanced) return;
+    labBodyRef.current?.scrollTo(0, 0);
+    labBackRef.current?.focus({ preventScroll: true });
+  }, [advancedTab, showAdvanced]);
 
   const handleToggleProfilePanel = () => {
     setShowProfilePanel((prev) => {
@@ -231,32 +228,20 @@ export default function PetPage() {
     setShowBreedingPanel(false);
   };
 
-  const handleToggleAdvanced = () => {
-    setShowAdvanced((prev) => {
-      const next = !prev;
-      if (!next) {
-        closePanels();
-      }
-      return next;
-    });
+  const closeLab = () => {
+    setShowAdvanced(false);
+    setAdvancedTab(null);
+    closePanels();
   };
 
-  const handleTabKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    const last = ADVANCED_TABS.length - 1;
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowRight") nextIndex = index === last ? 0 : index + 1;
-    else if (event.key === "ArrowLeft")
-      nextIndex = index === 0 ? last : index - 1;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = last;
-    if (nextIndex === null) return;
-    event.preventDefault();
-    const nextTab = ADVANCED_TABS[nextIndex].id;
-    setAdvancedTab(nextTab);
-    tabRefs.current[nextTab]?.focus();
+  const openStageTools = (edit: boolean) => {
+    setAddonEditMode(edit);
+    setShowStageTools(true);
+    closeLab();
+    requestAnimationFrame(() => {
+      stageRef.current?.scrollIntoView({ block: "start" });
+      stageRef.current?.focus({ preventScroll: true });
+    });
   };
 
   const selectPetRuntime = (nextPetType: PetType) => {
@@ -330,14 +315,26 @@ export default function PetPage() {
           </div>
 
           <div
-            className={`relative flex-1 bg-gradient-to-br from-slate-900 ${imprintAccentClass} to-slate-900 ${wardrobeOpen ? "max-h-[38vh] overflow-hidden lg:max-h-none" : ""}`}
+            ref={stageRef}
+            tabIndex={-1}
+            className={`relative scroll-mt-4 flex-1 bg-gradient-to-br from-slate-900 ${imprintAccentClass} to-slate-900 ${wardrobeOpen ? "max-h-[38vh] overflow-hidden lg:max-h-none" : ""}`}
           >
+            {showStageTools && (
+              <div className="flex justify-end p-2">
+                <Button variant="outline" onClick={() => {
+                  setShowStageTools(false);
+                  setAddonEditMode(false);
+                }}>
+                  Close pet tools
+                </Button>
+              </div>
+            )}
             <PetRuntimeStage
               interactivePerformance
               sceneCue={checkInCue}
               addonEditMode={addonEditMode}
               onAddonEditModeChange={setAddonEditMode}
-              showAdvanced={showAdvanced}
+              showAdvanced={showStageTools}
             />
           </div>
 
@@ -359,69 +356,66 @@ export default function PetPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={handleToggleAdvanced}
+                onClick={() => setShowAdvanced(true)}
                 className="min-h-11 w-full justify-between border-slate-700 bg-slate-900/70 text-slate-200 hover:bg-slate-800"
-                aria-expanded={showAdvanced}
+                aria-haspopup="dialog"
               >
                 <span className="font-semibold">{t.lab}</span>
                 <span className="sr-only">
                   {" "}
                   {t.labHint}
                 </span>
-                {showAdvanced ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
+                <ChevronRight className="h-4 w-4" aria-hidden />
               </Button>
 
               {showAdvanced && (
-                <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950/60">
-                  <div
-                    role="tablist"
-                    aria-label={t.labSections}
-                    className="grid grid-cols-2 sm:grid-cols-4 gap-1 border-b border-slate-800/80 bg-slate-950/80 p-1"
-                  >
-                    {ADVANCED_TABS.map((tab, index) => {
-                      const active = advancedTab === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          id={`mechanics-tab-${tab.id}`}
-                          aria-controls={`mechanics-panel-${tab.id}`}
-                          aria-selected={active}
-                          tabIndex={active ? 0 : -1}
-                          ref={(node) => {
-                            tabRefs.current[tab.id] = node;
-                          }}
-                          onClick={() => setAdvancedTab(tab.id)}
-                          onKeyDown={(event) => handleTabKeyDown(event, index)}
-                          className={`min-h-11 min-w-0 whitespace-normal rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400 ${
-                            active
-                              ? "bg-slate-800 text-white shadow-sm"
-                              : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
-                          }`}
-                        >
-                          {t.tabs[tab.id].label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="p-4">
-                    <p className="mb-4 text-xs text-slate-500">
-                      {t.tabs[advancedTab].hint}
-                    </p>
+                <ViewportDialog label={t.lab} onClose={closeLab}>
+                  <header className="flex shrink-0 items-center gap-3 border-b border-slate-800 px-3 py-2">
+                    <Button
+                      ref={labBackRef}
+                      type="button"
+                      variant="ghost"
+                      className="min-h-11 gap-2"
+                      onClick={() => {
+                        if (!advancedTab) {
+                          closeLab();
+                          return;
+                        }
+                        closePanels();
+                        setAdvancedTab(null);
+                      }}
+                    >
+                      <ArrowLeft className="size-4" aria-hidden />
+                      {advancedTab ? copy.nav.back : "Back to Pet"}
+                    </Button>
+                    <h2 className="min-w-0 text-sm font-semibold sm:text-base">
+                      {advancedTab ? t.tabs[advancedTab].label : t.labSections}
+                    </h2>
+                    {advancedTab && (
+                      <Button variant="ghost" className="ml-auto min-h-11" onClick={closeLab}>
+                        Close
+                      </Button>
+                    )}
+                  </header>
+                  <div ref={labBodyRef} className="min-h-0 overflow-y-auto overscroll-contain p-4">
+                    {!advancedTab && (
+                      <div className="grid grid-cols-2 gap-3">
+                        {LAB_SECTIONS.map(({ id, icon: Icon }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setAdvancedTab(id)}
+                            className="flex min-h-20 flex-col items-start justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 text-left font-semibold hover:border-cyan-500 hover:bg-cyan-950 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                          >
+                            <Icon className="size-5 text-cyan-300" aria-hidden />
+                            {t.tabs[id].label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     {advancedTab === "form" && (
-                      <div
-                        role="tabpanel"
-                        id="mechanics-panel-form"
-                        aria-labelledby="mechanics-tab-form"
-                        className="space-y-4"
-                      >
+                      <div className="space-y-4">
                         <div className="space-y-2">
                           <p className={SECTION_LABEL}>{t.activeEngine}</p>
                           <div className="grid gap-2 sm:grid-cols-3">
@@ -430,6 +424,7 @@ export default function PetPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => selectPetRuntime("auralia")}
+                              aria-pressed={petType === "auralia"}
                               className={controlClass(petType === "auralia")}
                             >
                               Auralia Companion
@@ -439,6 +434,7 @@ export default function PetPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => selectPetRuntime("evolved")}
+                              aria-pressed={petType === "evolved"}
                               className={controlClass(petType === "evolved")}
                             >
                               Evolved / Body Forge
@@ -448,43 +444,25 @@ export default function PetPage() {
                               variant="outline"
                               size="sm"
                               onClick={() => selectPetRuntime("geometry")}
+                              aria-pressed={petType === "geometry"}
                               className={controlClass(petType === "geometry")}
                             >
                               Geometry / Sri Yantra
                             </Button>
                           </div>
-                          <p className="text-xs leading-relaxed text-slate-400">
-                            These are three forms of the same companion. Body
-                            Forge returns here in Evolved form, where the Moss60
-                            movement and identity layer performs on the
-                            inherited body; Geometry is the separate Sri Yantra
-                            manifestation of the same genome; Auralia is the
-                            default form.
-                          </p>
                         </div>
 
                         <div className="space-y-2 border-t border-slate-800/80 pt-4">
                           <p className={SECTION_LABEL}>{t.buildBody}</p>
-                          <Link href="/body-forge" className="inline-block">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className={CONTROL_IDLE}
-                            >
-                              Open Body Forge
-                            </Button>
-                          </Link>
+                          <Button asChild variant="outline" size="sm" className={CONTROL_IDLE}>
+                            <Link href="/body-forge">Open Body Forge</Link>
+                          </Button>
                         </div>
                       </div>
                     )}
 
                     {advancedTab === "systems" && (
-                      <div
-                        role="tabpanel"
-                        id="mechanics-panel-systems"
-                        aria-labelledby="mechanics-tab-systems"
-                        className="space-y-4"
-                      >
+                      <div className="space-y-4">
                         <div className="flex flex-wrap gap-2">
                           <Button
                             variant="outline"
@@ -528,11 +506,11 @@ export default function PetPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => setAddonEditMode(!addonEditMode)}
+                              onClick={() => openStageTools(true)}
                               className={controlClass(addonEditMode)}
                             >
                               <Move className="h-4 w-4" />
-                              {addonEditMode ? "Editing" : "Edit Auralia"}
+                              Edit Auralia
                             </Button>
                           )}
                           <CertificateButton
@@ -541,16 +519,11 @@ export default function PetPage() {
                             onClick={() => setShowCertificate(true)}
                             className={CONTROL_IDLE}
                           />
+                          <Button variant="outline" className={CONTROL_IDLE} onClick={() => openStageTools(false)}>
+                            <Sparkles className="size-4" aria-hidden />
+                            Pet tools
+                          </Button>
                         </div>
-
-                        {petType === "auralia" && addonEditMode && (
-                          <div className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
-                            <span className="font-semibold">
-                              Edit Mode Active
-                            </span>{" "}
-                            — Drag addons to reposition, hover for controls.
-                          </div>
-                        )}
 
                         <div className="grid gap-4 md:grid-cols-2">
                           {showProfilePanel && (
@@ -559,7 +532,10 @@ export default function PetPage() {
                               petName={petName}
                               record={activeRecord}
                               editMode={petType === "auralia" && addonEditMode}
-                              onEditModeChange={setAddonEditMode}
+                              onEditModeChange={(edit) => {
+                                if (edit) openStageTools(true);
+                                else setAddonEditMode(false);
+                              }}
                             />
                           )}
                           {petType === "auralia" && showAddonPanel && (
@@ -575,39 +551,16 @@ export default function PetPage() {
                               <BreedingChamber />
                             </div>
                           )}
-                          {!showProfilePanel &&
-                            !showAddonPanel &&
-                            !showEvolutionPanel &&
-                            !showBreedingPanel && (
-                              <p className="rounded-lg border border-dashed border-slate-700/60 p-4 text-xs text-slate-500 md:col-span-2">
-                                Auralia, Evolved, and Geometry share one
-                                identity, progression record, vitals system, and
-                                canonical pet route. Pick a system above to
-                                inspect it.
-                              </p>
-                            )}
                         </div>
                       </div>
                     )}
 
                     {advancedTab === "stats" && (
-                      <div
-                        role="tabpanel"
-                        id="mechanics-panel-stats"
-                        aria-labelledby="mechanics-tab-stats"
-                      >
-                        <HUDAdvancedStats />
-                      </div>
+                      <HUDAdvancedStats />
                     )}
 
                     {advancedTab === "links" && (
-                      <div
-                        role="tabpanel"
-                        id="mechanics-panel-links"
-                        aria-labelledby="mechanics-tab-links"
-                        className="flex flex-wrap gap-2"
-                      >
-
+                      <div className="flex flex-wrap gap-2">
                         {!ENABLE_CHILD_SAFE_BASELINE && (
                           <>
                             <Link href="/app/activities">
@@ -635,7 +588,7 @@ export default function PetPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </ViewportDialog>
               )}
 
               <div className="mt-4 space-y-3">

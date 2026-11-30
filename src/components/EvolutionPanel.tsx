@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildEvolutionContext, useStore } from '@/lib/store';
 import {
@@ -26,6 +26,7 @@ import { EvolutionCeremony } from './EvolutionCeremony';
 import { Button } from './ui/button';
 
 export function EvolutionPanel() {
+  const panelRef = useRef<HTMLDivElement>(null);
   const evolution = useStore(state => state.evolution);
   const vitals = useStore(state => state.vitals);
   const tryEvolve = useStore(state => state.tryEvolve);
@@ -33,7 +34,7 @@ export function EvolutionPanel() {
   const battle = useStore(state => state.battle);
   const miniGames = useStore(state => state.miniGames);
   const essence = useStore(state => state.essence);
-  const [ceremonyStage, setCeremonyStage] = useState<EvolutionState | null>(null);
+  const [ceremony, setCeremony] = useState<{ stage: EvolutionState; container?: HTMLElement } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 1000);
@@ -105,22 +106,24 @@ export function EvolutionPanel() {
     const evolved = tryEvolve();
     if (evolved) {
       console.info('[evolution] advanced to', targetStage);
-      setCeremonyStage(targetStage);
+      setCeremony({ stage: targetStage, container: panelRef.current?.closest("dialog") ?? undefined });
     }
   }, [evolution.state, requirementSnapshot, tryEvolve]);
 
+  const ceremonyStage = ceremony?.stage;
   const experiencePercent = Math.round(evolution.experience);
   const nextStageLabel = stageIndex >= 0 ? `Evolution Stage ${stageIndex + 1}/${EVOLUTION_ORDER.length}` : 'Evolution';
   const accent = visuals.colors[1] ?? visuals.colors[0];
   const tertiary = visuals.colors[visuals.colors.length - 1] ?? visuals.colors[0];
 
   return (
-    <div className="space-y-4">
+    <div ref={panelRef} className="space-y-4">
       {ceremonyStage && (
         <EvolutionCeremony
           stage={ceremonyStage}
+          portalContainer={ceremony?.container}
           reduceMotion={prefersReducedMotion}
-          onComplete={() => setCeremonyStage(null)}
+          onComplete={() => setCeremony(null)}
           accentColors={
             getStageVisuals(ceremonyStage, branch).colors as [
               string,
