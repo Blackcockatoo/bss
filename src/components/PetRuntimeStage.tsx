@@ -67,7 +67,7 @@ export function PetRuntimeStage({
       <div
         data-testid="pet-runtime-loading"
         role="status"
-        className="flex min-h-[520px] items-center justify-center text-sm text-cyan-200/75"
+        className="flex min-h-[400px] items-center justify-center text-sm text-cyan-200/75 sm:min-h-[520px]"
       >
         Preparing companion form…
       </div>
@@ -78,7 +78,9 @@ export function PetRuntimeStage({
     return withPerformance(
       <div
         data-testid="auralia-pet-runtime"
-        className="relative h-full min-h-[520px]"
+        // Auralia's phone layout is about 400px tall; a taller floor only pushed the care
+        // buttons further from the pet, so its reactions played off screen.
+        className="relative h-full min-h-[400px] sm:min-h-[520px]"
       >
         <PetRuntimeDiagnostics />
         <LearnedCompanionMotion><AuraliaMetaPet

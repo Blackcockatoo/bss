@@ -2422,8 +2422,10 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
           className={`grid grid-cols-1 ${showAdvanced ? "lg:grid-cols-2" : ""} gap-8 items-start`}
         >
           <div className="bg-gray-900/80 rounded-2xl p-8 border border-yellow-600/20 lg:sticky lg:top-4">
+            {/* Square creature, capped to the viewport height so the care buttons below stay
+                within reach while the pet reacts on laptop-sized screens. */}
             <div
-              className="aspect-square bg-gradient-to-br from-blue-950/30 to-gray-900/30 rounded-xl flex items-center justify-center relative overflow-hidden"
+              className="mx-auto aspect-square w-full max-w-[max(64vh,26rem)] bg-gradient-to-br from-blue-950/30 to-gray-900/30 rounded-xl flex items-center justify-center relative overflow-hidden"
               ref={aliveStage}
               data-alive-touch={alive ? "auralia" : undefined}
               style={alive && !addonEditMode ? performanceTouch.stageStyle : undefined}
@@ -2495,7 +2497,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                 style={{ userSelect: "none" }}
               >
                 <defs>
-                  <AuraliaCreatureDefs activeForm={activeForm} red60={red60} animate={!reduceMotion} />
+                  <AuraliaCreatureDefs activeForm={activeForm} red60={red60} animate={!reduceMotion} roomyGlow />
 
                   {/* Addon filters and effects */}
                   <AddonSVGDefs />

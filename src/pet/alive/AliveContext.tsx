@@ -16,6 +16,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { CUE_PRIORITY, createDirector, idleDelayMs, idleExpression, type Director } from "./director";
 import { readGreetingHabit, rememberedGreetingSide, updateGreetingHabit, writeGreetingHabit } from "./greetingHabit";
 import type { SceneCue } from "./sceneCue";
+import { CARE_RESPONSE_MS, careCue, directorVoicesCare } from "./careCues";
 import { weightedFrame } from "@/lib/expressions/take";
 
 const Context = createContext<Director | null>(null);
@@ -115,7 +116,9 @@ export function AliveProvider({ record, form, editing, children, controls }: {
       const now = Date.now();
       return document.hidden || clock.current.editing || state.systemState === "sealed" ||
         state.vitals.isSick || state.vitals.hunger >= 90 || state.vitals.energy <= 8 ||
-        now < clock.current.ceremonyUntil || (!!state.lastAction && now - state.lastActionAt < 2700);
+        now < clock.current.ceremonyUntil ||
+        // Evolved and Geometry perform care natively; Auralia's care reply comes from this director.
+        (!directorVoicesCare(form) && !!state.lastAction && now - state.lastActionAt < CARE_RESPONSE_MS);
     },
     reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     onGreeting: side => {
@@ -150,6 +153,16 @@ export function AliveProvider({ record, form, editing, children, controls }: {
     clock.current.editing = editing;
     if (editing) director.stop();
   }, [director, editing]);
+  useEffect(() => {
+    if (!directorVoicesCare(form)) return;
+    return useStore.subscribe((state, previous) => {
+      if (state.lastActionAt === previous.lastActionAt) return;
+      const cue = careCue(state.lastAction);
+      if (!cue) return;
+      // A care reply is a direct answer to the player, so it outranks idle and touch motion.
+      director.play(cue.expression, { source: "directed", intensity: cue.intensity, record: false });
+    });
+  }, [director, form]);
   useEffect(() => useStore.subscribe(state => {
     if (state.evolution.state !== clock.current.stage) {
       clock.current.stage = state.evolution.state;

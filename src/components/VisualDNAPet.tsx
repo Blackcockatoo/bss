@@ -74,7 +74,9 @@ function particleAnimation(
   switch (mode) {
     case "inward":
       return {
-        animate: { cx: [x, 110], cy: [y, 105], opacity: [0, 0.8, 0] },
+        // Offsets, not cx/cy: animating the SVG attributes wrote cx/cy="undefined" during the
+        // start delay, which logged errors and dropped particles at the start of each care action.
+        animate: { x: [0, 110 - x], y: [0, 105 - y], opacity: [0, 0.8, 0] },
         transition: {
           duration: 1.6,
           delay,
@@ -85,7 +87,7 @@ function particleAnimation(
     case "rise":
       return {
         animate: {
-          cy: [y + 8, y - 30],
+          y: [8, -30],
           opacity: [0, 0.72, 0],
           scale: [0.6, 1, 0.7],
         },
@@ -100,7 +102,7 @@ function particleAnimation(
     case "dust":
       return {
         animate: {
-          cy: [y - 10, y + 25],
+          y: [-10, 25],
           opacity: [0, 0.55, 0],
           x: [0, index % 2 === 0 ? 8 : -8],
         },
@@ -762,7 +764,9 @@ export function VisualDNAPet({
           );
           return (
             <motion.circle
-              key={`particle-${index}`}
+              // Keyed by mode so a mode change starts each particle fresh instead of
+              // keeping the previous mode's offsets.
+              key={`particle-${phenotype.particles.mode}-${index}`}
               cx={particle.x}
               cy={particle.y}
               r={phenotype.particles.size * (0.7 + (index % 4) * 0.12)}

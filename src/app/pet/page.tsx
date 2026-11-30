@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { SceneCue } from "@/pet/alive/sceneCue";
+import { CARE_RESPONSE_MS } from "@/pet/alive/careCues";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 const PET_FORM_LABELS: Record<PetType, string> = {
@@ -125,15 +126,18 @@ export default function PetPage() {
   }, [startTick, stopTick]);
 
   // Caring for the pet gently prompts the user's own self-care, at most
-  // once per hour.
+  // once per hour. The prompt waits until the pet has finished reacting to
+  // the care action, so its dialog never covers that reaction.
   useEffect(() => {
     if (!lastAction || !lastActionAt) return;
     const PROMPT_KEY = "metapet-wellness-sync-prompted-at";
     const lastPrompt = Number(window.localStorage.getItem(PROMPT_KEY) ?? 0);
     if (lastActionAt - lastPrompt < 60 * 60 * 1000) return;
-    window.localStorage.setItem(PROMPT_KEY, String(lastActionAt));
-    const id = requestAnimationFrame(() => setShowWellnessSync(true));
-    return () => cancelAnimationFrame(id);
+    const id = window.setTimeout(() => {
+      window.localStorage.setItem(PROMPT_KEY, String(lastActionAt));
+      setShowWellnessSync(true);
+    }, CARE_RESPONSE_MS);
+    return () => window.clearTimeout(id);
   }, [lastAction, lastActionAt]);
 
   // Initialize starter addons on first load.
@@ -342,10 +346,11 @@ export default function PetPage() {
           </div>
 
           <div className="flex-shrink-0 border-t border-slate-700/50 bg-slate-900/90 p-4 sm:p-6">
-            <MoodCheckIn daily showCompanion={false} onCue={setCheckInCue} className="mb-4" />
-            <div className="mb-4 space-y-3"><PetMathRhythm /><PetPhysicsPlayground /></div>
+            {/* Care buttons sit directly under the stage so the pet stays in view while it reacts. */}
             <HUD mode="simple" />
             <PetResponseOverlay enableAudio={true} enableAnticipation={true} />
+            <MoodCheckIn daily showCompanion={false} onCue={setCheckInCue} className="mt-4" />
+            <div className="mt-4 space-y-3"><PetMathRhythm /><PetPhysicsPlayground /></div>
             <nav aria-label={t.adventures} className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Link href="/app/activities?tab=games" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}>{t.playGame}</Link>
               <Link href="/app/activities?tab=vimana" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}>{t.exploreTogether}</Link>

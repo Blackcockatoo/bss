@@ -101,18 +101,27 @@ export function resolveAuraliaForm({
     return "radiant";
 }
 
-export function AuraliaCreatureDefs({ activeForm, red60, animate = true }: { activeForm: FormKey; red60: number; animate?: boolean }) {
+export function AuraliaCreatureDefs({ activeForm, red60, animate = true, roomyGlow = false }: {
+  activeForm: FormKey; red60: number; animate?: boolean;
+  /**
+   * Give the glow filters room to fade out. The default filter region (10% padding) is too small
+   * for these blurs, so the live stage showed the eye and core glows as hard-edged squares.
+   * Opt-in so the committed Expressions art baselines stay byte-identical.
+   */
+  roomyGlow?: boolean;
+}) {
   const currentForm = AURALIA_FORMS[activeForm];
+  const region = roomyGlow ? { x: "-75%", y: "-75%", width: "250%", height: "250%" } : {};
   return (
     <>
-      <filter id="glow">
+      <filter id="glow" {...region}>
         <feGaussianBlur stdDeviation="4" result="coloredBlur" />
         <feMerge>
           <feMergeNode in="coloredBlur" />
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      <filter id="strongGlow">
+      <filter id="strongGlow" {...region}>
         <feGaussianBlur stdDeviation="6" result="coloredBlur" />
         <feMerge>
           <feMergeNode in="coloredBlur" />
