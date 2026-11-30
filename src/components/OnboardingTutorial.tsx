@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './ui/button';
@@ -123,7 +124,7 @@ export function OnboardingTutorial({
 
           {step.tip && (
             <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-3 text-sm text-cyan-200">
-              💡 <span className="font-medium">{strings.onboarding.tipLabel}:</span> {step.tip}
+              <VisualCue symbol="💡" /> <span className="font-medium">{strings.onboarding.tipLabel}:</span> {step.tip}
             </div>
           )}
         </div>

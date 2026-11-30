@@ -8,6 +8,7 @@
  * Crypto functions reuse src/lib/qr-messaging/crypto.ts
  */
 
+import { VisualCue } from "@/components/VisualCue";
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -333,7 +334,7 @@ function SerpentTab() {
       const pt = decrypt(decInput.trim(), decKey, msgCount > 0 ? msgCount - 1 : 0);
       setDecOutput(pt);
     } catch {
-      setDecOutput('⚠ Decryption failed — wrong key or corrupted data');
+      setDecOutput('Decryption failed. Check the key or try a different copy of the data.');
     }
   }
 
@@ -788,7 +789,7 @@ function SecurityLearningPanel({ profile }: { profile: Moss60PetProfile }) {
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl leading-none">{layer.icon}</span>
+                  <span className="text-2xl leading-none"><VisualCue symbol={layer.icon} /></span>
                   <div>
                     <p className="text-base font-semibold text-zinc-50">{layer.title}</p>
                     <p className="mt-1 text-sm leading-6 text-zinc-300">{layer.summary}</p>

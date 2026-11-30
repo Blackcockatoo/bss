@@ -10,7 +10,10 @@ import { AliveProvider, SceneCuePlayer } from "@/pet/alive/AliveContext";
 import { usePetRegistryStore } from "@/lib/registry/runtime";
 import { useStore } from '@/lib/store';
 import type { SceneCue } from "@/pet/alive/sceneCue";
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+import { DEFAULT_VITALS } from "@/vitals";
+import { CARE_APPEARANCE_WINDOW_MS, MEAL_SETTLE_MS, resolveCareAppearance } from "@/pet/careAppearance";
+import { PetCareStatus } from "./PetCareAppearance";
 
 const subscribeToClientReady = () => () => {};
 const getClientReadySnapshot = () => true;
@@ -49,6 +52,27 @@ export function PetRuntimeStage({
   );
   const petType = useStore((state) => state.petType);
   const record = usePetRegistryStore(state => state.activeRecord);
+  const vitals = useStore(state => state.vitals) ?? DEFAULT_VITALS;
+  const action = useStore(state => state.lastAction);
+  const actionAt = useStore(state => state.lastActionAt);
+  const windowMs = action ? CARE_APPEARANCE_WINDOW_MS[action] ?? 0 : 0;
+  const endsAt = actionAt && windowMs ? actionAt + windowMs : 0;
+  const settlesAt = action === "feed" && endsAt ? actionAt + MEAL_SETTLE_MS : 0;
+  const readRecent = useCallback(() => {
+    const now = Date.now();
+    if (now >= endsAt) return null;
+    if (action === "feed") return now < settlesAt ? "feed" : "fed-rest";
+    return action === "sleep" ? action : null;
+  }, [action, endsAt, settlesAt]);
+  const subscribeToRecent = useCallback((notify: () => void) => {
+    const now = Date.now();
+    const timers = [settlesAt, endsAt]
+      .filter((boundary) => boundary > now)
+      .map((boundary) => window.setTimeout(notify, boundary - now));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [endsAt, settlesAt]);
+  const recent = useSyncExternalStore(subscribeToRecent, readRecent, () => null);
+  const careAppearance = resolveCareAppearance(vitals, recent);
 
   function withPerformance(children: React.ReactNode) {
     if (!interactivePerformance || !record) return children;
@@ -67,7 +91,7 @@ export function PetRuntimeStage({
       <div
         data-testid="pet-runtime-loading"
         role="status"
-        className="flex min-h-[520px] items-center justify-center text-sm text-cyan-200/75"
+        className="flex min-h-[400px] items-center justify-center text-sm text-cyan-200/75 sm:min-h-[520px]"
       >
         Preparing companion form…
       </div>
@@ -78,13 +102,16 @@ export function PetRuntimeStage({
     return withPerformance(
       <div
         data-testid="auralia-pet-runtime"
-        className="relative h-full min-h-[520px]"
+        data-care-appearance={careAppearance}
+        className="relative h-full min-h-[400px] sm:min-h-[520px]"
       >
+        <PetCareStatus appearance={careAppearance} />
         <PetRuntimeDiagnostics />
         <LearnedCompanionMotion><AuraliaMetaPet
           addonEditMode={addonEditMode}
           onAddonEditModeChange={onAddonEditModeChange}
           showAdvanced={showAdvanced}
+          careAppearance={careAppearance}
         /></LearnedCompanionMotion>
       </div>
     );
@@ -94,10 +121,12 @@ export function PetRuntimeStage({
     return withPerformance(
       <div
         data-testid="geometry-pet-runtime"
+        data-care-appearance={careAppearance}
         className="relative flex h-full min-h-[520px] items-center justify-center p-3 sm:p-5"
       >
+        <PetCareStatus appearance={careAppearance} />
         <PetRuntimeDiagnostics />
-        <LearnedCompanionMotion><GeometryAvatarRenderer animated compact={compact} showPersonality={!compact} /></LearnedCompanionMotion>
+        <LearnedCompanionMotion><GeometryAvatarRenderer animated compact={compact} showPersonality={!compact} careAppearance={careAppearance} /></LearnedCompanionMotion>
       </div>
     );
   }
@@ -105,10 +134,12 @@ export function PetRuntimeStage({
   return withPerformance(
     <div
       data-testid="visual-dna-pet-runtime"
+      data-care-appearance={careAppearance}
       className="relative flex h-full min-h-[520px] items-center justify-center p-3 sm:p-5"
     >
+      <PetCareStatus appearance={careAppearance} />
       <PetRuntimeDiagnostics />
-      <LearnedCompanionMotion><VisualDNAPet showReadout={!compact} className="w-full max-w-3xl" /></LearnedCompanionMotion>
+      <LearnedCompanionMotion><VisualDNAPet showReadout={!compact} careAppearance={careAppearance} className="w-full max-w-3xl" /></LearnedCompanionMotion>
     </div>
   );
 }

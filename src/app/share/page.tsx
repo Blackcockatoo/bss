@@ -1,3 +1,4 @@
+import { VisualCue } from "@/components/VisualCue";
 import Link from "next/link";
 
 import { enforceChildSafeServerRoute } from "@/lib/childSafeRoute.server";
@@ -99,7 +100,7 @@ export default function ShareLandingPage() {
                 key={title}
                 className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2 flex flex-col"
               >
-                <div className="text-2xl">{emoji}</div>
+                <div className="text-2xl"><VisualCue symbol={emoji} /></div>
                 <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed flex-1">
                   {description}

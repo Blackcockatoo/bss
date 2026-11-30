@@ -5,6 +5,7 @@
 
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Addon, AddonInventory } from '@/lib/addons';
@@ -227,7 +228,7 @@ export const AddonControlPanel: React.FC<AddonControlPanelProps> = ({
       {/* Aura Selection */}
       <div className="mb-4">
         <div className="text-sm text-slate-300 mb-2 flex items-center gap-2">
-          <span>✨</span>
+          <span><VisualCue symbol="✨" /></span>
           <span>Aura</span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -256,7 +257,7 @@ export const AddonControlPanel: React.FC<AddonControlPanelProps> = ({
       {/* Companion Selection */}
       <div className="mb-4">
         <div className="text-sm text-slate-300 mb-2 flex items-center gap-2">
-          <span>🐾</span>
+          <span><VisualCue symbol="🐾" /></span>
           <span>Companion</span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -285,7 +286,7 @@ export const AddonControlPanel: React.FC<AddonControlPanelProps> = ({
       {/* Effect Selection */}
       <div className="mb-4">
         <div className="text-sm text-slate-300 mb-2 flex items-center gap-2">
-          <span>🌟</span>
+          <span><VisualCue symbol="🌟" /></span>
           <span>Effect</span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -314,7 +315,7 @@ export const AddonControlPanel: React.FC<AddonControlPanelProps> = ({
       {/* Accessory Selection */}
       <div className="mb-2">
         <div className="text-sm text-slate-300 mb-2 flex items-center gap-2">
-          <span>👑</span>
+          <span><VisualCue symbol="👑" /></span>
           <span>Accessory</span>
         </div>
         <div className="flex flex-wrap gap-2">

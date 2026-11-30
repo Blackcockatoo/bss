@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useEffect, useRef, useState } from 'react';
 
 import { triggerHaptic } from '@/lib/haptics';
@@ -138,7 +139,7 @@ export function VimanaScanRing({ accentHue, onComplete }: VimanaScanRingProps) {
             background: `hsl(${accentHue} 80% 55% / 0.15)`,
           }}
         />
-        <span className="relative text-3xl">📡</span>
+        <span className="relative text-3xl"><VisualCue symbol="📡" /></span>
       </button>
 
       {result ? (

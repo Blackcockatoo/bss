@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useEffect, useCallback } from 'react';
 import { useStore } from '@/lib/store';
 import { isVimanaNodeDiscovered } from '@/lib/vimana';
@@ -139,7 +140,7 @@ export function PetResponseOverlay({ enableAudio = true, enableAnticipation = tr
     <section aria-label="Companion responses" className="mt-4 min-w-0 space-y-2 text-sm">
       {currentResponse && isVisible && (
         <p role="status" className="rounded-xl border border-cyan-800/60 bg-slate-950/80 px-4 py-3 leading-relaxed text-cyan-100 break-words">
-          <span aria-hidden="true" className="mr-2">{currentResponse.emoji}</span>
+          <span aria-hidden="true" className="mr-2"><VisualCue symbol={currentResponse.emoji} /></span>
           {currentResponse.text}
         </p>
       )}
@@ -149,7 +150,7 @@ export function PetResponseOverlay({ enableAudio = true, enableAnticipation = tr
           <ol className="space-y-2 pb-3 text-slate-300">
             {responseHistory.slice(0, 5).map((response, index) => (
               <li key={`${response.id}-${index}`} className="rounded-lg bg-slate-900 px-3 py-2 leading-relaxed break-words">
-                <span aria-hidden="true" className="mr-2">{response.emoji}</span>
+                <span aria-hidden="true" className="mr-2"><VisualCue symbol={response.emoji} /></span>
                 {response.text}
               </li>
             ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue, VisualCueText } from "@/components/VisualCue";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 
 import { triggerHaptic } from '@/lib/haptics';
@@ -733,7 +734,7 @@ export function VimanaTetris({
             }}
             className={`min-h-[40px] rounded-lg px-2 py-1 text-sm ${hapticsOn ? 'bg-slate-800 text-slate-200' : 'bg-slate-900 text-slate-600'}`}
           >
-            📳
+            <VisualCue symbol="📳" />
           </button>
           {!inMenu && (
             <button
@@ -871,7 +872,7 @@ export function VimanaTetris({
                   className="vimana-fx rounded-full border border-slate-700/80 bg-slate-950/85 px-3 py-1 text-[11px] text-slate-100"
                   style={{ animation: `vimana-callout ${REACTION_LIFETIME_MS}ms ease-out forwards` }}
                 >
-                  {reaction.text}
+                  <VisualCueText text={reaction.text} />
                 </span>
               </div>
             )}
@@ -1026,7 +1027,7 @@ export function VimanaTetris({
               onPointerLeave={stopRepeat}
               className={`${controlButtonClass} border-slate-700 bg-slate-800/90 active:bg-slate-700`}
             >
-              ◀
+              <VisualCue symbol="◀" />
             </button>
             <button
               type="button"
@@ -1054,7 +1055,7 @@ export function VimanaTetris({
               onPointerLeave={stopRepeat}
               className={`${controlButtonClass} border-slate-700 bg-slate-800/90 active:bg-slate-700`}
             >
-              ▶
+              <VisualCue symbol="▶" />
             </button>
             <button
               type="button"
@@ -1076,7 +1077,7 @@ export function VimanaTetris({
               }}
               className={`${controlButtonClass} border-amber-500 bg-amber-600/90 font-bold text-slate-950 active:bg-amber-500`}
             >
-              ⬇
+              <VisualCue symbol="⬇" />
             </button>
           </div>
         </div>

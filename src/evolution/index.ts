@@ -144,7 +144,7 @@ const STAGE_ACHIEVEMENT_IDS: Partial<Record<EvolutionState, string>> = {
 };
 
 export interface EvolutionEffects {
-  /** Added to every vital, clamped to 0-100 by the caller. */
+  /** Amount restored to each vital, clamped to 0–100 by the caller. */
   vitalsBoost: number;
   essenceGrant: number;
   /** Newly revealed rare abilities (not previously unlocked). */

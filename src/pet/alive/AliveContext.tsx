@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
+import { PhysicsEnvironments } from "./PhysicsEnvironments";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
 import { useStore } from "@/lib/store";
@@ -16,7 +17,9 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { CUE_PRIORITY, createDirector, idleDelayMs, idleExpression, type Director } from "./director";
 import { readGreetingHabit, rememberedGreetingSide, updateGreetingHabit, writeGreetingHabit } from "./greetingHabit";
 import type { SceneCue } from "./sceneCue";
+import { CARE_RESPONSE_MS, careCue, directorVoicesCare } from "./careCues";
 import { weightedFrame } from "@/lib/expressions/take";
+import { loadGuardianState } from "@/auralia/persistence";
 
 const Context = createContext<Director | null>(null);
 const SceneContext = createContext<{ garden: boolean; toggleGarden: () => void; setRhythmStatus: (status: string) => void } | null>(null);
@@ -27,6 +30,19 @@ export const useGreetingHabit = () => useContext(HabitContext);
 const empty = () => null;
 const off = () => false;
 const noSubscription = () => () => {};
+const MotionContext = createContext<{ guardianReduced: boolean; setGuardianReduced: (reduced: boolean) => void } | null>(null);
+/** Lets MetaPet's own Reduce Motion switch (the guardian setting) govern the living performance. */
+export const useAliveMotionPreference = () => useContext(MotionContext)?.setGuardianReduced ?? null;
+/** True when either the device or MetaPet's in-app Reduce Motion switch asks for stillness. */
+export function useAliveReducedMotion() {
+  const device = useReducedMotion();
+  const guardian = useContext(MotionContext)?.guardianReduced ?? false;
+  return device || guardian;
+}
+/** The saved in-app switch, so it also applies to forms that have no switch of their own. */
+export function savedGuardianReduceMotion() {
+  return loadGuardianState()?.accessibility?.reduceMotion === true;
+}
 export const useAlive = () => useContext(Context);
 export function useAlivePaused() {
   const director = useAlive();
@@ -93,10 +109,14 @@ export function AliveProvider({ record, form, editing, children, controls }: {
   const habit = useRef<number | null>(null);
   const [habitEnabled, setHabitEnabled] = useState(false);
   const [garden, setGarden] = useState(false);
+  const [physicsOpen, setPhysicsOpen] = useState(false);
   const [stageVisible, setStageVisible] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [stageStatus, setStageStatus] = useState("");
   const visible = useRef(true);
+  const [guardianReduced, setGuardianReduced] = useState(savedGuardianReduceMotion);
+  const guardian = useRef(guardianReduced);
+  useEffect(() => { guardian.current = guardianReduced; }, [guardianReduced]);
   useEffect(() => {
     habit.current = readGreetingHabit(record.petId);
     setHabitEnabled(habit.current !== null);
@@ -115,9 +135,11 @@ export function AliveProvider({ record, form, editing, children, controls }: {
       const now = Date.now();
       return document.hidden || clock.current.editing || state.systemState === "sealed" ||
         state.vitals.isSick || state.vitals.hunger >= 90 || state.vitals.energy <= 8 ||
-        now < clock.current.ceremonyUntil || (!!state.lastAction && now - state.lastActionAt < 2700);
+        now < clock.current.ceremonyUntil ||
+        // Evolved and Geometry perform care natively; Auralia's care reply comes from this director.
+        (!directorVoicesCare(form) && !!state.lastAction && now - state.lastActionAt < CARE_RESPONSE_MS);
     },
-    reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    reduced: () => guardian.current || matchMedia("(prefers-reduced-motion: reduce)").matches,
     onGreeting: side => {
       const score = habit.current;
       if (score === null) return;
@@ -137,7 +159,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
     setStageStatus(played ? "Your companion echoed the figure eight." : "Figure eight recognised. Your companion is resting.");
     setDrawing(false);
   }, drawing && !editing);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() || guardianReduced;
   useEffect(() => useWardrobeStore.subscribe((state, previous) => {
     if (state.previewForm !== form && previous.previewForm !== form) return;
     if (state.previewAddon === previous.previewAddon &&
@@ -150,6 +172,16 @@ export function AliveProvider({ record, form, editing, children, controls }: {
     clock.current.editing = editing;
     if (editing) director.stop();
   }, [director, editing]);
+  useEffect(() => {
+    if (!directorVoicesCare(form)) return;
+    return useStore.subscribe((state, previous) => {
+      if (state.lastActionAt === previous.lastActionAt) return;
+      const cue = careCue(state.lastAction);
+      if (!cue) return;
+      // A care reply is a direct answer to the player, so it outranks idle and touch motion.
+      director.play(cue.expression, { source: "directed", intensity: cue.intensity, record: false });
+    });
+  }, [director, form]);
   useEffect(() => useStore.subscribe(state => {
     if (state.evolution.state !== clock.current.stage) {
       clock.current.stage = state.evolution.state;
@@ -217,6 +249,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
     };
   }, [director, reduced, welcome]);
   return <Context.Provider value={director}>
+    <MotionContext.Provider value={{ guardianReduced, setGuardianReduced }}>
     <SceneContext.Provider value={{ garden, toggleGarden: () => setGarden(open => !open), setRhythmStatus: setStageStatus }}>
       <HabitContext.Provider value={{
         enabled: habitEnabled,
@@ -233,26 +266,35 @@ export function AliveProvider({ record, form, editing, children, controls }: {
                 setStageStatus("");
                 setDrawing(!drawing);
               }}>{drawing ? "Cancel drawing" : "Draw on pet"}</button>
+            <button type="button" aria-expanded={physicsOpen && !editing}
+              className="min-h-11 rounded-lg px-2 font-semibold text-cyan-100 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 disabled:opacity-50"
+              disabled={editing} onClick={() => setPhysicsOpen(open => !open)}>
+              {physicsOpen && !editing ? "Close interactive environments" : "Interactive environments"}
+            </button>
             <span role="status" data-stage-gesture-status>{stageStatus}</span>
           </div>
-          <div ref={stage} className="relative" style={drawing && !editing ? { touchAction: "none" } : undefined}
-            onPointerDownCapture={event => {
-              if (!drawing || editing || !(event.target instanceof Element)) return;
-              const surface = event.target.closest("[data-alive-touch]");
-              if (!surface || event.target.closest("button, a, input, select, [data-alive-interactive]")) return;
-              event.stopPropagation();
-              trace.start(event, surface);
-            }}
-            onPointerMoveCapture={trace.move}
-            onPointerUpCapture={trace.end}
-            onPointerCancel={trace.cancel}
-            onLostPointerCapture={trace.cancel}>
-            {children}
-            {garden && stageVisible && <MoonlitGarden director={director} />}
+          <div className={physicsOpen && !editing ? "grid items-start gap-3 px-3 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]" : undefined}>
+            <div ref={stage} className="relative min-w-0" style={drawing && !editing ? { touchAction: "none" } : undefined}
+              onPointerDownCapture={event => {
+                if (!drawing || editing || !(event.target instanceof Element)) return;
+                const surface = event.target.closest("[data-alive-touch]");
+                if (!surface || event.target.closest("button, a, input, select, [data-alive-interactive]")) return;
+                event.stopPropagation();
+                trace.start(event, surface);
+              }}
+              onPointerMoveCapture={trace.move}
+              onPointerUpCapture={trace.end}
+              onPointerCancel={trace.cancel}
+              onLostPointerCapture={trace.cancel}>
+              {children}
+              {garden && stageVisible && <MoonlitGarden director={director} />}
+            </div>
+            {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
           {controls}
         </div>
       </HabitContext.Provider>
     </SceneContext.Provider>
+    </MotionContext.Provider>
   </Context.Provider>;
 }

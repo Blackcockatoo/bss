@@ -4,6 +4,7 @@
 
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import { Shield } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import { CoatOfArmsRenderer } from "@/components/lineage/CoatOfArmsRenderer";
@@ -128,7 +129,7 @@ export const PetProfilePanel: React.FC<PetProfilePanelProps> = ({
                 className="h-full w-full object-contain"
               />
             ) : (
-              <span className="text-xs text-slate-400">👤</span>
+              <span className="text-xs text-slate-400"><VisualCue symbol="👤" /></span>
             )}
           </div>
           <div className="min-w-0">
@@ -361,19 +362,19 @@ export const PetProfilePanel: React.FC<PetProfilePanelProps> = ({
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-slate-800/50 rounded-lg p-3 text-center">
-                  <div className="text-2xl mb-1">🎩</div>
+                  <div className="text-2xl mb-1"><VisualCue symbol="🎩" /></div>
                   <div className="text-xs text-slate-300">Headwear</div>
                 </div>
                 <div className="bg-slate-800/50 rounded-lg p-3 text-center">
-                  <div className="text-2xl mb-1">⚔️</div>
+                  <div className="text-2xl mb-1"><VisualCue symbol="⚔️" /></div>
                   <div className="text-xs text-slate-300">Weapon</div>
                 </div>
                 <div className="bg-slate-800/50 rounded-lg p-3 text-center">
-                  <div className="text-2xl mb-1">✨</div>
+                  <div className="text-2xl mb-1"><VisualCue symbol="✨" /></div>
                   <div className="text-xs text-slate-300">Aura</div>
                 </div>
                 <div className="bg-slate-800/50 rounded-lg p-3 text-center">
-                  <div className="text-2xl mb-1">🐾</div>
+                  <div className="text-2xl mb-1"><VisualCue symbol="🐾" /></div>
                   <div className="text-xs text-slate-300">Companion</div>
                 </div>
               </div>

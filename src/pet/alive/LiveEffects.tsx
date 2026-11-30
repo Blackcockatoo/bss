@@ -1,7 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useAliveFrame, useAlivePaused, weightedFrame } from "./AliveContext";
+import { useAliveFrame, useAlivePaused, useAliveReducedMotion, weightedFrame } from "./AliveContext";
 import { useAddonStore } from "@/lib/addons/store";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
 import { OLD_VIC_MANTLE } from "@/lib/addons/oldVicMantle";
@@ -10,7 +9,7 @@ import type { ReactNode } from "react";
 
 export function AliveSvgMotion({ children, reduced = false }: { children: ReactNode; reduced?: boolean }) {
   const sample = useAliveFrame();
-  const deviceReduced = useReducedMotion();
+  const deviceReduced = useAliveReducedMotion();
   const frame = sample && weightedFrame(sample);
   const transform = frame && !reduced && !deviceReduced
     ? `translate(${200 + frame.x * .52} ${185 + frame.y * .52}) rotate(${clamp(frame.angle, -35, 35)}) scale(${1 + frame.squash} ${1 - frame.squash}) translate(-200 -185)`
@@ -28,9 +27,11 @@ export function AliveSvgMotion({ children, reduced = false }: { children: ReactN
   </g>;
 }
 
-export function AliveGeometryMotion({ children, gaze }: { children: ReactNode; gaze: { x: number; y: number } }) {
+export function AliveGeometryMotion({
+  children, gaze, resting = false,
+}: { children: ReactNode; gaze: { x: number; y: number }; resting?: boolean }) {
   const sample = useAliveFrame();
-  const reduced = useReducedMotion();
+  const reduced = useAliveReducedMotion();
   const paused = useAlivePaused();
   const frame = sample && weightedFrame(sample);
   const previewId = useWardrobeStore(state => state.previewForm === "geometry" ? state.previewAddon?.id : undefined);
@@ -39,12 +40,12 @@ export function AliveGeometryMotion({ children, gaze }: { children: ReactNode; g
   const turn = clamp((frame?.angle ?? 0) * .6 + gaze.x * 8, -32, 32);
   const scale = 1 + (frame?.aura ?? 0) * .052;
   return <div className="relative aspect-square w-full" data-alive-cue={sample?.cue.expressionId}
-    style={paused || reduced ? undefined : {
+    style={resting || paused || reduced ? undefined : {
       transform: `translate(${(frame?.x ?? 0) * .45}px, ${(frame?.y ?? 0) * .45}px) rotate(${turn}deg) scale(${scale})`,
     }}>
     {mantle && <svg aria-hidden="true" className="pointer-events-none absolute inset-[13%] h-[74%] w-[74%]" viewBox="0 0 100 100"
       data-alive-wardrobe={OLD_VIC_MANTLE.id}
-      style={paused || reduced || !frame ? undefined : {
+      style={resting || paused || reduced || !frame ? undefined : {
         transform: `translate(${frame.lag.x * .28}px, ${frame.lag.y * .28}px) rotate(${frame.lag.angle * .28}deg)`,
         transformOrigin: "center 25%",
       }}>
@@ -52,7 +53,7 @@ export function AliveGeometryMotion({ children, gaze }: { children: ReactNode; g
         stroke={OLD_VIC_MANTLE.visual.colors.secondary} strokeWidth="1.7" />
     </svg>}
     {children}
-    {frame && frame.aura > .03 && <div aria-hidden className="pointer-events-none absolute inset-[14%] rounded-full border border-cyan-200"
+    {!resting && frame && frame.aura > .03 && <div aria-hidden className="pointer-events-none absolute inset-[14%] rounded-full border border-cyan-200"
       style={{ opacity: frame.aura * .6 }} />}
   </div>;
 }

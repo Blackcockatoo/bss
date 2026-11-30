@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Compass, Dna, Gamepad2, Paintbrush, PawPrint, Shapes, Swords, Wrench } from 'lucide-react';
 
 import { ARCADE_ROUTE } from '@/lib/games/arcade';
 import { IS_SCHOOLS_PROFILE } from '@/lib/env/features';
@@ -11,44 +12,52 @@ const actionCards = [
     title: 'Go to Pet',
     description: 'Check mood, vitals, growth status, and the active inherited body for your companion.',
     href: '/pet',
+    icon: PawPrint,
   },
   {
     title: 'View Genome',
     description: 'Inspect the active pet genome and traits in a readable summary.',
     href: '/app/genome',
+    icon: Dna,
   },
   {
     title: 'Open Navigator & Activities',
     description:
       'Use the compass, network, and geometry wheel, then battle, explore, and play mini-games.',
     href: '/app/activities',
+    icon: Compass,
   },
   {
     title: 'Mini-Game Arcade',
     description:
       'Play the evolution-scaled arcade: Memory Shuffle, Rhythm Pulse, Sigil Sequence, and Vimana Tetris.',
     href: '/app/activities?tab=games',
+    icon: Gamepad2,
   },
   {
-    title: 'Make music, stories & experiments',
-    description: 'Choose a creative tool, try an idea, and save what you make with your companion.',
+    title: 'Project Forge',
+    description: 'Make music, tell a story or try an experiment.',
     href: '/project-forge',
+    icon: Wrench,
   },
   {
     title: 'Body Forge',
     description:
       'Sculpt a custom body in the visual workshop, then send it straight to the canonical Meta-Pet runtime.',
     href: '/body-forge',
+    icon: Paintbrush,
   },
   {
     title: 'Battle Arena',
     description: 'Enter the consciousness arena and fight the eight opponents.',
     href: '/app/battle',
+    icon: Swords,
   },
   {
     title: 'Open MOSS60 Studio',
     description: "Access the repo's MOSS60 visual and cryptographic workspace.",
     href: '/app/moss60',
+    icon: Shapes,
   },
 ];
 
@@ -64,6 +73,7 @@ const consumerArcadeCards = IS_SCHOOLS_PROFILE
         description:
           'Leave the app shell for Monkey Invaders, Bubble Hex, and the rest of the standalone Blue Snake Studios games.',
         href: ARCADE_ROUTE,
+        icon: Gamepad2,
       },
     ];
 
@@ -122,6 +132,7 @@ export default function StudentAppHomePage() {
             href={card.href}
             className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-cyan-400"
           >
+            <card.icon className="mb-2 size-7 text-cyan-200" aria-hidden="true" />
             <h3 className="text-base font-semibold text-white">{card.title}</h3>
             <p className="mt-2 text-sm text-zinc-400">{card.description}</p>
           </Link>

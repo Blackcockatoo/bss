@@ -1,3 +1,4 @@
+import { VisualCue } from "@/components/VisualCue";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -60,7 +61,7 @@ export default function ArcadePage() {
                 <div className="relative space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <span className="text-3xl" aria-hidden="true">
-                      {game.theme.emoji}
+                      <VisualCue symbol={game.theme.emoji} />
                     </span>
                     <span
                       className={`rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${

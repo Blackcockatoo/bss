@@ -12,9 +12,9 @@ import { INTERACTION_EFFECTS } from "@/vitals";
 describe("classroom vitals sandbox", () => {
   it("drives the four core vitals with the real interaction model", () => {
     const after = applyLessonAction(DEFAULT_CLASSROOM_VITALS, "feed");
-    // Real 'feed' raises hunger by +20 (clamped).
+    // A meal reduces hunger, down to a floor of zero.
     expect(after.hunger).toBe(
-      Math.min(100, DEFAULT_CLASSROOM_VITALS.hunger + INTERACTION_EFFECTS.feed.hunger),
+      Math.max(0, DEFAULT_CLASSROOM_VITALS.hunger + INTERACTION_EFFECTS.feed.hunger),
     );
   });
 

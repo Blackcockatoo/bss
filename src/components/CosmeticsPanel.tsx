@@ -10,6 +10,7 @@
  * renders on the live pet.
  */
 
+import { VisualCue } from "@/components/VisualCue";
 import { useMemo, useState } from 'react';
 import { Button } from './ui/button';
 import { CosmeticRenderer } from './wardrobe/CosmeticRenderer';

@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -97,7 +98,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
             )}
           >
-            <span>{tab.icon}</span>
+            <span><VisualCue symbol={tab.icon} /></span>
             <span className="hidden sm:inline">{tab.label}</span>
           </button>
         ))}

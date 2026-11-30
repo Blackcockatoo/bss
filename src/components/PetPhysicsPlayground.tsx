@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { loadGuardianState } from "@/auralia/persistence";
 import { advanceOrb, beginOrb, field, habitats, physicsStep, type Habitat, type Launch, type Orb } from "@/lib/petPhysics/playground";
 import type { SceneCue } from "@/pet/alive/sceneCue";
 import { LivingCompanion } from "./living-genome/LivingScene";
@@ -45,12 +46,15 @@ function Playground() {
 
   const finish = useCallback((completed: Orb, settings: Launch) => {
     setTrials(previous => [...previous.slice(-2), { habitat, launch: settings, orb: completed }]);
-    setCue(completed.hitTarget
+    setCue(completed.stoppedOnTarget
+      ? { expression: "high-five", description: "Your pet cheers. The orb rolled onto the gold pad and stopped there!" }
+      : completed.hitTarget
       ? { expression: "high-five", description: "Your pet cheers. You landed on the gold pad!" }
       : { expression: "curious", description: "Your pet looks at where the orb landed. Try the same launch in another habitat." });
   }, [habitat]);
 
-  function send(settings: Launch, instant = reduced) {
+  // Honour MetaPet's own Reduce Motion switch as well as the device setting; it is read at launch so a change applies at once.
+  function send(settings: Launch, instant = reduced || loadGuardianState()?.accessibility?.reduceMotion === true) {
     cancelAnimationFrame(frame.current);
     setPaused(false);
     const first = beginOrb(settings);
@@ -151,12 +155,10 @@ function Playground() {
           </Button>
         ))}
       </div>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)] sm:items-stretch">
       <div className="relative overflow-hidden rounded-xl border border-cyan-300/30 bg-blue-950">
         <div ref={surface} aria-label="Orb playground" className="relative aspect-[16/9] overflow-hidden isolate bg-cover bg-center"
           style={{ backgroundImage: `${habitat.id === "spring" ? "linear-gradient(#4a044e44,#1e1b4baa)" : "linear-gradient(#02061733,#020617bb)"}, url(/metapet-scenes/${habitat.image}.webp)` }}>
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 right-1 top-auto z-0 w-[42%] max-w-60">
-            <LivingCompanion cue={cue} movement="idle" />
-          </div>
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-cyan-200" />
           <div aria-hidden="true" className="absolute bottom-0 h-2 w-[10.5%] -translate-x-1/2 rounded-t bg-amber-300 shadow-[0_0_12px_#fbbf24]"
             style={{ left: pct(habitat.target / field.width) }} />
@@ -164,11 +166,13 @@ function Playground() {
             <span key={index} aria-hidden="true" className="pointer-events-none absolute size-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-cyan-300/65"
               style={{ left: pct(x / field.width), bottom: pct(y / field.height) }} />
           ))}
-          {(!orb || dragging) && <span aria-hidden="true" className="pointer-events-none absolute h-0.5 origin-left bg-cyan-200/80"
+          {(!moving || dragging) && <span aria-hidden="true" className="pointer-events-none absolute h-0.5 origin-left bg-cyan-200/80"
             style={{ left: pct(field.launchX / field.width), bottom: pct((launch.height + field.radius) / field.height), width: `${launch.speed * 2}%`, transform: `rotate(${-launch.angle}deg)` }} />}
-          {orb ? <span aria-hidden="true" className="absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-cyan-300 shadow-[0_0_14px_#67e8f9]"
-            style={{ left: pct(point.x / field.width), bottom: pct(point.y / field.height) }} />
-            : <button type="button" aria-label="Launch orb" className="absolute grid size-11 -translate-x-1/2 translate-y-1/2 touch-none place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-100"
+          {orb && <span aria-hidden="true" data-orb={moving ? "moving" : "resting"}
+            className={`pointer-events-none absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-cyan-300 shadow-[0_0_14px_#67e8f9] ${moving ? "" : "opacity-70"}`}
+            style={{ left: pct(point.x / field.width), bottom: pct(point.y / field.height) }} />}
+          {/* The launch handle comes back as soon as a shot settles, so players can keep dragging. */}
+          {!moving && <button type="button" aria-label="Launch orb" className="absolute grid size-11 -translate-x-1/2 translate-y-1/2 touch-none place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-100"
               style={{ left: pct(field.launchX / field.width), bottom: pct((launch.height + field.radius) / field.height) }}
               onClick={event => { if (event.detail === 0) send(launch); }}
               onPointerDown={event => {
@@ -194,6 +198,11 @@ function Playground() {
               <span aria-hidden="true" className="size-4 rounded-full border-2 border-white bg-cyan-300 shadow-[0_0_14px_#67e8f9]" />
             </button>}
         </div>
+      </div>
+      {/* The companion watches from beside the field so it never hides the pad or the orb's path. */}
+      <div aria-hidden="true" className="metapet-checkin pointer-events-none relative h-48 overflow-hidden rounded-xl border border-cyan-300/30 sm:h-auto sm:min-h-48">
+        <div className="absolute inset-0 [&>figure]:h-full [&>figure]:w-full"><LivingCompanion cue={cue} movement="idle" /></div>
+      </div>
       </div>
       <p className="text-sm text-slate-200">Drag from the orb to aim, then release. Aim for the gold pad at {habitat.target} m, or try the same drop on two surfaces.</p>
       <dl className="grid grid-cols-2 gap-3 text-sm text-slate-200 sm:grid-cols-4">

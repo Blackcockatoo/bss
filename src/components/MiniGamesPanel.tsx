@@ -4,6 +4,9 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BrainCircuit,
+  Hash,
+  Route,
+  Shapes,
   Calculator,
   Gamepad2,
   Lock,
@@ -41,6 +44,9 @@ import {
 } from "@/lib/progression/types";
 import { useStore } from "@/lib/store";
 
+import { NumberQuizGame, SigilPatternGame } from "./games/CompanionPuzzles";
+import { SnakeGame } from "./games/SnakeGame";
+import { ViewportDialog } from "./ui/viewport-dialog";
 import { MemoryShuffle, type MemoryShuffleResult } from "./games/MemoryShuffle";
 import { MasteryStars } from "./games/juice";
 import { RhythmPulse, type RhythmPulseResult } from "./games/RhythmPulse";
@@ -60,6 +66,14 @@ interface UnlockToast {
   title: string;
   subtitle: string;
 }
+
+const COMPANION_GAMES = [
+  { id: "snake", label: "Snake", prompt: "Steer and collect orbs", icon: Route, theme: "border-emerald-500/40 bg-emerald-950/60 text-emerald-200", Game: SnakeGame },
+  { id: "sigil-pattern", label: "Sigil Pattern", prompt: "Look, then copy the shapes", icon: Shapes, theme: "border-violet-500/40 bg-violet-950/60 text-violet-200", Game: SigilPatternGame },
+  { id: "trivia", label: "Number Quiz", prompt: "Find the next number", icon: Hash, theme: "border-amber-500/40 bg-amber-950/60 text-amber-200", Game: NumberQuizGame },
+] as const;
+
+type CompanionGame = (typeof COMPANION_GAMES)[number];
 
 let toastId = 0;
 
@@ -99,6 +113,7 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
   const recordMiniGameResult = useStore((state) => state.recordMiniGameResult);
   const genome = useStore((state) => state.genome);
 
+  const [companionGame, setCompanionGame] = useState<CompanionGame | null>(null);
   const [activeGame, setActiveGame] = useState<ActiveGame>(null);
   const [toasts, setToasts] = useState<UnlockToast[]>([]);
   const [soundOn, setSoundOn] = useState(true);
@@ -289,6 +304,24 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
         </div>
       </div>
 
+      <div className="grid gap-2 sm:grid-cols-3">
+        {COMPANION_GAMES.map((game) => (
+          <button
+            key={game.id}
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setCompanionGame(game)}
+            className={`flex min-h-20 items-center gap-3 rounded-xl border px-4 text-left transition-colors hover:brightness-125 focus-visible:outline-2 ${game.theme}`}
+          >
+            <game.icon className="size-6 shrink-0" aria-hidden />
+            <span>
+              <span className="block font-semibold text-white">{game.label}</span>
+              <span className="block text-sm">{game.prompt}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
       {/* Mastery constellation */}
       <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -434,10 +467,27 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
       </div>
 
       <p className="text-xs text-zinc-500">
-        Every game scales with your pet&apos;s evolution and skill rank, and
-        feeds XP, vitals, and essence back into its growth. Higher ranks
-        multiply scores — earn them by proving mastery.
+        Ranked games scale with your pet&apos;s evolution and skill rank. Game
+        wins help your companion grow.
       </p>
+
+      {companionGame && (
+        <ViewportDialog label={companionGame.label} onClose={() => setCompanionGame(null)}>
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-4 py-2">
+            <h3 className="font-semibold">{companionGame.label}</h3>
+            <Button variant="ghost" className="min-h-11" onClick={() => setCompanionGame(null)}>
+              Back to Games
+            </Button>
+          </header>
+          <div className="min-h-0 overflow-y-auto p-4">
+            <companionGame.Game onWin={(score) => recordMiniGameResult({
+              game: "companion",
+              detail: companionGame.id,
+              score,
+            })} />
+          </div>
+        </ViewportDialog>
+      )}
 
       {activeGame && createPortal(
         <div

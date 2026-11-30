@@ -5,6 +5,7 @@
 
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { LexiconMessage, LexiconVocabulary, EmotionCategory, VocalizationType } from '@/lib/lexicon';
@@ -199,13 +200,13 @@ export const PetCommunication: React.FC<PetCommunicationProps> = ({
             >
               {/* Emotion indicator */}
               <div className="absolute -top-3 -right-3 text-2xl">
-                {currentMessage && getEmotionEmoji(currentMessage.emotion)}
+                {currentMessage && <VisualCue symbol={getEmotionEmoji(currentMessage.emotion)} />}
               </div>
 
               {/* Vocalization indicator */}
               {currentMessage && (
                 <div className="absolute -top-2 -left-2 text-lg text-yellow-400">
-                  {getVocalizationText(currentMessage.vocalization)}
+                  <VisualCue symbol={getVocalizationText(currentMessage.vocalization)} />
                 </div>
               )}
 
@@ -262,19 +263,19 @@ export const PetCommunication: React.FC<PetCommunicationProps> = ({
                   onClick={() => setShowTranslation(!showTranslation)}
                   className="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
                 >
-                  {showTranslation ? '🔇 Hide' : '🔊 Translate'}
+                  <VisualCue symbol="📖" /> {showTranslation ? "Hide words" : "Show words"}
                 </button>
                 <button
                   onClick={() => onInteraction?.('pet')}
                   className="text-xs px-2 py-1 rounded bg-pink-600/50 hover:bg-pink-600 text-white transition-colors"
                 >
-                  💕 Pet
+                  <VisualCue symbol="💕" /> Pet
                 </button>
                 <button
                   onClick={() => onInteraction?.('respond')}
                   className="text-xs px-2 py-1 rounded bg-blue-600/50 hover:bg-blue-600 text-white transition-colors"
                 >
-                  💬 Talk
+                  <VisualCue symbol="💬" /> Talk
                 </button>
               </div>
 
@@ -368,7 +369,7 @@ export const PetCommunication: React.FC<PetCommunicationProps> = ({
                       className="text-xs p-1.5 rounded bg-slate-700/50 flex items-center gap-2"
                       style={{ opacity: 1 - i * 0.15 }}
                     >
-                      <span>{getEmotionEmoji(msg.emotion)}</span>
+                      <span><VisualCue symbol={getEmotionEmoji(msg.emotion)} /></span>
                       <span className="font-mono text-slate-300 truncate">{msg.native}</span>
                     </div>
                   ))}
@@ -435,7 +436,7 @@ const QuickResponseButton: React.FC<QuickResponseButtonProps> = ({ label, emoji,
     onClick={onClick}
     className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600/30 text-sm text-slate-200 transition-colors"
   >
-    <span>{emoji}</span>
+    <span><VisualCue symbol={emoji} /></span>
     <span>{label}</span>
   </motion.button>
 );
@@ -509,7 +510,7 @@ export const ExpressionBubble: React.FC<ExpressionBubbleProps> = ({
             opacity: { duration: 0.3, delay: i * 0.1 },
           }}
         >
-          {symbol}
+          <VisualCue symbol={symbol} />
         </motion.text>
       ))}
 

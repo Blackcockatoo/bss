@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { memo } from 'react';
 
 import { useStore } from '@/lib/store';
@@ -14,7 +15,7 @@ export const PetSprite = memo(function PetSprite({ staticMode = false }: { stati
   if (!traits) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="text-6xl animate-pulse">🧬</div>
+        <div className="text-6xl animate-pulse"><VisualCue symbol="🧬" /></div>
       </div>
     );
   }
@@ -300,7 +301,7 @@ export const PetSprite = memo(function PetSprite({ staticMode = false }: { stati
 
       {/* Mood indicator */}
       <div className="absolute bottom-2 right-2">
-        {isHappy ? '😊' : isTired ? '😴' : isHungry ? '🍽️' : '😐'}
+        <VisualCue symbol={isHappy ? '😊' : isTired ? '😴' : isHungry ? '🍽️' : '😐'} /><span className="sr-only">{isHappy ? 'Happy' : isTired ? 'Tired' : isHungry ? 'Hungry' : 'Calm'}</span>
       </div>
     </motion.div>
   );

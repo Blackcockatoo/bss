@@ -18,6 +18,7 @@
  *  journey  – Guided step-by-step setup that feeds all other modes.
  */
 
+import { VisualCue } from "@/components/VisualCue";
 import {
   useState,
   useEffect,
@@ -2717,7 +2718,7 @@ export default function DigitalDNAHub({
         {/* ── Header (compact on mobile) ──────────────────────────────────── */}
         <div className="order-[1] mb-5 text-center sm:mb-7">
           <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-200">
-            <span aria-hidden>🧬</span> Your pet&apos;s pattern playground
+            <span aria-hidden><VisualCue symbol="🧬" /></span> Your pet&apos;s pattern playground
           </div>
           <h1 className="mb-2 bg-gradient-to-r from-amber-400 via-amber-100 to-pink-300 bg-clip-text text-3xl font-black text-transparent sm:text-5xl lg:text-6xl">
             Digital DNA Lab
@@ -2801,7 +2802,7 @@ export default function DigitalDNAHub({
                 >
                   {selectableModes.map((mode) => (
                     <option key={`mobile-mode-${mode.id}`} value={mode.id}>
-                      {mode.icon} {mode.label}
+                      <VisualCue symbol={mode.icon} /> {mode.label}
                     </option>
                   ))}
                 </select>
@@ -2850,7 +2851,7 @@ export default function DigitalDNAHub({
           className="mb-4 flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-slate-700/70 bg-slate-900/70 px-4 py-3 text-sm font-bold text-slate-100 transition-colors hover:bg-slate-800/80 sm:mx-auto sm:max-w-xl"
           aria-expanded={introExpanded}
         >
-          <span>💡 Need help choosing a game?</span>
+          <span><VisualCue symbol="💡" /> Need help choosing a game?</span>
           <span aria-hidden>{introExpanded ? "▴" : "▾"}</span>
         </button>
         <div
@@ -2878,7 +2879,7 @@ export default function DigitalDNAHub({
                   }`}
                 >
                   <p className="text-sm font-semibold text-white">
-                    {mode.icon} {mode.label}
+                    <VisualCue symbol={mode.icon} /> {mode.label}
                   </p>
                   <p className="mt-1 text-xs text-slate-400">{mode.desc}</p>
                   {mode.requiresWebgl && !webglSupport.supported && (
@@ -2983,7 +2984,7 @@ export default function DigitalDNAHub({
                   Start here
                 </span>
               )}
-              <div className="mb-2 text-4xl">{mode.icon}</div>
+              <div className="mb-2 text-4xl"><VisualCue symbol={mode.icon} /></div>
               <div className="text-base font-black leading-tight">
                 {mode.label}
               </div>
@@ -3004,7 +3005,7 @@ export default function DigitalDNAHub({
 
           <details className="group mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-500/5 p-2">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2 text-sm font-bold text-cyan-100">
-              <span>🔷 More shape instruments</span>
+              <span><VisualCue symbol="🔷" /> More shape instruments</span>
               <span className="text-cyan-300 group-open:rotate-180" aria-hidden>▾</span>
             </summary>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -3019,7 +3020,7 @@ export default function DigitalDNAHub({
                       : "border-slate-700 bg-slate-900/80 text-white hover:border-cyan-300/50 hover:bg-slate-800"
                   }`}
                 >
-                  <span className="block text-3xl" aria-hidden>{mode.icon}</span>
+                  <span className="block text-3xl" aria-hidden><VisualCue symbol={mode.icon} /></span>
                   <span className="mt-1 block text-sm font-black">{mode.label.replace(" Instrument", "")}</span>
                 </button>
               ))}
@@ -4291,7 +4292,7 @@ export default function DigitalDNAHub({
             <div className="bg-slate-900/60 rounded-3xl p-4 sm:p-8 border border-blue-800/30">
               <div className="text-center mb-5">
                 <h2 className="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">
-                  🌀 DNA Helix Explorer
+                  <VisualCue symbol="🌀" /> DNA Helix Explorer
                 </h2>
                 <p className="text-blue-300 text-sm sm:text-base">
                   Drag to rotate · pinch to zoom · hover/tap glowing spheres for
@@ -4328,7 +4329,7 @@ export default function DigitalDNAHub({
                   Your game is ready!
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">
-                  🔮 Symmetry Studio
+                  <VisualCue symbol="🔮" /> Symmetry Studio
                 </h2>
                 <p className="text-purple-300 text-sm sm:text-base">
                   Touch the dark canvas and wiggle your finger to paint mirror magic
@@ -4351,7 +4352,7 @@ export default function DigitalDNAHub({
                   onClick={clearPaintedPattern}
                   className="px-5 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-white shadow-lg shadow-purple-500/40 transition-all active:scale-95"
                 >
-                  ✨ Clear Pattern
+                  <VisualCue symbol="✨" /> Clear Pattern
                 </button>
               </div>
             </div>
@@ -4362,7 +4363,7 @@ export default function DigitalDNAHub({
             <div className="rounded-3xl border border-cyan-800/30 bg-slate-900/60 p-4 sm:p-8">
               <div className="text-center mb-5">
                 <h2 className="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">
-                  📐 Triangle Instrument
+                  <VisualCue symbol="📐" /> Triangle Instrument
                 </h2>
                 <p className="text-cyan-300 text-sm sm:text-base">
                   Trace the 60-step edge of a 10-24-26 triangle to turn shape
@@ -5248,7 +5249,7 @@ export default function DigitalDNAHub({
             <div className="rounded-3xl border border-purple-800/30 bg-slate-900/60 p-4 sm:p-8">
               <div className="text-center mb-5">
                 <h2 className="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">
-                  🔟 Decagon Instrument
+                  <VisualCue symbol="🔟" /> Decagon Instrument
                 </h2>
                 <p className="text-cyan-300 text-sm sm:text-base">
                   Trace the 60-step edge of a regular decagon to turn shape into melody.
@@ -5526,7 +5527,7 @@ export default function DigitalDNAHub({
             <div className="rounded-3xl border border-blue-800/30 bg-slate-900/60 p-4 sm:p-8">
               <div className="text-center mb-5">
                 <h2 className="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">
-                  ⭕ Circle Instrument
+                  <VisualCue symbol="⭕" /> Circle Instrument
                 </h2>
                 <p className="text-cyan-300 text-sm sm:text-base">
                   Trace 60 points around a circle to turn shape into melody.
@@ -5775,7 +5776,7 @@ export default function DigitalDNAHub({
             <div className="bg-slate-900/60 rounded-3xl p-5 sm:p-10 border border-pink-800/30">
               <div className="text-center mb-8">
                 <h2 className="text-3xl sm:text-4xl font-bold text-amber-300 mb-2">
-                  🎵 Sound Lab
+                  <VisualCue symbol="🎵" /> Sound Lab
                 </h2>
                 <p className="text-pink-300 text-base sm:text-lg mb-1">
                   Tap any bar to hear its DNA note, or play the selected toolkit
@@ -5794,7 +5795,7 @@ export default function DigitalDNAHub({
                       : "bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white shadow-pink-500/40 active:scale-95"
                   }`}
                 >
-                  {isPlaying ? "🎵 Playing..." : "▶ Play Selected Phrase"}
+                  <VisualCue symbol={isPlaying ? "🎵" : "▶"} /> {isPlaying ? "Playing…" : "Play phrase"}
                 </button>
                 <p className="mt-3 text-xs text-cyan-300/80">
                   Source:{" "}
@@ -5862,7 +5863,7 @@ export default function DigitalDNAHub({
             <div className="bg-slate-900/60 rounded-3xl p-5 sm:p-10 border border-amber-800/30">
               <div className="max-w-3xl mx-auto">
                 <h2 className="text-3xl sm:text-4xl font-bold text-amber-300 mb-2 text-center">
-                  🧭 Guided Journey
+                  <VisualCue symbol="🧭" /> Guided Journey
                 </h2>
                 <p className="text-center text-slate-400 text-sm mb-8 italic">
                   Setup wizard — configure parameters, then launch any activity
@@ -5888,10 +5889,10 @@ export default function DigitalDNAHub({
                           }`}
                         >
                           {seed === "red"
-                            ? "🔴 Fire"
+                            ? "Fire"
                             : seed === "blue"
-                              ? "🔵 Water"
-                              : "⚫ Earth"}
+                              ? "Water"
+                              : "Earth"}
                         </button>
                       ))}
                     </div>
@@ -5955,22 +5956,22 @@ export default function DigitalDNAHub({
                       {[
                         {
                           mode: "spiral",
-                          label: "🌀 Enter Helix",
+                          label: "Enter Helix",
                           cls: "from-blue-600   to-blue-700   shadow-blue-500/40",
                         },
                         {
                           mode: "mandala",
-                          label: "🔮 Paint Studio",
+                          label: "Paint Studio",
                           cls: "from-purple-600 to-purple-700 shadow-purple-500/40",
                         },
                         {
                           mode: "triangle",
-                          label: "📐 Triangle Instrument",
+                          label: "Triangle Instrument",
                           cls: "from-cyan-600   to-teal-700   shadow-cyan-500/40",
                         },
                         {
                           mode: "sound",
-                          label: "🎵 Sound Lab",
+                          label: "Sound Lab",
                           cls: "from-pink-600   to-pink-700   shadow-pink-500/40",
                         },
                       ].map(({ mode, label, cls }) => (
@@ -5994,7 +5995,7 @@ export default function DigitalDNAHub({
         <div className="order-[9] mt-4 text-center">
           <details className="bg-slate-900/40 rounded-xl p-5 sm:p-6 border border-slate-700/30 text-left">
             <summary className="cursor-pointer text-lg font-bold text-amber-300 hover:text-amber-200 transition-colors text-center list-none">
-              📖 About This Experience
+              <VisualCue symbol="📖" /> About This Experience
             </summary>
             <div className="mt-5 text-slate-300 space-y-3 max-w-3xl mx-auto text-sm sm:text-base">
               <p>
@@ -6115,7 +6116,7 @@ function JourneyStep({
   return (
     <div className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
       <div className="flex items-start gap-4 mb-4">
-        <div className="text-4xl sm:text-5xl shrink-0">{icon}</div>
+        <div className="text-4xl sm:text-5xl shrink-0"><VisualCue symbol={icon} /></div>
         <div className="flex-1 min-w-0">
           <div className="text-xs text-slate-500 mb-0.5 uppercase tracking-widest">
             Step {step}

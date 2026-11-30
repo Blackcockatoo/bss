@@ -55,6 +55,26 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("useGeometryBehavior", () => {
+  it("settles a care response even when pause toggles while it plays", () => {
+    vi.useFakeTimers();
+    const spec = deriveGeometryBehaviorSpec(profile, personality);
+    const responseDuration = Math.round(2_800 + spec.touchResponse * 900 + spec.reactionStrength * 900);
+    const lastActionAt = Date.now();
+    const { result, rerender } = renderHook(
+      ({ paused }) => useGeometryBehavior({ identityKey: "care-pet", profile, personality, lastAction: "play", lastActionAt, paused }),
+      { initialProps: { paused: false } },
+    );
+    act(() => vi.advanceTimersByTime(0));
+    expect(result.current.movement).toBe("dance");
+    // The stage scrolls out of view and back mid-response.
+    act(() => vi.advanceTimersByTime(600));
+    rerender({ paused: true });
+    rerender({ paused: false });
+    expect(result.current.movement).toBe("dance");
+    act(() => vi.advanceTimersByTime(responseDuration - 600));
+    expect(result.current.movement).toBe("idle");
+  });
+
   it("fires the pet-seeded movement at its exact recursive timeout", () => {
     vi.useFakeTimers();
     const spec = deriveGeometryBehaviorSpec(profile, personality);
