@@ -4,6 +4,7 @@
 
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import type { Addon, AddonPositionOverride } from "@/lib/addons";
 import {
   RARITY_POP,
@@ -328,7 +329,7 @@ export const AddonRenderer: React.FC<AddonRendererProps> = ({
             <g transform="translate(28, -28)">
               <circle cx="0" cy="0" r="15" fill="#22c55e" />
               <text x="0" y="5" textAnchor="middle" fontSize="14" fill="white">
-                🔒
+                <VisualCue symbol="🔒" />
               </text>
             </g>
           )}
@@ -355,7 +356,7 @@ export const AddonRenderer: React.FC<AddonRendererProps> = ({
                   fontSize="14"
                   fill="white"
                 >
-                  🔓
+                  <VisualCue symbol="🔓" />
                 </text>
               </g>
 
@@ -390,7 +391,7 @@ export const AddonRenderer: React.FC<AddonRendererProps> = ({
             >
               <circle cx="0" cy="0" r="15" fill="#ef4444" opacity="0.9" />
               <text x="0" y="5" textAnchor="middle" fontSize="13" fill="white">
-                🔓
+                <VisualCue symbol="🔓" />
               </text>
             </g>
           )}

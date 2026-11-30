@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { triggerHaptic } from '@/lib/haptics';
@@ -198,8 +199,8 @@ export function VimanaFlightSequence({
           className="vimana-map-fx absolute flex -translate-x-1/2 flex-col items-center"
           style={{ left: `${craftLeft}%`, top: '82%', animation: 'vimana-craft-bob 1.6s ease-in-out infinite' }}
         >
-          <span className="text-[10px] text-slate-300">🐾 {petName}</span>
-          <span className="text-2xl">🛸</span>
+          <span className="text-[10px] text-slate-300"><VisualCue symbol="🐾" /> {petName}</span>
+          <span className="text-2xl"><VisualCue symbol="🛸" /></span>
         </div>
 
         {/* Progress bar */}

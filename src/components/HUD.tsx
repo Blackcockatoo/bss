@@ -2,7 +2,7 @@
 
 import { useAppCopy } from '@/lib/appCopy';
 import { useStore } from '@/lib/store';
-import { UtensilsCrossed, Sparkles, Droplets, Zap } from 'lucide-react';
+import { UtensilsCrossed, Droplets, Gamepad2, Moon, Smile, Zap } from 'lucide-react';
 import { Button } from './ui/button';
 
 type HUDMode = 'full' | 'simple';
@@ -22,23 +22,23 @@ export function HUD({ mode = 'full' }: HUDProps) {
   const statBars = [
     {
       key: 'hunger',
-      label: t.hunger,
-      value: vitals.hunger,
-      icon: <UtensilsCrossed className="w-4 h-4" />,
+      label: t.fullness,
+      value: 100 - vitals.hunger,
+      icon: <UtensilsCrossed aria-hidden="true" className="w-4 h-4" />,
       color: 'from-orange-500 to-red-500',
     },
     {
       key: 'hygiene',
       label: t.hygiene,
       value: vitals.hygiene,
-      icon: <Droplets className="w-4 h-4" />,
+      icon: <Droplets aria-hidden="true" className="w-4 h-4" />,
       color: 'from-blue-500 to-cyan-500',
     },
     {
       key: 'mood',
       label: t.mood,
       value: vitals.mood,
-      icon: <Sparkles className="w-4 h-4" />,
+      icon: <Smile aria-hidden="true" className="w-4 h-4" />,
       color: 'from-pink-500 to-purple-500',
     },
     {
@@ -65,37 +65,37 @@ export function HUD({ mode = 'full' }: HUDProps) {
         ))}
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-4">
         <Button
           onClick={feed}
           title={t.feedHint}
-          className="gap-1.5 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white border-0 shadow-lg"
+          className="min-h-14 flex-col gap-1 px-1.5 text-center whitespace-normal leading-tight sm:flex-row bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white border-0 shadow-lg"
         >
-          <UtensilsCrossed className="w-4 h-4" />
+          <UtensilsCrossed aria-hidden="true" className="w-4 h-4" />
           {t.feed}
         </Button>
         <Button
           onClick={clean}
           title={t.cleanHint}
-          className="gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white border-0 shadow-lg"
+          className="min-h-14 flex-col gap-1 px-1.5 text-center whitespace-normal leading-tight sm:flex-row bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white border-0 shadow-lg"
         >
-          <Droplets className="w-4 h-4" />
+          <Droplets aria-hidden="true" className="w-4 h-4" />
           {t.clean}
         </Button>
         <Button
           onClick={play}
           title={t.playHint}
-          className="gap-1.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white border-0 shadow-lg"
+          className="min-h-14 flex-col gap-1 px-1.5 text-center whitespace-normal leading-tight sm:flex-row bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white border-0 shadow-lg"
         >
-          <Sparkles className="w-4 h-4" />
+          <Gamepad2 aria-hidden="true" className="size-5" />
           {t.play}
         </Button>
         <Button
           onClick={sleep}
           title={t.sleepHint}
-          className="gap-1.5 bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-500 hover:to-amber-500 text-white border-0 shadow-lg"
+          className="min-h-14 flex-col gap-1 px-1.5 text-center whitespace-normal leading-tight sm:flex-row bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-500 hover:to-amber-500 text-white border-0 shadow-lg"
         >
-          <Zap className="w-4 h-4" />
+          <Moon aria-hidden="true" className="size-5" />
           {t.sleep}
         </Button>
       </div>

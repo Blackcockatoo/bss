@@ -6,6 +6,7 @@
 
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useState } from 'react';
 import { CoatOfArmsRenderer } from '@/components/lineage/CoatOfArmsRenderer';
 import { LineageExplainer } from '@/components/lineage/LineageExplainer';
@@ -55,7 +56,7 @@ export default function LineageDemoPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-cyan-300 mb-2 font-serif">
-            ⚔️ Heraldic Lineage System
+            <VisualCue symbol="⚔️" /> Heraldic Lineage System
           </h1>
           <p className="text-cyan-200/70">
             Breed unique creatures and track their ancestry through heraldic coats of arms
@@ -82,7 +83,7 @@ export default function LineageDemoPage() {
               disabled={!selectedParent1 || !selectedParent2}
               className="px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-400 hover:to-purple-500 text-white font-semibold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/20"
             >
-              🧬 Breed ({selectedParent1 ? '1' : '0'}/2)
+              <VisualCue symbol="🧬" /> Breed ({selectedParent1 ? '1' : '0'}/2)
             </button>
           </div>
 
@@ -111,11 +112,11 @@ export default function LineageDemoPage() {
           {/* Founders */}
           <div>
             <h2 className="text-2xl font-bold text-cyan-300 mb-4 font-serif flex items-center gap-2">
-              👑 Founders <span className="text-sm text-gray-400">({founders.length})</span>
+              <VisualCue symbol="👑" /> Founders <span className="text-sm text-gray-400">({founders.length})</span>
             </h2>
             {founders.length === 0 ? (
               <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-cyan-500/20 rounded-lg p-8 text-center">
-                <p className="text-4xl mb-3">🌱</p>
+                <p className="text-4xl mb-3"><VisualCue symbol="🌱" /></p>
                 <p className="text-gray-300 font-semibold mb-2">No Founders Yet</p>
                 <p className="text-gray-400 text-sm">Click "Create Founder" to start your lineage</p>
               </div>
@@ -147,11 +148,11 @@ export default function LineageDemoPage() {
           {/* Offspring */}
           <div>
             <h2 className="text-2xl font-bold text-cyan-300 mb-4 font-serif flex items-center gap-2">
-              👶 Offspring <span className="text-sm text-gray-400">({offspring.length})</span>
+              <VisualCue symbol="👶" /> Offspring <span className="text-sm text-gray-400">({offspring.length})</span>
             </h2>
             {offspring.length === 0 ? (
               <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-cyan-500/20 rounded-lg p-8 text-center">
-                <p className="text-4xl mb-3">🥚</p>
+                <p className="text-4xl mb-3"><VisualCue symbol="🥚" /></p>
                 <p className="text-gray-300 font-semibold mb-2">No Offspring Yet</p>
                 <p className="text-gray-400 text-sm">Select two parents and click "Breed"</p>
               </div>
@@ -182,7 +183,7 @@ export default function LineageDemoPage() {
 
           {/* Information Panel */}
           <div>
-            <h2 className="text-2xl font-bold text-cyan-300 mb-4 font-serif">ℹ️ Details</h2>
+            <h2 className="text-2xl font-bold text-cyan-300 mb-4 font-serif"><VisualCue symbol="ℹ️" /> Details</h2>
             {selectedCoat ? (
               <LineageExplainer
                 coat={selectedCoat}
@@ -200,7 +201,7 @@ export default function LineageDemoPage() {
         {/* Tips */}
         <div className="bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/30 rounded-lg p-6 text-gray-300">
           <h3 className="text-lg font-bold text-cyan-300 mb-3 flex items-center gap-2">
-            💡 Tips & Tricks
+            <VisualCue symbol="💡" /> Tips & Tricks
           </h3>
           <ul className="space-y-2 text-sm">
             <li>• <span className="text-cyan-400 font-semibold">Select & Breed:</span> Choose two coats, then click "Breed" to combine their traits</li>
@@ -265,7 +266,7 @@ const CoatCard: React.FC<CoatCardProps> = ({ coa, selected, onSelect, onInfo }) 
             className="flex-1 px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded transition-colors text-xs border border-cyan-500/30"
             title="View detailed analysis"
           >
-            ℹ️
+            <VisualCue symbol="ℹ️" />
           </button>
         </div>
 

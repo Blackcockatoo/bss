@@ -1,3 +1,4 @@
+import type { CareAppearance } from "@/pet/careAppearance";
 import { useAliveFrame, weightedFrame } from "@/pet/alive/AliveContext";
 import { expressionEyes } from "@/pet/alive/presentation";
 import type { DerivedTraits } from "@/lib/genome";
@@ -90,9 +91,9 @@ export const AURALIA_FORMS: Record<FormKey, Form> = {
   };
 
 export function resolveAuraliaForm({
-  energy, health, bond, dreamCount, curiosity, activatedCount,
-}: { energy: number; health: number; bond: number; dreamCount: number; curiosity: number; activatedCount: number }): FormKey {
-    if (energy < 30 && health < 50) return "meditation";
+  energy, health, bond, dreamCount, curiosity, activatedCount, allowMeditation = true,
+}: { energy: number; health: number; bond: number; dreamCount: number; curiosity: number; activatedCount: number; allowMeditation?: boolean }): FormKey {
+    if (allowMeditation && energy < 30 && health < 50) return "meditation";
     if (bond > 80 && dreamCount > 3) return "celestial";
     if (energy > 80 && curiosity > 70 && activatedCount >= 5)
       return "wild";
@@ -101,18 +102,27 @@ export function resolveAuraliaForm({
     return "radiant";
 }
 
-export function AuraliaCreatureDefs({ activeForm, red60, animate = true }: { activeForm: FormKey; red60: number; animate?: boolean }) {
+export function AuraliaCreatureDefs({ activeForm, red60, animate = true, roomyGlow = false }: {
+  activeForm: FormKey; red60: number; animate?: boolean;
+  /**
+   * Give the glow filters room to fade out. The default filter region (10% padding) is too small
+   * for these blurs, so the live stage showed the eye and core glows as hard-edged squares.
+   * Opt-in so the committed Expressions art baselines stay byte-identical.
+   */
+  roomyGlow?: boolean;
+}) {
   const currentForm = AURALIA_FORMS[activeForm];
+  const region = roomyGlow ? { x: "-75%", y: "-75%", width: "250%", height: "250%" } : {};
   return (
     <>
-      <filter id="glow">
+      <filter id="glow" {...region}>
         <feGaussianBlur stdDeviation="4" result="coloredBlur" />
         <feMerge>
           <feMergeNode in="coloredBlur" />
           <feMergeNode in="SourceGraphic" />
         </feMerge>
       </filter>
-      <filter id="strongGlow">
+      <filter id="strongGlow" {...region}>
         <feGaussianBlur stdDeviation="6" result="coloredBlur" />
         <feMerge>
           <feMergeNode in="coloredBlur" />
@@ -155,6 +165,7 @@ export function AuraliaCreatureDefs({ activeForm, red60, animate = true }: { act
 
 interface AuraliaCreatureProps {
   activeForm: FormKey;
+  careAppearance?: CareAppearance;
   evolutionState: EvolutionState;
   traits: DerivedTraits | null;
   eyeState: EyeState;
@@ -174,14 +185,20 @@ interface AuraliaCreatureProps {
 }
 
 export function AuraliaCreature({
-  activeForm, evolutionState, traits, eyeState, eyePos, red60, blue60, black60,
+  activeForm, careAppearance, evolutionState, traits, eyeState, eyePos, red60, blue60, black60,
   stageEmphasis = 0, transformationMode = "normal", orbDeformation = {x: 0, y: 0, intensity: 0},
   aiMode, isBeingSquished = false, annoyanceLevel = 0, live = false, nativePerformance = false, reducedMotion = false,
 }: AuraliaCreatureProps) {
   const currentForm = AURALIA_FORMS[activeForm];
   const sample = useAliveFrame();
-  const performed = nativePerformance && sample ? weightedFrame(sample) : null;
-  const showMotion = live && !reducedMotion;
+  const resting = careAppearance === "cocoon";
+  const performed = nativePerformance && sample && !resting ? weightedFrame(sample) : null;
+  const showMotion = live && !reducedMotion && !resting;
+  const bodyScale = careAppearance === "sated" ? "scale(1.14 .94)"
+    : careAppearance === "hungry" ? "scale(.9 .97)"
+      : careAppearance === "lively" ? "scale(1.08 1.05)"
+        : "";
+
   const stageUpgrade = getCumulativeEvolutionUpgrade(evolutionState);
   const stagePalette = resolveStagePalette(evolutionState, traits);
   const STAGE_ANCHOR = {
@@ -227,6 +244,7 @@ export function AuraliaCreature({
         strokeWidth={2.6}
       />
       <g
+        opacity={resting ? .44 : undefined}
         className={`
         ${showMotion && !performed && aiMode === "idle" ? "ai-idle" : ""}
         ${showMotion && !performed && aiMode === "playing" ? "ai-playing" : ""}
@@ -235,7 +253,8 @@ export function AuraliaCreature({
         ${showMotion && !performed && aiMode === "focusing" ? "ai-focusing" : ""}
       `}
         style={{
-          transform: `translate(${orbDeformation.x}px, ${orbDeformation.y}px)`,
+          transform: resting ? "translate(46px, 48px) scale(.77)"
+            : `translate(${orbDeformation.x}px, ${orbDeformation.y}px)`,
           transition: isBeingSquished
             ? "none"
             : "transform 0.3s ease-out",
@@ -271,7 +290,7 @@ export function AuraliaCreature({
           className={showMotion && !performed ? "breathe-anim" : undefined}
           style={{
             transformOrigin: "200px 210px",
-            transform: `scale(${1 - orbDeformation.intensity * 0.1})`,
+            transform: `scale(${1 - orbDeformation.intensity * 0.1})${bodyScale ? ` ${bodyScale}` : ""}`,
             transition: "all 0.2s ease-out",
           }}
         />
@@ -310,6 +329,19 @@ export function AuraliaCreature({
           }}
         />
       </g>
+      {resting && (
+        <g data-pet-cocoon="" pointerEvents="none">
+          <path d="M200 112 C227 116 248 154 249 193 C251 229 229 251 200 253 C172 253 149 231 151 193 C153 155 173 116 200 112Z"
+            fill="#103241" fillOpacity=".62" stroke={currentForm.primaryGold} strokeWidth="2" />
+          <path d="M154 182 Q190 214 232 150 M164 223 Q203 229 245 181 M178 239 Q214 240 237 218"
+            fill="none" stroke={currentForm.secondaryGold} strokeWidth="1.2" opacity=".55" />
+          <ellipse cx="200" cy="192" rx="31" ry="44" fill={currentForm.tealAccent} opacity=".22" filter="url(#glow)">
+            {live && !reducedMotion && <animate attributeName="opacity" values=".16;.32;.16" dur="4s" repeatCount="indefinite" />}
+          </ellipse>
+          <path d="M179 188 Q186 194 193 188 M207 188 Q214 194 221 188"
+            fill="none" stroke={currentForm.secondaryGold} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
 
       <EvolutionStageAdornments
         {...STAGE_ANCHOR}
@@ -491,9 +523,11 @@ export function AuraliaCreature({
       )}
 
       {/* Enhanced expressive eyes */}
-      {(!live || activeForm !== "meditation" || performed) ? (
+      {!resting && ((!live || activeForm !== "meditation" || performed) ? (
         <EyeRenderer
-          eyeState={performed && sample ? expressionEyes(performed, eyeState, sample.weight) : eyeState}
+          eyeState={performed && sample
+            ? expressionEyes(performed, eyeState, sample.weight)
+            : careAppearance === "sated" ? { ...eyeState, emotion: "content", shape: "half-lidded", verticalScale: .65 } : eyeState}
           eyePos={performed && !reducedMotion ? { x: eyePos.x * .5 + performed.gazeX * 7, y: eyePos.y * .5 + performed.gazeY * 5 } : eyePos}
           leftEyeCenter={{ x: 180, y: 145 }}
           rightEyeCenter={{ x: 220, y: 145 }}
@@ -517,7 +551,7 @@ export function AuraliaCreature({
             opacity="0.6"
           />
         </>
-      )}
+      ))}
     </>
   );
 }

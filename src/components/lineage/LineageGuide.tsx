@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useState } from 'react';
 
 const GUIDE_STEPS = [
@@ -44,7 +45,7 @@ export function LineageGuide() {
   return (
     <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg border border-cyan-500/30 p-6 mb-6">
       <h3 className="text-lg font-bold text-cyan-300 mb-4 flex items-center gap-2">
-        <span>📚</span> Lineage Guide
+        <span><VisualCue symbol="📚" /></span> Lineage Guide
       </h3>
 
       {/* Step Indicator */}
@@ -99,7 +100,7 @@ export function LineageGuide() {
       </div>
 
       <div className="mt-4 p-3 bg-cyan-500/10 rounded border border-cyan-500/30 text-xs text-gray-300">
-        💡 Pro Tip: The lineage system combines genetics with heraldry. Each breeding creates unique combinations based on parental traits!
+        <VisualCue symbol="💡" /> Pro Tip: The lineage system combines genetics with heraldry. Each breeding creates unique combinations based on parental traits!
       </div>
     </div>
   );

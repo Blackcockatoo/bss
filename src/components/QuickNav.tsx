@@ -195,6 +195,7 @@ export function QuickNav() {
                   key={item.href}
                   href={item.href}
                   onClick={handleNavClick}
+                  aria-current={isActive ? "page" : undefined}
                   className="flex"
                 >
                   <div
@@ -215,9 +216,9 @@ export function QuickNav() {
                       }
                     `}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon aria-hidden="true" className="h-5 w-5" />
                     <span
-                      className={`text-[11px] font-medium sm:text-xs ${isActive ? "opacity-100" : "opacity-70"}`}
+                      className={`text-[11px] font-semibold sm:text-xs`}
                     >
                       {effectiveSchoolsMode
                         ? item.label

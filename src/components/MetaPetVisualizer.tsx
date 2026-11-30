@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useMemo, useState } from 'react';
 
 type FormName = 'explorer' | 'sleep' | 'study' | 'battle';
@@ -327,7 +328,7 @@ const StatSlider = ({ label, value, onChange, color, icon }: StatSliderProps) =>
   <div>
     <div className="flex justify-between mb-2">
       <span className="text-sm font-medium">
-        {icon} {label}
+        <VisualCue symbol={icon} /> {label}
       </span>
       <span className="text-sm font-mono" style={{ color }}>
         {value}
@@ -381,7 +382,7 @@ const FormCondition = ({ active, label, condition, progress, accentColor }: Form
       <div className="flex items-center justify-between">
         <span className="font-medium">{label}</span>
         {active && <span className="text-cyan-400 text-xs">● ACTIVE</span>}
-        {!active && isPrimed && <span className="text-cyan-300 text-xs">⚡ READY</span>}
+        {!active && isPrimed && <span className="text-cyan-300 text-xs"><VisualCue symbol="⚡" /> Ready</span>}
       </div>
       <p className="text-xs text-gray-400 mt-1">{condition}</p>
       <div className="mt-3 space-y-1.5">

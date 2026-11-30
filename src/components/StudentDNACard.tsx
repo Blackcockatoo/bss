@@ -1,5 +1,6 @@
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import type { StudentDNAProfile } from "@/lib/education";
 import { useEducationStore } from "@/lib/education";
 import { motion } from "framer-motion";
@@ -208,7 +209,7 @@ export function StudentDNACard({
                 }}
                 title={achievement.description}
               >
-                <span>{achievement.emoji}</span>
+                <span><VisualCue symbol={achievement.emoji} /></span>
                 <span className="font-medium">{achievement.name}</span>
               </motion.div>
             ))}

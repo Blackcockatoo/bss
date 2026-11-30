@@ -1,3 +1,4 @@
+import { VisualCue } from "@/components/VisualCue";
 import Link from "next/link";
 
 import { ARCADE_GAMES, ARCADE_ROUTE } from "@/lib/games/arcade";
@@ -180,7 +181,7 @@ export function MetaPetHome({ locale }: { locale: HomeLocale }) {
                 />
                 <div className="relative space-y-3">
                   <span className="text-3xl" aria-hidden="true">
-                    {game.theme.emoji}
+                    <VisualCue symbol={game.theme.emoji} />
                   </span>
                   <h3 className="text-xl font-semibold text-white">
                     {game.title}

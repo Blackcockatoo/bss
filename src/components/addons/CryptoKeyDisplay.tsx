@@ -4,6 +4,7 @@
 
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useState, useEffect } from 'react';
 import { generateAddonKeypair } from '@/lib/addons';
 
@@ -105,7 +106,7 @@ export const CryptoKeyDisplay: React.FC<CryptoKeyDisplayProps> = ({
     <div className="bg-slate-900/90 border border-slate-700 rounded-lg p-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
-          <span className="text-xl">🔐</span> Your Crypto Keys
+          <span className="text-xl"><VisualCue symbol="🔐" /></span> Your Crypto Keys
         </h3>
         <button
           onClick={() => {
@@ -173,7 +174,7 @@ export const CryptoKeyDisplay: React.FC<CryptoKeyDisplayProps> = ({
                 {userKeys.privateKey}
               </code>
               <p className="text-xs text-red-400 mt-2">
-                ⚠️ Never share your private key! Anyone with this key can control your addons.
+                <VisualCue symbol="⚠️" /> Never share your private key! Anyone with this key can control your addons.
               </p>
             </div>
           )}
@@ -238,7 +239,7 @@ export const CryptoKeyDisplay: React.FC<CryptoKeyDisplayProps> = ({
 
           {/* Warning */}
           <p className="text-xs text-yellow-400 text-center">
-            ⚠️ Regenerating keys will invalidate all your current addons!
+            <VisualCue symbol="⚠️" /> Regenerating keys will invalidate all your current addons!
           </p>
         </div>
       )}

@@ -2,6 +2,8 @@
 
 import { useMemo, useRef } from "react";
 import { useStore } from "@/lib/store";
+import type { CareAppearance } from "@/pet/careAppearance";
+import { PetCareShell, careArtStyle } from "./PetCareAppearance";
 import { deriveMoss60PetProfile } from "@/lib/moss60/petProfile";
 import { decodeGenome, type DerivedTraits, type Genome } from "@/lib/genome";
 import {
@@ -39,6 +41,7 @@ interface GeometryAvatarRendererProps {
   projectionVersionOverride?: string;
   identityKeyOverride?: string;
   showPersonality?: boolean;
+  careAppearance?: CareAppearance;
   /** Preview-only stage; defaults to the record's, then the live store's. */
   evolutionStateOverride?: EvolutionState | null;
 }
@@ -61,6 +64,7 @@ export function GeometryAvatarRenderer({
   projectionVersionOverride,
   identityKeyOverride,
   showPersonality = true,
+  careAppearance,
   evolutionStateOverride = null,
 }: GeometryAvatarRendererProps) {
   const runtimeGenome = useStore((state) => state.genome);
@@ -75,7 +79,8 @@ export function GeometryAvatarRenderer({
   const paused = useAlivePaused();
   const performing = useAliveActive();
   const osReduced = useReducedMotion();
-  const reduceMotion = osReduced || paused;
+  const resting = careAppearance === "cocoon";
+  const reduceMotion = osReduced || paused || resting;
   const aliveStage = useRef<HTMLDivElement>(null);
   const touch = useTouchNervousSystem({ stageRef: aliveStage, sealed: !alive || paused,
     reducedMotion: reduceMotion, onPerformanceGesture: alive?.gesture });
@@ -152,7 +157,7 @@ export function GeometryAvatarRenderer({
       effectiveVitals.isSick ||
       effectiveVitals.hunger >= 90 ||
       effectiveVitals.energy <= 8,
-    sleeping: lastAction === "sleep" && effectiveVitals.energy < 45,
+    sleeping: careAppearance === undefined ? lastAction === "sleep" && effectiveVitals.energy < 45 : resting,
     reduceMotion,
     lastAction,
     lastActionAt,
@@ -199,10 +204,19 @@ export function GeometryAvatarRenderer({
         <GeometryEvolutionAdornment evolutionState={evolutionState} traits={traits} stageEmphasis={stageEmphasis} />
       </svg>
   </>;
+  const creature = alive
+    ? <AliveGeometryMotion gaze={touch.gaze} resting={resting}>{artwork}</AliveGeometryMotion>
+    : artwork;
+
   return (
     <div ref={aliveStage} data-alive-touch={alive ? "geometry" : undefined} style={alive ? touch.stageStyle : undefined}
       {...(alive ? touch.pointerHandlers : {})} data-geometry-sprite data-geometry-movement={spriteMovement} data-geometry-identity={selectedRecord?.petId ?? identityKeyOverride ?? "runtime"} className={`relative mx-auto flex aspect-square w-full items-center justify-center ${compact ? "" : "max-w-[520px]"}`}>
-      {alive ? <AliveGeometryMotion gaze={touch.gaze}>{artwork}</AliveGeometryMotion> : artwork}
+      {careAppearance === undefined ? creature : (
+        <div className={`relative aspect-square w-full motion-safe:transition ${careArtStyle(careAppearance)}`}>
+          {creature}
+        </div>
+      )}
+      <PetCareShell appearance={careAppearance} />
       {showPersonality && genome && (
         <div
           className="pointer-events-none absolute bottom-3 left-1/2 z-10 w-[min(92%,28rem)] -translate-x-1/2 rounded-2xl border border-cyan-300/20 bg-slate-950/80 px-4 py-3 text-center shadow-xl backdrop-blur"

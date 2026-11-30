@@ -114,6 +114,25 @@
     color: inherit !important;
     text-decoration: none !important;
   }
+
+  .behind-picture-page + .behind-picture-page {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .behind-picture-page h2,
+  .behind-picture-page h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .behind-picture-page tr,
+  .behind-picture-page figure,
+  .behind-picture-task,
+  .behind-picture-page li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
 
 @layer base {
@@ -286,4 +305,9 @@
 :lang(hi) [class*="tracking-"],
 [class*="tracking-"]:lang(hi) {
   letter-spacing: normal;
+}
+
+@keyframes forge-ball-drop {
+  from { transform: translateY(var(--forge-ball-height)); }
+  to { transform: translateY(0); }
 }

@@ -3,7 +3,7 @@ import { checkEvolutionEligibility } from '../evolution/index';
 import { IS_SCHOOLS_PROFILE } from '@/lib/env/features';
 
 export interface Vitals {
-  hunger: number;
+  hunger: number; // 0 is full, 100 is very hungry
   hygiene: number;
   mood: number;
   energy: number;
@@ -41,7 +41,7 @@ export function clamp(value: number, min = 0, max = 100): number {
 }
 
 export function getVitalsAverage(vitals: Vitals): number {
-  return (vitals.hunger + vitals.hygiene + vitals.mood + vitals.energy) / 4;
+  return (100 - vitals.hunger + vitals.hygiene + vitals.mood + vitals.energy) / 4;
 }
 
 export function getVitalsStatus(vitals: Vitals): 'critical' | 'low' | 'good' | 'excellent' {
@@ -159,7 +159,7 @@ export function applyDecay(vitals: Vitals): Vitals {
 
 export const INTERACTION_EFFECTS = {
   feed: {
-    hunger: 20,
+    hunger: -20,
     energy: 5,
     mood: 3,
   },

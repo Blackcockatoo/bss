@@ -1,5 +1,6 @@
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import { ProgressRing } from "@/components/ProgressRing";
 import { VIBE_EMOJI, useEducationStore } from "@/lib/education";
 import type { VibeReaction } from "@/lib/education";
@@ -192,7 +193,7 @@ export function EduVibeBoard({ className = "" }: EduVibeBoardProps) {
                 }}
                 title={achievement.description}
               >
-                <span>{achievement.emoji}</span>
+                <span><VisualCue symbol={achievement.emoji} /></span>
                 <span className="hidden sm:inline">{achievement.name}</span>
               </motion.div>
             ))}

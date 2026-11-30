@@ -11,6 +11,8 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useStore } from "@/lib/store";
+import type { CareAppearance } from "@/pet/careAppearance";
+import { PetCareShell, careArtStyle } from "./PetCareAppearance";
 import {
   PetBodyRenderer,
   type BodySpec,
@@ -74,7 +76,9 @@ function particleAnimation(
   switch (mode) {
     case "inward":
       return {
-        animate: { cx: [x, 110], cy: [y, 105], opacity: [0, 0.8, 0] },
+        // Offsets, not cx/cy: animating the SVG attributes wrote cx/cy="undefined" during the
+        // start delay, which logged errors and dropped particles at the start of each care action.
+        animate: { x: [0, 110 - x], y: [0, 105 - y], opacity: [0, 0.8, 0] },
         transition: {
           duration: 1.6,
           delay,
@@ -85,7 +89,7 @@ function particleAnimation(
     case "rise":
       return {
         animate: {
-          cy: [y + 8, y - 30],
+          y: [8, -30],
           opacity: [0, 0.72, 0],
           scale: [0.6, 1, 0.7],
         },
@@ -100,7 +104,7 @@ function particleAnimation(
     case "dust":
       return {
         animate: {
-          cy: [y - 10, y + 25],
+          y: [-10, 25],
           opacity: [0, 0.55, 0],
           x: [0, index % 2 === 0 ? 8 : -8],
         },
@@ -150,9 +154,11 @@ function particleAnimation(
 export function VisualDNAPet({
   className = "",
   showReadout = true,
+  careAppearance,
 }: {
   className?: string;
   showReadout?: boolean;
+  careAppearance?: CareAppearance;
 }) {
   const genome = useStore((state) => state.genome);
   const traits = useStore((state) => state.traits);
@@ -166,7 +172,7 @@ export function VisualDNAPet({
   const alive = useAlive();
   const osReduceMotion = useReducedMotion();
   const motionPaused = useAlivePaused();
-  const reducedMotion = Boolean(osReduceMotion) || motionPaused;
+  const reducedMotion = Boolean(osReduceMotion) || motionPaused || careAppearance === "cocoon";
   const sealed = systemState === "sealed";
   // Tracks which action timestamp has aged past the reaction window. Keeps
   // render pure (no Date.now during render): while an action is fresh the
@@ -762,7 +768,9 @@ export function VisualDNAPet({
           );
           return (
             <motion.circle
-              key={`particle-${index}`}
+              // Keyed by mode so a mode change starts each particle fresh instead of
+              // keeping the previous mode's offsets.
+              key={`particle-${phenotype.particles.mode}-${index}`}
               cx={particle.x}
               cy={particle.y}
               r={phenotype.particles.size * (0.7 + (index % 4) * 0.12)}
@@ -794,7 +802,7 @@ export function VisualDNAPet({
           data-alive-cue={cue?.cue.expressionId}
           {...interaction.pointerHandlers}
         >
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className={`absolute inset-0 flex items-center justify-center motion-safe:transition ${careArtStyle(careAppearance)}`}>
             <PetBodyRenderer
               ref={bodyStageRef}
               spec={resolvedBody}
@@ -809,6 +817,7 @@ export function VisualDNAPet({
               addonsFront={addonLayers?.front}
             />
           </div>
+          <PetCareShell appearance={careAppearance} />
         </div>
         {showReadout && (
           <p className="mt-2 text-center text-xs text-zinc-400">
@@ -884,7 +893,7 @@ export function VisualDNAPet({
         >
           <motion.svg
             viewBox="0 0 220 220"
-            className="absolute inset-0 h-full w-full overflow-visible"
+            className={`absolute inset-0 h-full w-full overflow-visible motion-safe:transition ${careArtStyle(careAppearance)}`}
             role="img"
             aria-label={`${phenotype.evolution.state} visual DNA pet, ${phenotype.behavior.label}`}
           >
@@ -966,6 +975,7 @@ export function VisualDNAPet({
               </motion.g>
             )}
           </motion.svg>
+          <PetCareShell appearance={careAppearance} />
         </div>
 
         {showReadout && (

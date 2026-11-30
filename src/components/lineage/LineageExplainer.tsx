@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { CoatOfArms } from '@/lib/lineage';
 import { getBlason } from '@/lib/lineage/generator';
 
@@ -54,7 +55,7 @@ export function LineageExplainer({ coat, generation, ancestorCount }: LineageExp
   return (
     <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg border border-cyan-500/30 p-4 text-sm">
       <h4 className="font-bold text-cyan-300 mb-3 flex items-center gap-2">
-        <span>⚔️</span> Coat Analysis
+        <span><VisualCue symbol="⚔️" /></span> Coat Analysis
       </h4>
 
       {/* Generation & Ancestry Info */}
@@ -127,7 +128,7 @@ export function LineageExplainer({ coat, generation, ancestorCount }: LineageExp
       </div>
 
       <div className="mt-3 p-2 bg-cyan-500/10 rounded border border-cyan-500/30 text-xs text-gray-300">
-        💡 The blazon is the formal heraldic description of this coat of arms, following centuries-old conventions.
+        <VisualCue symbol="💡" /> The blazon is the formal heraldic description of this coat of arms, following centuries-old conventions.
       </div>
     </div>
   );

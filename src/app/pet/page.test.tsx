@@ -27,7 +27,9 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@/components/PetRuntimeStage", () => ({
-  PetRuntimeStage: () => <div data-testid="pet-runtime-stage" />,
+  PetRuntimeStage: ({ interactivePerformance }: { interactivePerformance?: boolean }) => (
+    <div data-testid={interactivePerformance ? "pet-runtime-stage" : "compact-pet-stage"} />
+  ),
 }));
 
 vi.mock("@/components/BreedingChamber", () => ({
@@ -126,7 +128,7 @@ describe("PetPage", () => {
     render(<PetPage />);
     fireEvent.click(screen.getByRole("link", { name: "Companion family" }));
     expect(screen.getByTestId("saved-family")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Systems" })).toHaveAttribute("aria-selected", "true");
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Systems" })).toBeInTheDocument();
     expect(setPetType).not.toHaveBeenCalled();
   });
 
@@ -141,7 +143,7 @@ describe("PetPage", () => {
     render(<PetPage />);
     fireEvent.click(screen.getByRole("button", { name: /View Certificate/i }));
     expect(screen.getByTestId("registration-certificate")).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: "Systems" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /Mechanics Lab/i })).not.toBeInTheDocument();
   });
 
   it("surfaces the latest DNA imprint on the canonical pet route", async () => {
@@ -168,6 +170,7 @@ describe("PetPage", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /Advanced \/ Mechanics Lab/i }),
     );
+    fireEvent.click(screen.getByRole("button", { name: "Form" }));
     fireEvent.click(
       screen.getByRole("button", { name: /Evolved \/ Body Forge/i }),
     );
@@ -192,32 +195,36 @@ describe("PetPage", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /Advanced \/ Mechanics Lab/i }),
     );
-    fireEvent.click(screen.getByRole("tab", { name: /Systems/i }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Systems" }));
     expect(
       screen.queryByTestId("registration-certificate"),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(within(screen.getByRole("tabpanel")).getByRole("button", { name: /View Certificate/i }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /View Certificate/i }));
     expect(screen.getByTestId("registration-certificate")).toBeInTheDocument();
   });
 
-  it("keeps mechanics lab controls behind their own tabs", async () => {
+  it("opens with four choices and can return from a section", async () => {
     render(<PetPage />);
 
     fireEvent.click(
       screen.getByRole("button", { name: /Advanced \/ Mechanics Lab/i }),
     );
 
-    // Form is the default tab, so the other groups stay out of the way.
-    expect(screen.getByRole("tab", { name: /Form/i })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    const lab = within(screen.getByRole("dialog"));
+    for (const section of ["Form", "Systems", "Stats", "Links"]) {
+      expect(lab.getByRole("button", { name: section })).toBeInTheDocument();
+    }
+    expect(lab.queryByRole("button", { name: "Auralia Companion" })).not.toBeInTheDocument();
+    fireEvent.click(lab.getByRole("button", { name: "Form" }));
+    expect(lab.getByRole("button", { name: "Auralia Companion" })).toBeInTheDocument();
+    fireEvent.click(lab.getByRole("button", { name: "Go back" }));
+    expect(lab.getByRole("button", { name: "Links" })).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /Teacher Hub/i }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: /Links/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Links/i }));
     expect(
       screen.queryByRole("link", { name: /Teacher Hub/i }),
     ).not.toBeInTheDocument();
@@ -236,7 +243,7 @@ describe("PetPage", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /Advanced \/ Mechanics Lab/i }),
     );
-    fireEvent.click(screen.getByRole("tab", { name: /Systems/i }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Systems" }));
     expect(screen.queryByTestId("evolution-panel")).not.toBeInTheDocument();
 
     const evolutionToggle = screen.getByRole("button", { name: /Evolution/i });

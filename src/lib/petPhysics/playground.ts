@@ -12,6 +12,8 @@ export type Orb = {
   x: number; y: number; vx: number; vy: number; time: number;
   bounces: number; landing: number | null; landingTime: number | null; firstBounceHeight: number;
   hitTarget: boolean; settled: boolean;
+  /** The orb never bounced on the pad but rolled onto it and came to rest there. */
+  stoppedOnTarget: boolean;
 };
 
 export const physicsStep = 1 / 120;
@@ -22,7 +24,7 @@ export function beginOrb(launch: Launch): Orb {
   return {
     x: field.launchX, y: launch.height + field.radius,
     vx: launch.speed * Math.cos(radians), vy: launch.speed * Math.sin(radians),
-    time: 0, bounces: 0, landing: null, landingTime: null, firstBounceHeight: 0, hitTarget: false, settled: false,
+    time: 0, bounces: 0, landing: null, landingTime: null, firstBounceHeight: 0, hitTarget: false, settled: false, stoppedOnTarget: false,
   };
 }
 
@@ -50,7 +52,7 @@ export function advanceOrb(orb: Orb, habitat: Habitat): Orb {
       bounces++;
       landing ??= x;
       landingTime ??= time;
-      if (Math.abs(x - habitat.target) <= .42) hitTarget = true;
+      if (onTarget(x, habitat)) hitTarget = true;
       vy = -vy * habitat.bounce;
       vx *= .86;
     }
@@ -61,5 +63,14 @@ export function advanceOrb(orb: Orb, habitat: Habitat): Orb {
     }
   }
   const settled = (y === field.radius && vy === 0 && Math.abs(vx) < .04) || time >= 12;
-  return { x, y, vx, vy, time, bounces, landing, landingTime, firstBounceHeight, hitTarget, settled };
+  // Rolling along the floor and stopping on the pad also counts, like a putt dropping.
+  const stoppedOnTarget = settled && !hitTarget && y === field.radius && onTarget(x, habitat);
+  if (stoppedOnTarget) hitTarget = true;
+  return { x, y, vx, vy, time, bounces, landing, landingTime, firstBounceHeight, hitTarget, settled, stoppedOnTarget };
+}
+
+/** The gold pad is drawn 0.84 m wide, centred on the habitat's target. */
+export const targetHalfWidth = .42;
+export function onTarget(x: number, habitat: Habitat) {
+  return Math.abs(x - habitat.target) <= targetHalfWidth;
 }
