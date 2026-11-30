@@ -1,5 +1,6 @@
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import { DigitalDNAReveal } from "@/components/DigitalDNAReveal";
 import { PetRegistryBootstrap } from "@/components/PetRegistryBootstrap";
 import { RouteShellLoading } from "@/components/RouteShellLoading";
@@ -72,7 +73,7 @@ export default function DigitalDNAPage() {
                 Bonus discovery
               </span>
               <span className="mt-1 block text-base font-semibold text-white sm:text-lg">
-                ✨ Peek at your pet&apos;s DNA star map
+                <VisualCue symbol="✨" /> Peek at your pet&apos;s DNA star map
               </span>
             </span>
             <span className="rounded-full bg-cyan-400/10 px-3 py-2 text-sm font-bold text-cyan-200 group-open:hidden">

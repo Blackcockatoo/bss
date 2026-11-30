@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import * as React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -95,7 +96,7 @@ export function InsightsPanel({
                   insight.priority >= 4 ? 'bg-primary/10 border border-primary/20' : 'bg-muted/50'
                 )}
               >
-                <span className="text-lg flex-shrink-0">{insight.icon || ''}</span>
+                <span className="text-lg flex-shrink-0">{insight.icon && <VisualCue symbol={insight.icon} />}</span>
                 <div>
                   <p className="text-sm font-medium">{insight.title}</p>
                   <p className="text-xs text-muted-foreground">{insight.description}</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useStore } from '@/lib/store';
 import { GeometryArcadeLauncher } from './living-genome/GeometryArcadeLauncher';
@@ -502,7 +503,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
   return (
     <div ref={sceneRef} className="living-world space-y-4 text-center py-4">
       <div className={`text-2xl font-bold ${resultMsg.startsWith('Victory') ? 'text-emerald-300' : 'text-rose-300'}`}>
-        {resultMsg.startsWith('Victory') ? '🏆 Victory!' : '💀 Defeated'}
+        {resultMsg.startsWith('Victory') ? <><VisualCue symbol="🏆" /> Victory!</> : <><VisualCue symbol="💀" /> Defeated</>}
       </div>
       <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
       <p className="text-sm text-zinc-400" role="status">{resultMsg}</p>

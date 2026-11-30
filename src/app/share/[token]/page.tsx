@@ -1,3 +1,4 @@
+import { VisualCue } from "@/components/VisualCue";
 import { enforceChildSafeServerRoute } from "@/lib/childSafeRoute.server";
 import { decodeMoss60Payload, verifyMoss60Payload } from "@/lib/moss60/share";
 import type { Metadata } from "next";
@@ -72,7 +73,7 @@ export default async function Moss60SharePage({ params }: SharePageProps) {
         </p>
 
         <div className="inline-flex px-3 py-1 rounded-full text-xs border border-zinc-700">
-          {verified ? "✅ Metadata verified" : "⚠️ Metadata verification failed"}
+          <VisualCue symbol={verified ? "✅" : "⚠️"} /> {verified ? "Metadata verified" : "Metadata verification failed"}
         </div>
 
         <dl className="grid grid-cols-[130px_1fr] gap-y-2 text-sm">

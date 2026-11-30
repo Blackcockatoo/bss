@@ -1,6 +1,29 @@
 "use client";
 import Link from "next/link";
-import { ForgeResultDetails } from "@/components/ForgeResultDetails";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Check,
+  Flag,
+  FlaskConical,
+  FolderOpen,
+  Minus,
+  Music2,
+  Play,
+  Plus,
+  RotateCcw,
+  Save,
+  SlidersHorizontal,
+  Square,
+  Wrench,
+} from "lucide-react";
+import { ReadAloud } from "@/components/ReadAloud";
+import { forgeActivities } from "./forgeActivities";
+import {
+  ForgeResultDetails,
+  ForgeRobotRoute,
+} from "@/components/ForgeResultDetails";
 import { useEffect, useRef, useState } from "react";
 import { usePetRegistryStore, getPetRepository } from "@/lib/registry";
 import {
@@ -12,6 +35,7 @@ import { FORGE_TOOLS, type ForgeToolId } from "@/lib/tools/registry";
 import {
   DEFAULT_INPUT,
   runActivity,
+  validInput,
   type ActivityInput,
   type Project,
   type Spark,
@@ -27,7 +51,13 @@ import { useForgeAudio } from "@/lib/tools/useForgeAudio";
 const control =
   "min-h-11 w-full rounded-lg border border-slate-500 bg-slate-950 p-3 text-white";
 const button =
-  "min-h-11 rounded-lg border border-teal-300 px-4 py-2 disabled:opacity-40";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-300/45 bg-slate-950/55 px-4 py-2 font-semibold hover:border-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200 disabled:opacity-40";
+const stepIcons = { forward: ArrowUp, left: ArrowLeft, right: ArrowRight };
+const stepLabels = {
+  forward: "Go forward",
+  left: "Turn left",
+  right: "Turn right",
+};
 function download(name: string, body: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([body], { type }));
   const a = document.createElement("a");
@@ -74,13 +104,18 @@ function ForgeEditor({ petId }: { petId: string | null }) {
   const [message, setMessage] = useState("");
   const { playing, play, stop } = useForgeAudio();
   const [comparison, setComparison] = useState<string | null>(null);
+  const [drop, setDrop] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const activityHeading = useRef<HTMLHeadingElement>(null);
+  const activity = forgeActivities[toolId];
   const tool = FORGE_TOOLS[toolId];
   const memory = store.memory?.petId === petId ? store.memory : null;
   const sequenceValid = parseNumberList(sequenceText, "sequence") !== null;
   const rhythmValid = parseNumberList(rhythmText, "rhythm") !== null;
   const draftValid =
-    (toolId !== "pattern-forge" && toolId !== "sound-studio") ||
-    (sequenceValid && (toolId !== "sound-studio" || rhythmValid));
+    validInput(input) &&
+    ((toolId !== "pattern-forge" && toolId !== "sound-studio") ||
+      (sequenceValid && (toolId !== "sound-studio" || rhythmValid)));
   useEffect(() => {
     if (petId) void hydrate(petId);
   }, [petId, hydrate]);
@@ -93,15 +128,22 @@ function ForgeEditor({ petId }: { petId: string | null }) {
   const select = (id: ForgeToolId) => {
     stop();
     editorGeneration.current++;
-    setInput(structuredClone(DEFAULT_INPUT));
-    setSequenceText(DEFAULT_INPUT.sequence.join(", "));
-    setRhythmText((DEFAULT_INPUT.rhythm ?? [1]).join(", "));
+    const next = {
+      ...structuredClone(DEFAULT_INPUT),
+      ...structuredClone(forgeActivities[id].first),
+    };
+    setInput(next);
+    setSequenceText(next.sequence.join(", "));
+    setRhythmText((next.rhythm ?? [1]).join(", "));
+    setSaving(false);
+    setDrop(0);
     setSpark({ spot: "", prediction: "", reflection: "" });
     setTool(id);
     setEditing(null);
     setResult(null);
     setComparison(null);
     setMessage("");
+    requestAnimationFrame(() => activityHeading.current?.focus());
   };
   const reopen = (p: Project) => {
     stop();
@@ -111,15 +153,19 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     setSequenceText(p.input.sequence.join(", "));
     setRhythmText((p.input.rhythm ?? [1]).join(", "));
     setSpark({ ...p.spark });
+    setSaving(false);
+    setDrop(0);
     setEditing(p);
     setResult(null);
     setComparison(null);
+    requestAnimationFrame(() => activityHeading.current?.focus());
     setMessage(
       `Opened revision ${p.revision}. Change, test and save to revise.`,
     );
   };
   const save = async () => {
-    if (!result || !draftValid) return;
+    if (!result || !draftValid || saving) return;
+    setSaving(true);
     const token = editorGeneration.current;
     const now = Date.now();
     const project: Project = {
@@ -140,145 +186,252 @@ function ForgeEditor({ petId }: { petId: string | null }) {
       setMessage(`Saved revision ${project.revision} on this device.`);
     } catch (e) {
       if (token === editorGeneration.current) setMessage(String(e));
+    } finally {
+      if (token === editorGeneration.current) setSaving(false);
     }
   };
   return (
     <main className="min-h-screen bg-slate-950 p-4 text-white sm:p-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <Link href="/pet" className={button}>
-          ← Companion
-        </Link>
-        <header>
-          <p className="text-teal-200">
-            BLUE $NAKE STUDIO · EMPOWER. EDUCATE. CREATE.
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="flex flex-wrap justify-between gap-3">
+          <Link href="/pet" className={button}>
+            <ArrowLeft size={18} aria-hidden="true" /> My pet
+          </Link>
+          <a href="#my-projects" className={button}>
+            <FolderOpen size={18} aria-hidden="true" /> My projects
+          </a>
+        </div>
+        <header className="rounded-3xl border border-teal-300/35 bg-gradient-to-br from-teal-950 via-slate-900 to-indigo-950 p-6 sm:p-8">
+          <Wrench className="size-9 text-teal-200" aria-hidden="true" />
+          <h1 className="mt-3 text-4xl font-black sm:text-5xl">
+            Project Forge
+          </h1>
+          <p className="mt-2 text-lg text-slate-100">
+            Pick something to make. Try it. See what changes.
           </p>
-          <h1 className="my-3 text-4xl font-bold">Project Forge</h1>
-          <p>
-            Ask, try, discover and make something you can explain. Everything
-            you save stays on this device. Reflections are optional: leave out
-            personal details.
-          </p>
-          <p className="mt-2 text-sm text-slate-300">
-            Activities work without a connection once this page is open.
-            Starting or reloading offline is not yet guaranteed. Back up work
-            before clearing browser data.
+          <p className="mt-2 text-slate-300">
+            Your projects stay on this device.
           </p>
         </header>
-        <nav aria-label="Instruments" className="grid gap-3 sm:grid-cols-2">
-          {Object.values(FORGE_TOOLS).map((t) => (
-            <button
-              key={t.id}
-              className={`${button} text-left ${t.id === toolId ? "bg-teal-900" : ""}`}
-              aria-pressed={t.id === toolId}
-              onClick={() => select(t.id)}
-            >
-              <strong>{t.title}</strong>
-              <span className="block text-sm">{t.learningOutcome}</span>
-            </button>
-          ))}
+        <nav
+          aria-label="Pick an activity"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
+          {Object.values(FORGE_TOOLS).map((t) => {
+            const card = forgeActivities[t.id];
+            return (
+              <button
+                key={t.id}
+                type="button"
+                className={`${button} min-h-20 flex-col sm:flex-row sm:justify-start ${t.id === toolId ? "border-teal-200 bg-teal-950 ring-2 ring-inset ring-teal-300/75" : ""}`}
+                aria-pressed={t.id === toolId}
+                onClick={() => {
+                  if (t.id !== toolId) select(t.id);
+                  else activityHeading.current?.focus();
+                }}
+              >
+                <card.icon
+                  size={26}
+                  className="shrink-0 text-teal-200"
+                  aria-hidden="true"
+                />
+                <strong>{card.label}</strong>
+                {t.id === toolId && (
+                  <Check
+                    size={16}
+                    aria-hidden="true"
+                    className="text-teal-200"
+                  />
+                )}
+              </button>
+            );
+          })}
         </nav>
         <section
-          className="space-y-4 rounded-xl border border-slate-600 p-4"
-          aria-label={tool.title}
+          className="space-y-5 rounded-3xl border border-slate-600 bg-slate-900/55 p-4 sm:p-6"
+          aria-labelledby="forge-activity"
         >
-          <h2 className="text-2xl font-bold">{tool.title}</h2>
-          <p>
-            SPARK · Spot → Predict → Act → Reflect → Keep. Explore freely;
-            writing is optional.
-          </p>
-          <label className="block">
-            Project title
-            <input
-              className={control}
-              maxLength={100}
-              value={input.title}
-              onChange={(e) => change({ title: e.target.value })}
-            />
-          </label>
-          {(["spot", "prediction"] as const).map((k) => (
-            <label className="block" key={k}>
-              {k === "spot"
-                ? "Spot — what will you investigate?"
-                : "Predict — what might happen? (optional)"}
-              <textarea
-                className={control}
-                maxLength={500}
-                value={spark[k]}
-                onChange={(e) => setSpark({ ...spark, [k]: e.target.value })}
-              />
-            </label>
-          ))}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2
+                id="forge-activity"
+                ref={activityHeading}
+                tabIndex={-1}
+                className="flex items-center gap-2 text-2xl font-bold"
+              >
+                <activity.icon className="text-teal-200" aria-hidden="true" />{" "}
+                {tool.title}
+              </h2>
+              <p className="mt-2 max-w-prose text-slate-100">
+                {activity.prompt}
+              </p>
+            </div>
+            <ReadAloud key={toolId} text={activity.prompt} className={button} />
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Start with an example"
+          >
+            <span className="basis-full text-sm font-semibold text-teal-200">
+              Try an example
+            </span>
+            <button
+              className={button}
+              onClick={() => change(structuredClone(activity.first))}
+            >
+              {activity.start}
+            </button>
+            <button
+              className={button}
+              onClick={() => change(structuredClone(activity.second))}
+            >
+              {activity.another}
+            </button>
+            {toolId === "pattern-forge" && (
+              <button
+                className={button}
+                onClick={() =>
+                  change({ sequence: [2, 1, 3, 4, 7, 1, 8, 9, 7, 6, 3, 9] })
+                }
+              >
+                Moss60 digits
+              </button>
+            )}
+          </div>
           {(toolId === "pattern-forge" || toolId === "sound-studio") && (
             <>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  className={button}
-                  onClick={() => change({ sequence: [1, 3, 5, 7] })}
-                >
-                  Starter: add two
-                </button>
-                <button
-                  className={button}
-                  onClick={() =>
-                    change({ sequence: [0, 1, 1, 2, 3, 5, 8, 13, 21] })
-                  }
-                >
-                  Stretch: Fibonacci
-                </button>
-                <button
-                  className={button}
-                  onClick={() =>
-                    change({ sequence: [2, 1, 3, 4, 7, 1, 8, 9, 7, 6, 3, 9] })
-                  }
-                >
-                  Explore MOSS60 seed digits
-                </button>
-              </div>
-              <label className="block">
-                Sequence (2–16 whole numbers, 0–24)
-                <input
-                  className={control}
-                  value={sequenceText}
-                  aria-invalid={!sequenceValid}
-                  aria-describedby={
-                    !sequenceValid ? "forge-sequence-error" : undefined
-                  }
-                  onChange={(e) => {
-                    setSequenceText(e.target.value);
-                    setResult(null);
-                    const sequence = parseNumberList(
-                      e.target.value,
-                      "sequence",
-                    );
-                    if (sequence) setInput({ ...input, sequence });
-                  }}
-                />
-              </label>
-              {!sequenceValid && (
-                <p id="forge-sequence-error" role="alert">
-                  Use 2–16 whole numbers between 0 and 24. Correct the sequence
-                  before running or playing it.
-                </p>
-              )}
-              <p>
-                Applied sequence: {input.sequence.join(", ")}. Valid edits apply
-                immediately.
-              </p>
               <div
-                className="flex h-28 items-end gap-2"
-                role="img"
-                aria-label={`Pattern values ${input.sequence.join(", ")}`}
+                className="grid grid-cols-4 gap-2 sm:grid-cols-8"
+                aria-label="Number blocks"
+                role="group"
               >
                 {input.sequence.map((n, i) => (
                   <div
                     key={i}
-                    className="flex-1 bg-teal-700 text-center"
-                    style={{ height: 20 + n * 3 }}
+                    className="flex min-w-0 flex-col items-center rounded-xl bg-slate-950 p-1 text-center"
                   >
-                    {n}
+                    <button
+                      type="button"
+                      className={`${button} w-full px-1`}
+                      aria-label={`Raise block ${i + 1}`}
+                      disabled={n === 24}
+                      onClick={() =>
+                        change({
+                          sequence: input.sequence.map((value, index) =>
+                            index === i ? value + 1 : value,
+                          ),
+                        })
+                      }
+                    >
+                      <Plus size={18} aria-hidden="true" />
+                    </button>
+                    <div className="flex h-[96px] w-full items-end px-1">
+                      <div
+                        className="w-full rounded-t bg-teal-800 py-0.5 text-base font-bold"
+                        style={{ height: 24 + n * 3 }}
+                      >
+                        {n}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`${button} w-full px-1`}
+                      aria-label={`Lower block ${i + 1}`}
+                      disabled={n === 0}
+                      onClick={() =>
+                        change({
+                          sequence: input.sequence.map((value, index) =>
+                            index === i ? value - 1 : value,
+                          ),
+                        })
+                      }
+                    >
+                      <Minus size={18} aria-hidden="true" />
+                    </button>
                   </div>
                 ))}
               </div>
+              <details className="rounded-xl border border-slate-600 px-3">
+                <summary className="min-h-11 cursor-pointer content-center">
+                  Type numbers{toolId === "sound-studio" ? " and beats" : ""}
+                </summary>
+                <div className="space-y-2 pb-3">
+                  <label className="block">
+                    Sequence (2–16 whole numbers, 0–24)
+                    <input
+                      className={control}
+                      value={sequenceText}
+                      aria-invalid={!sequenceValid}
+                      aria-describedby={
+                        !sequenceValid ? "forge-sequence-error" : undefined
+                      }
+                      onChange={(e) => {
+                        setSequenceText(e.target.value);
+                        setResult(null);
+                        const sequence = parseNumberList(
+                          e.target.value,
+                          "sequence",
+                        );
+                        if (sequence) setInput({ ...input, sequence });
+                      }}
+                    />
+                  </label>
+                  {!sequenceValid && (
+                    <p id="forge-sequence-error" role="alert">
+                      Enter 2 to 16 numbers from 0 to 24, with commas between
+                      them.
+                    </p>
+                  )}
+                  {toolId === "sound-studio" && (
+                    <label className="block">
+                      Beat lengths (0.25, 0.5, 1 or 2)
+                      <input
+                        className={control}
+                        value={rhythmText}
+                        aria-invalid={!rhythmValid}
+                        aria-describedby={
+                          !rhythmValid ? "forge-rhythm-error" : undefined
+                        }
+                        onChange={(e) => {
+                          setRhythmText(e.target.value);
+                          setResult(null);
+                          const rhythm = parseNumberList(
+                            e.target.value,
+                            "rhythm",
+                          );
+                          if (rhythm) setInput({ ...input, rhythm });
+                        }}
+                      />
+                    </label>
+                  )}
+                  {toolId === "sound-studio" && !rhythmValid && (
+                    <p id="forge-rhythm-error" role="alert">
+                      Enter 1 to 16 beats. Use 0.25, 0.5, 1 or 2.
+                    </p>
+                  )}
+                </div>
+              </details>
+              {toolId === "sound-studio" && (
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Choose beats"
+                >
+                  <button
+                    className={button}
+                    onClick={() => change({ rhythm: [1] })}
+                  >
+                    <Music2 size={18} aria-hidden="true" /> Even beat
+                  </button>
+                  <button
+                    className={button}
+                    onClick={() => change({ rhythm: [0.5, 0.5, 2] })}
+                  >
+                    <Music2 size={18} aria-hidden="true" /> Quick, quick, long
+                  </button>
+                </div>
+              )}
               <label className="block">
                 Tempo: {input.tempo} BPM
                 <input
@@ -290,30 +443,6 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   onChange={(e) => change({ tempo: Number(e.target.value) })}
                 />
               </label>
-              {toolId === "sound-studio" && (
-                <label className="block">
-                  Rhythm: beat lengths (0.25, 0.5, 1 or 2; repeats across notes)
-                  <input
-                    className={control}
-                    value={rhythmText}
-                    aria-invalid={!rhythmValid}
-                    aria-describedby={
-                      !rhythmValid ? "forge-rhythm-error" : undefined
-                    }
-                    onChange={(e) => {
-                      setRhythmText(e.target.value);
-                      setResult(null);
-                      const rhythm = parseNumberList(e.target.value, "rhythm");
-                      if (rhythm) setInput({ ...input, rhythm });
-                    }}
-                  />
-                </label>
-              )}
-              {toolId === "sound-studio" && !rhythmValid && (
-                <p id="forge-rhythm-error" role="alert">
-                  Use 1–16 beat lengths: 0.25, 0.5, 1 or 2.
-                </p>
-              )}
               <label className="block">
                 Repetitions
                 <select
@@ -342,81 +471,131 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   }
                 }}
               >
-                Hear sequence (optional)
+                <Music2 size={18} aria-hidden="true" /> Play sounds
               </button>
               {playing && (
                 <button className={button} onClick={stop}>
-                  Stop sound
+                  <Square size={16} aria-hidden="true" /> Stop sound
                 </button>
               )}
             </>
           )}
           {toolId === "discovery-lab" && (
             <>
-              <p>
-                Falling object model. Change one variable, predict, then compare
-                two trials.
-              </p>
-              {(["height", "gravity"] as const).map((k) => (
-                <label className="block" key={k}>
-                  {k === "height"
-                    ? "Height (metres)"
-                    : "Gravity (metres per second squared)"}
+              <div
+                role="img"
+                aria-label={`Drop model. Height ${input.height} metres.`}
+                className="relative mx-auto h-52 max-w-lg overflow-hidden rounded-xl border border-slate-600 bg-gradient-to-b from-sky-950 to-slate-950"
+              >
+                <div className="absolute inset-x-0 bottom-0 flex h-8 items-center justify-center border-t-2 border-teal-300 bg-teal-950 text-sm">
+                  Ground
+                </div>
+                <div
+                  className="absolute bottom-8 left-1/2 -translate-x-1/2"
+                  key={drop}
+                >
+                  <div
+                    className={`size-8 rounded-full border-2 border-white bg-amber-300 ${result ? "motion-safe:animate-[forge-ball-drop_ease-in_both]" : ""}`}
+                    style={
+                      {
+                        animationDuration: `${Math.sqrt((2 * input.height) / input.gravity)}s`,
+                        "--forge-ball-height": `-${input.height * 13}px`,
+                        transform: result
+                          ? undefined
+                          : "translateY(var(--forge-ball-height))",
+                      } as React.CSSProperties
+                    }
+                  />
+                </div>
+              </div>
+              <label className="block">
+                Height: {input.height} m
+                <input
+                  className="min-h-11 w-full accent-teal-300"
+                  type="range"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
+                  value={input.height}
+                  onChange={(e) => change({ height: Number(e.target.value) })}
+                />
+              </label>
+              <details className="rounded-xl border border-slate-600 px-3">
+                <summary className="min-h-11 cursor-pointer content-center">
+                  Change gravity
+                </summary>
+                <label className="block pb-3">
+                  Gravity: {input.gravity} m/s²
                   <input
-                    className={control}
-                    type="number"
-                    min={k === "height" ? 0.1 : 1}
-                    max={k === "height" ? 10 : 20}
+                    className="min-h-11 w-full accent-teal-300"
+                    type="range"
+                    min="1"
+                    max="20"
                     step="0.1"
-                    value={input[k]}
-                    onChange={(e) => change({ [k]: Number(e.target.value) })}
+                    value={input.gravity}
+                    onChange={(e) =>
+                      change({ gravity: Number(e.target.value) })
+                    }
                   />
                 </label>
-              ))}
+              </details>
             </>
           )}
           {toolId === "story-workshop" && (
             <>
-              {input.paragraphs.map((p, i) => (
-                <label className="block" key={i}>
-                  {
-                    [
-                      "Opening — introduce someone and a problem",
-                      "Ending A — one choice",
-                      "Ending B — a different choice",
-                    ][i]
-                  }
-                  <textarea
-                    className={control}
-                    rows={4}
-                    maxLength={2000}
-                    value={p}
-                    onChange={(e) =>
-                      change({
-                        paragraphs: input.paragraphs.map((old, j) =>
-                          j === i ? e.target.value : old,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-              ))}
-              <label className="block">
-                Which ending follows your opening?
-                <select
-                  className={control}
-                  value={input.choice}
-                  onChange={(e) => change({ choice: Number(e.target.value) })}
-                >
-                  <option value={1}>A</option>
-                  <option value={2}>B</option>
-                </select>
-              </label>
-              <p className="whitespace-pre-wrap rounded border p-4">
-                {input.paragraphs[0]}
-                {"\n\n"}
-                {input.paragraphs[input.choice]}
+              <p className="rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 text-lg font-semibold">
+                {input.paragraphs[0] || "Write a beginning in Edit story."}
               </p>
+              <div
+                className="grid gap-2 sm:grid-cols-2"
+                role="group"
+                aria-label="Choose an ending"
+              >
+                {[1, 2].map((choice) => (
+                  <button
+                    key={choice}
+                    className={`${button} min-h-20 flex-col items-start text-left aria-pressed:border-teal-200 aria-pressed:bg-teal-800`}
+                    aria-pressed={input.choice === choice}
+                    onClick={() => change({ choice })}
+                  >
+                    <span className="flex items-center gap-2">
+                      {input.choice === choice && (
+                        <Check size={18} aria-hidden="true" />
+                      )}
+                      Ending {choice === 1 ? "A" : "B"}
+                    </span>
+                    <span className="font-normal">
+                      {input.paragraphs[choice] ||
+                        "Write an ending in Edit story."}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <details className="rounded-xl border border-slate-600 px-3">
+                <summary className="min-h-11 cursor-pointer content-center">
+                  Edit story
+                </summary>
+                <div className="space-y-3 pb-3">
+                  {input.paragraphs.map((p, i) => (
+                    <label className="block" key={i}>
+                      {["Beginning", "Ending A", "Ending B"][i]}
+                      <textarea
+                        className={control}
+                        rows={4}
+                        maxLength={2000}
+                        value={p}
+                        onChange={(e) =>
+                          change({
+                            paragraphs: input.paragraphs.map((old, j) =>
+                              j === i ? e.target.value : old,
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              </details>
               <button
                 className={button}
                 onClick={() =>
@@ -433,39 +612,55 @@ function ForgeEditor({ petId }: { petId: string | null }) {
           )}
           {toolId === "maker-bench" && (
             <>
-              <p>
-                Help a robot carry a supply from (0, 0) to (2, 2). It starts
-                facing north. Assemble up to 30 instructions.
+              {!result && <ForgeRobotRoute path={[{ x: 0, y: 0 }]} />}
+              <p className="text-sm text-slate-200">
+                The robot starts facing up. The{" "}
+                <Flag className="inline size-4" aria-hidden="true" /> flag marks
+                the finish.
               </p>
               <div className="flex flex-wrap gap-2">
-                {(["forward", "left", "right"] as const).map((step) => (
-                  <button
-                    key={step}
-                    className={button}
-                    disabled={input.steps.length >= 30}
-                    onClick={() => change({ steps: [...input.steps, step] })}
-                  >
-                    {step}
-                  </button>
-                ))}
+                {(["forward", "left", "right"] as const).map((step) => {
+                  const Icon = stepIcons[step];
+                  return (
+                    <button
+                      key={step}
+                      className={button}
+                      disabled={input.steps.length >= 30}
+                      onClick={() => change({ steps: [...input.steps, step] })}
+                    >
+                      <Icon size={20} aria-hidden="true" /> {stepLabels[step]}
+                    </button>
+                  );
+                })}
                 <button
                   className={button}
                   onClick={() => change({ steps: input.steps.slice(0, -1) })}
                 >
-                  Undo instruction
+                  <RotateCcw size={18} aria-hidden="true" /> Undo
                 </button>
                 <button
                   className={button}
                   onClick={() => change({ steps: [] })}
                 >
-                  Clear instructions
+                  Clear moves
                 </button>
               </div>
-              <ol className="list-inside list-decimal">
-                {input.steps.map((s, i) => (
-                  <li key={i}>{s}</li>
-                ))}
-              </ol>
+              {input.steps.length > 0 && (
+                <ol className="flex flex-wrap gap-2" aria-label="Robot moves">
+                  {input.steps.map((step, i) => {
+                    const Icon = stepIcons[step];
+                    return (
+                      <li
+                        key={i}
+                        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-600 px-2"
+                      >
+                        {i + 1}. <Icon size={18} aria-hidden="true" />
+                        <span className="sr-only">{stepLabels[step]}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
             </>
           )}
           {toolId === "life-compass" && (
@@ -473,6 +668,9 @@ function ForgeEditor({ petId }: { petId: string | null }) {
               <p>
                 Plan a small real-world project. Use task descriptions, never
                 names, addresses or passwords.
+              </p>
+              <p id="forge-minutes-hint" className="text-sm text-slate-300">
+                Each job can take 1 to 120 minutes.
               </p>
               {input.tasks.map((t, i) => (
                 <div key={i} className="grid gap-2 sm:grid-cols-3">
@@ -498,7 +696,13 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                       type="number"
                       min="1"
                       max="120"
-                      value={t.minutes}
+                      aria-invalid={
+                        !Number.isInteger(t.minutes) ||
+                        t.minutes < 1 ||
+                        t.minutes > 120
+                      }
+                      aria-describedby="forge-minutes-hint"
+                      value={t.minutes || ""}
                       onChange={(e) =>
                         change({
                           tasks: input.tasks.map((old, j) =>
@@ -527,7 +731,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   change({ tasks: [...input.tasks, { text: "", minutes: 5 }] })
                 }
               >
-                Add task
+                <Plus size={18} aria-hidden="true" /> Add job
               </button>
               <label className="block">
                 How sure are you about the information you need?
@@ -552,59 +756,111 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             onClick={() => {
               try {
                 setResult(runActivity(toolId, input));
-                setMessage(
-                  "Experiment complete. Compare with your prediction.",
-                );
+                setDrop((previous) => previous + 1);
+                setMessage("");
               } catch (e) {
                 setMessage(String(e));
               }
             }}
           >
-            Act — run this experiment
+            {toolId === "discovery-lab" ? (
+              <FlaskConical size={20} aria-hidden="true" />
+            ) : (
+              <Play size={20} aria-hidden="true" />
+            )}{" "}
+            {activity.action}
           </button>
           {result && (
-            <div
-              className="space-y-2 rounded border border-teal-400 p-4"
-              role="status"
-            >
-              <p>{result.summary}</p>
-              <p>{result.explanation}</p>
-              <ForgeResultDetails result={result} />
-              <p>
-                Observed values:{" "}
-                {result.values.map((v) => Number(v.toFixed(3))).join(", ")}
+            <div className="space-y-2 rounded-xl border border-teal-400 p-4">
+              <p role="status" className="text-lg font-bold text-teal-100">
+                {result.summary}
               </p>
+              <ForgeResultDetails result={result} />
+              <details>
+                <summary className="min-h-11 cursor-pointer content-center">
+                  How does it work?
+                </summary>
+                <p>{result.explanation}</p>
+                <p>
+                  Numbers from this try:{" "}
+                  {result.values.map((v) => Number(v.toFixed(3))).join(", ")}
+                </p>
+              </details>
               <button
                 className={button}
                 onClick={() => setComparison(result.summary)}
               >
-                Keep trial for comparison
+                Keep this try to compare
               </button>
             </div>
           )}
-          {comparison && <p>Earlier trial: {comparison}</p>}
-          <label className="block">
-            Reflect — what changed and why? (optional)
-            <textarea
-              className={control}
-              maxLength={500}
-              value={spark.reflection}
-              onChange={(e) =>
-                setSpark({ ...spark, reflection: e.target.value })
-              }
-            />
-          </label>
+          {comparison && (
+            <p role="status" className="rounded-xl border border-slate-600 p-3">
+              <strong>Last try</strong> {comparison}
+            </p>
+          )}
+          <details
+            key={toolId}
+            className="rounded-xl border border-slate-600 px-3"
+          >
+            <summary className="min-h-11 cursor-pointer content-center">
+              <SlidersHorizontal
+                size={16}
+                className="mr-2 inline"
+                aria-hidden="true"
+              />{" "}
+              Name it or add notes
+            </summary>
+            <div className="space-y-3 pb-3">
+              <label className="block">
+                Project title
+                <input
+                  className={control}
+                  maxLength={100}
+                  value={input.title}
+                  onChange={(e) =>
+                    setInput({ ...input, title: e.target.value })
+                  }
+                />
+              </label>
+              <p className="text-sm text-slate-300">
+                Leave out private details.
+              </p>
+              {(["spot", "prediction", "reflection"] as const).map((key) => (
+                <label className="block" key={key}>
+                  {
+                    {
+                      spot: "What are you trying?",
+                      prediction: "What do you think will happen?",
+                      reflection: "What changed?",
+                    }[key]
+                  }
+                  <textarea
+                    className={control}
+                    maxLength={500}
+                    value={spark[key]}
+                    onChange={(e) =>
+                      setSpark({ ...spark, [key]: e.target.value })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </details>
           <button
             className={button}
-            disabled={!petId || !result || store.status !== "ready"}
+            disabled={saving || !petId || !result || store.status !== "ready"}
             onClick={() => void save()}
           >
-            Keep — {editing ? "save revision" : "save project"} locally
+            <Save size={20} aria-hidden="true" />{" "}
+            {saving ? "Saving…" : editing ? "Save changes" : "Save project"}
           </button>
           {!petId && (
             <p>
-              Explore freely. Open your companion first to register its local
-              identity before saving.
+              <Link href="/pet" className="text-teal-200 underline">
+                Open your pet
+              </Link>{" "}
+              to save projects.
             </p>
           )}
           <p role="status">{message}</p>
@@ -620,15 +876,22 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             </p>
           )}
         </section>
-        <section className="space-y-3" aria-label="My projects">
+        <section
+          id="my-projects"
+          className="scroll-mt-24 space-y-3"
+          aria-label="My projects"
+        >
           <h2 className="text-2xl font-bold">My projects</h2>
+          {!memory?.projects?.length && (
+            <p className="text-slate-300">Saved work will show up here.</p>
+          )}
           {(memory?.projects ?? []).map((p) => (
             <article className="rounded border p-3" key={p.id}>
               <h3>
                 {p.title} · {FORGE_TOOLS[p.toolId].title} · revision{" "}
                 {p.revision}
               </h3>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button className={button} onClick={() => reopen(p)}>
                   Reopen {p.title}
                 </button>
@@ -657,116 +920,129 @@ function ForgeEditor({ petId }: { petId: string | null }) {
               </div>
             </article>
           ))}
-          {record && (
-            <div className="space-y-2">
-              <button
-                className={button}
-                onClick={() =>
-                  void exportForgePetBundle(record)
-                    .then((body) => download("metapet-with-forge.json", body))
-                    .catch((e) => setMessage(String(e)))
-                }
-              >
-                Export pet identity and Forge work
-              </button>
-              <label className="block">
-                Restore pet + Forge bundle
-                <input
-                  className={control}
-                  type="file"
-                  accept=".json"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    try {
-                      if (file.size > MAX_PET_BUNDLE_BYTES)
-                        throw new Error("Bundle too large.");
+          {(record || memory) && (
+            <details className="space-y-3 rounded-xl border border-slate-600 p-3">
+              <summary className="min-h-11 cursor-pointer content-center">
+                Back up or restore projects
+              </summary>
+              {record && (
+                <div className="space-y-2">
+                  <button
+                    className={button}
+                    onClick={() =>
+                      void exportForgePetBundle(record)
+                        .then((body) =>
+                          download("metapet-with-forge.json", body),
+                        )
+                        .catch((e) => setMessage(String(e)))
+                    }
+                  >
+                    Export pet identity and Forge work
+                  </button>
+                  <label className="block">
+                    Restore pet + Forge bundle
+                    <input
+                      className={control}
+                      type="file"
+                      accept=".json"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          if (file.size > MAX_PET_BUNDLE_BYTES)
+                            throw new Error("Bundle too large.");
+                          if (
+                            confirm(
+                              "Restore pet and its Forge work? Existing Forge work for that identity will be replaced.",
+                            )
+                          ) {
+                            const restored = await importForgePetBundle(
+                              await file.text(),
+                              getPetRepository(),
+                            );
+                            await getPetRepository().saveRecord(restored, {
+                              activate: true,
+                            });
+                            // A fresh boot hydrates every companion renderer from the restored identity.
+                            window.location.reload();
+                            setMessage("Pet and Forge work restored locally.");
+                          }
+                        } catch (err) {
+                          setMessage(String(err));
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              )}
+              {memory && (
+                <>
+                  <button
+                    className={button}
+                    onClick={() =>
+                      download(
+                        "metapet-forge.json",
+                        exportForge({
+                          ...memory,
+                          projects: memory.projects ?? [],
+                        }),
+                      )
+                    }
+                  >
+                    Export all Forge work
+                  </button>
+                  <label className="block">
+                    Restore Forge backup for this pet (replaces current Forge
+                    work)
+                    <input
+                      className={control}
+                      type="file"
+                      accept="application/json,.json"
+                      disabled={store.status !== "ready"}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file || !petId) return;
+                        try {
+                          if (file.size > MAX_FORGE_BACKUP_BYTES)
+                            throw new Error("Backup too large.");
+                          const restored = parseForge(await file.text(), petId);
+                          if (
+                            confirm(
+                              "Replace this pet’s Forge work with this backup?",
+                            )
+                          ) {
+                            await store.replaceMemory(restored);
+                            setEditing(null);
+                            setMessage("Restored locally.");
+                          }
+                        } catch (err) {
+                          setMessage(String(err));
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <button
+                    className={button}
+                    disabled={store.status !== "ready"}
+                    onClick={() => {
                       if (
                         confirm(
-                          "Restore pet and its Forge work? Existing Forge work for that identity will be replaced.",
+                          "Delete all Forge projects and discoveries for this pet?",
                         )
-                      ) {
-                        const restored = await importForgePetBundle(
-                          await file.text(),
-                          getPetRepository(),
-                        );
-                        await getPetRepository().saveRecord(restored, {
-                          activate: true,
-                        });
-                        // A fresh boot hydrates every companion renderer from the restored identity.
-                        window.location.reload();
-                        setMessage("Pet and Forge work restored locally.");
-                      }
-                    } catch (err) {
-                      setMessage(String(err));
-                    }
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </div>
-          )}
-          {memory && (
-            <>
-              <button
-                className={button}
-                onClick={() =>
-                  download(
-                    "metapet-forge.json",
-                    exportForge({ ...memory, projects: memory.projects ?? [] }),
-                  )
-                }
-              >
-                Export all Forge work
-              </button>
-              <label className="block">
-                Restore Forge backup for this pet (replaces current Forge work)
-                <input
-                  className={control}
-                  type="file"
-                  accept="application/json,.json"
-                  disabled={store.status !== "ready"}
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file || !petId) return;
-                    try {
-                      if (file.size > MAX_FORGE_BACKUP_BYTES)
-                        throw new Error("Backup too large.");
-                      const restored = parseForge(await file.text(), petId);
-                      if (
-                        confirm(
-                          "Replace this pet’s Forge work with this backup?",
-                        )
-                      ) {
-                        await store.replaceMemory(restored);
-                        setEditing(null);
-                        setMessage("Restored locally.");
-                      }
-                    } catch (err) {
-                      setMessage(String(err));
-                    }
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-              <button
-                className={button}
-                disabled={store.status !== "ready"}
-                onClick={() => {
-                  if (
-                    confirm(
-                      "Delete all Forge projects and discoveries for this pet?",
-                    )
-                  )
-                    void store
-                      .clearDiscoveries()
-                      .then(() => setEditing(null))
-                      .catch((e) => setMessage(String(e)));
-                }}
-              >
-                Delete all Forge work
-              </button>
-            </>
+                      )
+                        void store
+                          .clearDiscoveries()
+                          .then(() => setEditing(null))
+                          .catch((e) => setMessage(String(e)));
+                    }}
+                  >
+                    Delete all Forge work
+                  </button>
+                </>
+              )}
+            </details>
           )}
         </section>
         <details className="rounded border p-4">

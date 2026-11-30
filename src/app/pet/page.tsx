@@ -33,6 +33,9 @@ import {
   ChevronUp,
   Compass,
   Dna,
+  Gamepad2,
+  Rocket,
+  Wrench,
   Move,
   Shield,
   Shirt,
@@ -347,9 +350,9 @@ export default function PetPage() {
             <HUD mode="simple" />
             <PetResponseOverlay enableAudio={true} enableAnticipation={true} />
             <nav aria-label={t.adventures} className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <Link href="/app/activities?tab=games" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}>{t.playGame}</Link>
-              <Link href="/app/activities?tab=vimana" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}>{t.exploreTogether}</Link>
-              <Link href="/project-forge" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}>{t.makeSomething}</Link>
+              <Link href="/app/activities?tab=games" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Gamepad2 aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.playGame}</Link>
+              <Link href="/app/activities?tab=vimana" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Rocket aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.exploreTogether}</Link>
+              <Link href="/project-forge" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Wrench aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.makeSomething}</Link>
             </nav>
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href="/pet#family" onClick={openFamily} className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}>{t.family}</Link>
@@ -639,7 +642,7 @@ export default function PetPage() {
               )}
 
               <div className="mt-4 space-y-3">
-                <Link href="/project-forge" className="inline-flex min-h-11 items-center rounded-lg border border-teal-400/60 bg-teal-950/30 px-4 py-2 font-semibold text-teal-100 hover:bg-teal-900/50">{t.projectForge}</Link>
+                <Link href="/project-forge" className="inline-flex min-h-11 items-center rounded-lg border border-teal-400/60 bg-teal-950/30 px-4 py-2 font-semibold text-teal-100 hover:bg-teal-900/50"><Wrench aria-hidden="true" className="mr-2 size-5 shrink-0" />{t.projectForge}</Link>
                 <ForgeMemoryBadge petId={petId} />
               </div>
               <RouteProgressionCard route="pet" className="mt-4" />

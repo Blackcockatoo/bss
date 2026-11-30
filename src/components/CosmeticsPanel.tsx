@@ -10,6 +10,7 @@
  * renders on the live pet.
  */
 
+import { VisualCue } from "@/components/VisualCue";
 import { useMemo, useState } from 'react';
 import { Button } from './ui/button';
 import { BadgeCheck, Crown, Eye, Lock, Sparkles, Zap } from 'lucide-react';
@@ -280,7 +281,7 @@ export function CosmeticsPanel() {
               {!owned && (
                 <div className="mt-3 pt-3 border-t border-zinc-700 space-y-1 text-center">
                   <p className="text-[10px] text-zinc-500">
-                    🔒 {describeUnlockCondition(item.unlockCondition)}
+                    <VisualCue symbol="🔒" /> {describeUnlockCondition(item.unlockCondition)}
                   </p>
                   {progressText && (
                     <p className="text-[10px] font-semibold text-cyan-300/90">{progressText}</p>

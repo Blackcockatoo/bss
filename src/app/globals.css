@@ -287,3 +287,8 @@
 [class*="tracking-"]:lang(hi) {
   letter-spacing: normal;
 }
+
+@keyframes forge-ball-drop {
+  from { transform: translateY(var(--forge-ball-height)); }
+  to { transform: translateY(0); }
+}

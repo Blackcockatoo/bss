@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useCallback } from 'react';
 
@@ -76,7 +77,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-4xl"
           >
-            💥
+            <VisualCue symbol="💥" />
           </motion.div>
         );
 
@@ -114,7 +115,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-3xl"
           >
-            ❤️
+            <VisualCue symbol="❤️" />
           </motion.div>
         );
 
@@ -126,7 +127,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-3xl"
           >
-            ⭐
+            <VisualCue symbol="⭐" />
           </motion.div>
         );
 
@@ -138,7 +139,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-4xl"
           >
-            ⚡
+            <VisualCue symbol="⚡" />
           </motion.div>
         );
 
@@ -150,7 +151,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-3xl"
           >
-            💚
+            <VisualCue symbol="💚" />
           </motion.div>
         );
 
@@ -162,7 +163,7 @@ function EffectElement({ effect }: EffectElementProps) {
             transition={{ duration: duration / 1000 }}
             className="text-4xl"
           >
-            🏆
+            <VisualCue symbol="🏆" />
           </motion.div>
         );
 

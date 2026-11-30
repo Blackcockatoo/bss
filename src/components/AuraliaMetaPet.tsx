@@ -1,5 +1,6 @@
 "use client";
 
+import { VisualCue } from "@/components/VisualCue";
 import { useAddonStore } from "@/lib/addons";
 import { useStore } from "@/lib/store";
 import { useAlive, useAlivePaused } from "@/pet/alive/AliveContext";
@@ -2411,7 +2412,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                   aria-pressed={audioEnabled}
                   aria-label="Toggle audio"
                 >
-                  {audioEnabled ? "🔊" : "🔇"}
+                  <VisualCue symbol={audioEnabled ? "🔊" : "🔇"} />
                 </button>
               </div>
             </div>
@@ -2906,10 +2907,10 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-red-300 font-medium">
                         {annoyanceLevel > 80
-                          ? "😡 Very Annoyed!"
+                          ? "Very annoyed"
                           : annoyanceLevel > 50
-                            ? "😠 Getting Annoyed"
-                            : "😐 Slightly Bothered"}
+                            ? "Getting annoyed"
+                            : "Slightly bothered"}
                       </span>
                       <span className="text-xs text-red-400">
                         {annoyanceLevel}%
@@ -3314,7 +3315,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                     className="px-3 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
                     aria-label="Start sigil pattern matching game"
                   >
-                    🔮 Sigil Pattern
+                    <VisualCue symbol="🔮" /> Sigil Pattern
                   </button>
                   <button
                     onClick={startTriviaGame}
@@ -3322,7 +3323,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                     className="px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
                     aria-label="Start Fibonacci trivia quiz"
                   >
-                    🧮 Number Quiz
+                    <VisualCue symbol="🔢" /> Number Quiz
                   </button>
                   <button
                     onClick={startSnakeGame}
@@ -3330,7 +3331,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                     className="px-3 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all text-sm"
                     aria-label="Start Snake game"
                   >
-                    🐍 Snake
+                    <VisualCue symbol="🐍" /> Snake
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
@@ -3511,7 +3512,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                     className="w-full px-4 py-3 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed rounded-lg font-medium transition-all"
                     aria-label="Breed new Guardian"
                   >
-                    💞 Breed Guardian (Bond ≥ 70)
+                    <VisualCue symbol="💞" /> Breed Guardian (Bond ≥ 70)
                   </button>
                   {offspring.length > 0 && (
                     <div className="mt-4 space-y-2">
@@ -3592,7 +3593,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                       className={`px-4 py-2 rounded-lg transition-colors ${audioMuted ? "bg-red-600" : "bg-gray-700"}`}
                       aria-pressed={audioMuted}
                     >
-                      {audioMuted ? "🔇 Muted" : "🔊 Unmuted"}
+                      <VisualCue symbol={audioMuted ? "🔇" : "🔊"} /> {audioMuted ? "Muted" : "Sound on"}
                     </button>
                   </div>
 

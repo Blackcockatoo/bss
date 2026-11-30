@@ -7,6 +7,7 @@
 
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AddonInventoryPanel } from '@/components/addons/AddonInventoryPanel';
 import { AddonRenderer, AddonSVGDefs } from '@/components/addons/AddonRenderer';
@@ -338,7 +339,7 @@ export default function AddonsDemoPage() {
                       >
                         <span>{addon.name} ({addon.category})</span>
                         {positionOverrides?.[addon.id]?.locked && (
-                          <span className="text-green-400 text-xs">🔒 Locked</span>
+                          <span className="text-green-400 text-xs"><VisualCue symbol="🔒" /> Locked</span>
                         )}
                       </div>
                     ))}
@@ -430,7 +431,7 @@ export default function AddonsDemoPage() {
           <h3 className="font-bold mb-2">How the System Works:</h3>
           <div className="grid md:grid-cols-3 gap-4 text-xs">
             <div>
-              <h4 className="font-semibold text-blue-300 mb-1">🔐 Crypto Security</h4>
+              <h4 className="font-semibold text-blue-300 mb-1"><VisualCue symbol="🔐" /> Crypto Security</h4>
               <ul className="list-disc list-inside space-y-1">
                 <li>ECDSA P-256 signatures</li>
                 <li>Dual signatures (owner + issuer)</li>
@@ -439,7 +440,7 @@ export default function AddonsDemoPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-amber-300 mb-1">🛡️ Coat of Arms</h4>
+              <h4 className="font-semibold text-amber-300 mb-1"><VisualCue symbol="🛡️" /> Coat of Arms</h4>
               <ul className="list-disc list-inside space-y-1">
                 <li>Unique heraldic identifier</li>
                 <li>Encodes pet lineage</li>
@@ -448,7 +449,7 @@ export default function AddonsDemoPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-purple-300 mb-1">✨ Addon Positioning</h4>
+              <h4 className="font-semibold text-purple-300 mb-1"><VisualCue symbol="✨" /> Addon Positioning</h4>
               <ul className="list-disc list-inside space-y-1">
                 <li>Drag to reposition</li>
                 <li>Lock positions in place</li>
