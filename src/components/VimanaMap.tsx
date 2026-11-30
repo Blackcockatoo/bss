@@ -7,7 +7,7 @@ import { useStore } from '@/lib/store';
 import type { VimanaDiscoveryStage, VimanaFieldType, VimanaNode } from '@/lib/vimana';
 import { discoveryStageRank, isVimanaNodeDiscovered } from '@/lib/vimana';
 
-import { LivingCompanion, LivingVessel } from './living-genome/LivingScene';
+import { SilentRelay } from './SilentRelay';
 import { Button } from './ui/button';
 
 const VIEWBOX = { width: 900, height: 560, paddingX: 120, paddingY: 88 };
@@ -148,6 +148,7 @@ function stageProgress(stage: VimanaDiscoveryStage): number {
 }
 
 export function VimanaMap() {
+  const [scanner, setScanner] = useState(false);
   const [departing, setDeparting] = useState(false);
   const departureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (departureTimer.current) clearTimeout(departureTimer.current); }, []);
@@ -192,7 +193,8 @@ export function VimanaMap() {
   const handleScan = () => {
     if (selectedNode.discoveryStage !== 'mastered') {
       // Store/save work is synchronous; departure is purely presentational.
-      exploreCell(selectedNode.id);
+      if (scanner) exploreCell(selectedNode.id, { scanQuality: 95 });
+      else exploreCell(selectedNode.id);
       setDeparting(true);
       if (departureTimer.current) clearTimeout(departureTimer.current);
       departureTimer.current = setTimeout(() => setDeparting(false), 700);
@@ -232,10 +234,8 @@ export function VimanaMap() {
         </div>
       </div>
 
-      <section className="living-hangar" aria-label="Vimana companion deck">
-        <div><LivingVessel active={departing} /><p className="px-4 pb-4 text-xs text-cyan-100">Vimana · {departing ? 'Field response received' : 'Companion deck'}</p></div>
-        <LivingCompanion />
-      </section>
+      <SilentRelay scanner={scanner} setScanner={setScanner} />
+      <p role="status" className="sr-only">{departing ? 'Field response received' : ''}</p>
       <label className="block text-sm text-cyan-100">Destination
         <select className="mt-2 min-h-11 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-sm text-white" value={selectedNode.id} onChange={event => setSelectedId(event.target.value)}>
           {vimana.nodes.map(node => <option key={node.id} value={node.id}>{nodeDisplayName(node)} · {STAGE_LABEL[node.discoveryStage]}</option>)}

@@ -6,7 +6,6 @@ import { HydrationQuickButton, HydrationTracker } from "./HydrationTracker";
 import { InsightsPanel } from "./InsightsPanel";
 import { MemoryTimeline } from "./MemoryTimeline";
 import { MoodCheckIn } from "./MoodCheckIn";
-import { MoodGraph } from "./MoodGraph";
 import { SleepStatusButton, SleepTracker } from "./SleepTracker";
 import { WellnessSettings, WellnessSettingsButton } from "./WellnessSettings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,7 +35,6 @@ export function WellnessDashboard() {
     bond,
     memory,
     insights,
-    checkInMood,
     createHabit,
     completeHabit,
     deleteHabit,
@@ -95,12 +93,7 @@ export function WellnessDashboard() {
         </TabsList>
 
         <TabsContent value="checkin" className="mt-0 space-y-4">
-          <MoodCheckIn
-            onCheckIn={checkInMood}
-            currentMood={bond.currentMood}
-            lastCheckIn={bond.lastMoodCheckIn}
-          />
-          <MoodGraph moodHistory={bond.moodHistory} />
+          <MoodCheckIn />
         </TabsContent>
 
         <TabsContent value="body" className="mt-0">

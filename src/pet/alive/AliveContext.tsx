@@ -1,18 +1,21 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
 import { useStore } from "@/lib/store";
 import type { PetRecordV2 } from "@/lib/registry";
+import { usePetRegistryStore } from "@/lib/registry/runtime";
 import type { PetForm } from "@/lib/petForms";
+import { deriveMoss60Embodiment } from "@/lib/moss60/embodiment";
 import { seedFor } from "@/lib/expressions/studio";
 import { getGenomeVisualFingerprint } from "@/visual-dna/bodyForgeAdapter";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { CUE_PRIORITY, createDirector, idleDelayMs, idleExpression, type Director } from "./director";
 import { readGreetingHabit, rememberedGreetingSide, updateGreetingHabit, writeGreetingHabit } from "./greetingHabit";
+import type { SceneCue } from "./sceneCue";
 import { weightedFrame } from "@/lib/expressions/take";
 
 const Context = createContext<Director | null>(null);
@@ -41,6 +44,48 @@ export function useAliveFrame(priority = 0) {
 }
 export { weightedFrame };
 
+export function SceneCuePlayer({ cue }: { cue?: SceneCue | null }) {
+  const director = useAlive();
+  useEffect(() => {
+    if (!director || !cue) return;
+    director.play(cue.expression, {
+      source: "directed",
+      // These reactions must never enter Expressions takes or learn habits.
+      record: false,
+      intensity: cue.intensity,
+      duration: cue.duration,
+      direction: cue.direction,
+    });
+    return () => director.stopCue(cue.expression);
+  }, [director, cue]);
+  return null;
+}
+
+/** Compact scenes use the same renderer director without the main stage controls. */
+export function ScenePerformance({ form, cue, children }: {
+  form: PetForm; cue: SceneCue | null; children: ReactNode;
+}) {
+  const record = usePetRegistryStore(state => state.activeRecord);
+  const runtimeTraits = useStore(state => state.traits);
+  const personality = record?.traits.personality ?? runtimeTraits?.personality;
+  const runtimeGenome = useStore(state => state.genome);
+  const genome = record?.genome ?? runtimeGenome;
+  const director = useMemo(() => personality ? createDirector({
+    form,
+    personality,
+    embodiment: genome ? deriveMoss60Embodiment(genome) : undefined,
+    seed: seedFor(genome ? getGenomeVisualFingerprint(genome) : form),
+    blocked: () => document.hidden || useStore.getState().systemState === "sealed",
+    reduced: () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+  }) : null, [form, personality, genome]);
+
+  return <Context.Provider value={director}>
+    <SceneCuePlayer cue={cue} />
+    {children}
+  </Context.Provider>;
+}
+
+
 export function AliveProvider({ record, form, editing, children, controls }: {
   record: PetRecordV2; form: PetForm; editing: boolean; children: ReactNode; controls: ReactNode;
 }) {
@@ -64,7 +109,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
   }
   const clock = useRef({ stage: record.evolution.state, ceremonyUntil: 0, editing });
   const [director] = useState(() => createDirector({
-    form, personality: record.traits.personality, seed: seedFor(getGenomeVisualFingerprint(record.genome)),
+    form, personality: record.traits.personality, embodiment: deriveMoss60Embodiment(record.genome), seed: seedFor(getGenomeVisualFingerprint(record.genome)),
     blocked: () => {
       const state = useStore.getState();
       const now = Date.now();
@@ -138,7 +183,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
         const id = idleExpression(director.seed, index, director.getMode(), vitals.energy < 33, director.personality.curiosity);
         if (director.play(id, { source: "ambient", intensity: .65 + director.personality.energy / 380 })) index++;
         schedule();
-      }, idleDelayMs(director.seed, index, director.getMode()));
+      }, idleDelayMs(director.seed, index, director.getMode()) * (director.embodiment?.idleRest ?? 1));
     }
 
     const observer = typeof IntersectionObserver === "function" && instance ? new IntersectionObserver(([entry]) => {

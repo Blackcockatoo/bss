@@ -6,9 +6,10 @@ import { GeometryAvatarRenderer } from '@/components/GeometryAvatarRenderer';
 import { VisualDNAPet } from '@/components/VisualDNAPet';
 import { PetRuntimeDiagnostics } from '@/components/dev/PetRuntimeDiagnostics';
 import { AliveControls } from "@/pet/alive/AliveControls";
-import { AliveProvider } from "@/pet/alive/AliveContext";
+import { AliveProvider, SceneCuePlayer } from "@/pet/alive/AliveContext";
 import { usePetRegistryStore } from "@/lib/registry/runtime";
 import { useStore } from '@/lib/store';
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import { useSyncExternalStore } from 'react';
 
 const subscribeToClientReady = () => () => {};
@@ -21,6 +22,7 @@ interface PetRuntimeStageProps {
   onAddonEditModeChange?: (enabled: boolean) => void;
   showAdvanced?: boolean;
   interactivePerformance?: boolean;
+  sceneCue?: SceneCue | null;
 }
 
 /**
@@ -38,6 +40,7 @@ export function PetRuntimeStage({
   onAddonEditModeChange,
   showAdvanced = false,
   interactivePerformance = false,
+  sceneCue,
 }: PetRuntimeStageProps) {
   const clientReady = useSyncExternalStore(
     subscribeToClientReady,
@@ -49,8 +52,9 @@ export function PetRuntimeStage({
 
   function withPerformance(children: React.ReactNode) {
     if (!interactivePerformance || !record) return children;
-    return <AliveProvider key={`${record.petId}:${petType}`} record={record} form={petType} editing={Boolean(addonEditMode)}
+    return <AliveProvider key={`${record.petId}:${petType}:${record.genomeHash?.redHash ?? ""}:${record.genomeHash?.blueHash ?? ""}:${record.genomeHash?.blackHash ?? ""}`} record={record} form={petType} editing={Boolean(addonEditMode)}
       controls={<AliveControls petId={record.petId} />}>
+      <SceneCuePlayer cue={sceneCue} />
       {children}
     </AliveProvider>;
   }

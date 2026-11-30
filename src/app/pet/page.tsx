@@ -1,5 +1,8 @@
 "use client";
 
+import { PetPhysicsPlayground } from "@/components/PetPhysicsPlayground";
+import { PetMathRhythm } from "@/components/PetMathRhythm";
+import { MoodCheckIn } from "@/components/MoodCheckIn";
 import { EvolutionPanel } from "@/components/EvolutionPanel";
 import { ForgeMemoryBadge } from "@/components/ForgeMemoryBadge";
 import { HUD, HUDAdvancedStats } from "@/components/HUD";
@@ -38,6 +41,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 const PET_FORM_LABELS: Record<PetType, string> = {
@@ -102,6 +106,7 @@ export default function PetPage() {
     Partial<Record<AdvancedTab, HTMLButtonElement | null>>
   >({});
   const [showCertificate, setShowCertificate] = useState(false);
+  const [checkInCue, setCheckInCue] = useState<SceneCue | null>(null);
   const [showWellnessSync, setShowWellnessSync] = useState(false);
   useJourneyProgressTracker("pet", { completeOnVisit: true });
 
@@ -329,6 +334,7 @@ export default function PetPage() {
           >
             <PetRuntimeStage
               interactivePerformance
+              sceneCue={checkInCue}
               addonEditMode={addonEditMode}
               onAddonEditModeChange={setAddonEditMode}
               showAdvanced={showAdvanced}
@@ -336,6 +342,8 @@ export default function PetPage() {
           </div>
 
           <div className="flex-shrink-0 border-t border-slate-700/50 bg-slate-900/90 p-4 sm:p-6">
+            <MoodCheckIn daily showCompanion={false} onCue={setCheckInCue} className="mb-4" />
+            <div className="mb-4 space-y-3"><PetMathRhythm /><PetPhysicsPlayground /></div>
             <HUD mode="simple" />
             <PetResponseOverlay enableAudio={true} enableAnticipation={true} />
             <nav aria-label={t.adventures} className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">

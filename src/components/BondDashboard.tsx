@@ -37,7 +37,6 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
     insights,
     resonance,
     initialize,
-    checkInMood,
     recordVisit,
     createHabit,
     markHabitComplete,
@@ -116,11 +115,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
           {activeTab === 'bond' && (
             <div className="space-y-4">
               {/* Mood check-in */}
-              <MoodCheckIn
-                onCheckIn={checkInMood}
-                currentMood={bond.currentMood}
-                lastCheckIn={bond.lastMoodCheckIn}
-              />
+              <MoodCheckIn />
 
               {/* Habit tracker */}
               <HabitTracker
@@ -144,12 +139,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
           {activeTab === 'wellness' && (
             <div className="space-y-4">
               {/* Quick mood check */}
-              <MoodCheckIn
-                onCheckIn={checkInMood}
-                currentMood={bond.currentMood}
-                lastCheckIn={bond.lastMoodCheckIn}
-                compact
-              />
+              <MoodCheckIn />
 
               {/* Breathing exercise */}
               <BreathingExercise
