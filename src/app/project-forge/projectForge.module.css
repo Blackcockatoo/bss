@@ -211,6 +211,14 @@
   background: linear-gradient(130deg, var(--forge-surface), #111a2b 77%);
 }
 
+.benchIntro {
+  display: flex;
+  flex: 1 1 17rem;
+  min-width: 0;
+  align-items: flex-start;
+  gap: .75rem;
+}
+
 .benchIcon {
   display: grid;
   width: 2.8rem;

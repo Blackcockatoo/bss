@@ -289,7 +289,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
           aria-labelledby="forge-activity"
         >
           <div className={styles.benchHeader}>
-            <div className="flex min-w-0 flex-1 items-start gap-3">
+            <div className={styles.benchIntro}>
               <span className={styles.benchIcon} aria-hidden="true">
                 <activity.icon size={24} />
               </span>
