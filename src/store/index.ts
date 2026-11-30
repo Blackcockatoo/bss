@@ -556,7 +556,7 @@ export function createMetaPetWebStore(
 
         update.vitals = {
           ...state.vitals,
-          hunger: clamp(state.vitals.hunger + effects.vitalsBoost),
+          hunger: clamp(state.vitals.hunger - effects.vitalsBoost),
           hygiene: clamp(state.vitals.hygiene + effects.vitalsBoost),
           mood: clamp(state.vitals.mood + effects.vitalsBoost),
           energy: clamp(state.vitals.energy + effects.vitalsBoost),

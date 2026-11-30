@@ -2,6 +2,7 @@
 
 import { useAddonStore } from "@/lib/addons";
 import { useStore } from "@/lib/store";
+import type { CareAppearance } from "@/pet/careAppearance";
 import { useAlive, useAlivePaused } from "@/pet/alive/AliveContext";
 import { AliveSvgMotion } from "@/pet/alive/LiveEffects";
 import { useTouchNervousSystem } from "@/pet/interaction";
@@ -294,12 +295,14 @@ interface AuraliaMetaPetProps {
   onAddonEditModeChange?: (enabled: boolean) => void;
   /** Show advanced tuning/controls */
   showAdvanced?: boolean;
+  careAppearance?: CareAppearance;
 }
 
 const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
   addonEditMode: externalEditMode,
   onAddonEditModeChange,
   showAdvanced = false,
+  careAppearance,
 }) => {
   const [seedName, setSeedName] = useState<string>("AURALIA");
   const [field, setField] = useState<Field>(() => initField("AURALIA"));
@@ -369,14 +372,12 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
     () => getTimeOfDay(),
   );
 
-  // Companion game wins also feed the main pet store so XP, achievements,
-  // and vitals stay consistent with the Conscious Arcade.
-
   // Evolution is companion state, not renderer state: the guardian shares the
   // same ladder as the Evolved and Geometry forms, so reaching a stage grows
   // the orb, grants the same anatomy, and etches the same sigil here too.
   const evolutionState = useStore((s) => s.evolution?.state ?? "GENETICS");
   const storeTraits = useStore((s) => s.traits);
+  const liveEnergy = useStore((s) => s.vitals?.energy) ?? energy;
 
   const [audioScale, setAudioScale] = useState<ScaleName>("harmonic");
   const [highContrast, setHighContrast] = useState<boolean>(false);
@@ -1545,8 +1546,10 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
     return () => { clearTimeout(blinkTimeout); clearTimeout(openTimeout); };
   }, [alive, reduceMotion]);
 
-  const activeForm = resolveAuraliaForm({
-    energy, health, bond, dreamCount, curiosity, activatedCount: activatedPoints.size,
+  const resting = careAppearance === "cocoon";
+  const activeForm = resting ? "meditation" : resolveAuraliaForm({
+    energy: liveEnergy, health, bond, dreamCount, curiosity, activatedCount: activatedPoints.size,
+    allowMeditation: careAppearance === undefined,
   });
 
   useEffect(() => {
@@ -2250,7 +2253,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                   )}
                 </g>
 
-                <AliveSvgMotion reduced={reduceMotion}>
+                <AliveSvgMotion reduced={reduceMotion || resting}>
                 <g
                   style={{
                     filter: transitioning
@@ -2360,7 +2363,7 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                   </g>
 
                   <AuraliaCreature
-                    live activeForm={activeForm} evolutionState={evolutionState} traits={storeTraits}
+                    live activeForm={activeForm} careAppearance={careAppearance} evolutionState={evolutionState} traits={storeTraits}
                     eyeState={reduceMotion && isBlinking ? { ...eyeState, emotion: "normal", verticalScale: 1 } : eyeState}
                     eyePos={alive && !reduceMotion && performanceTouch.gaze.x ** 2 + performanceTouch.gaze.y ** 2 > .001
                       ? { x: performanceTouch.gaze.x * 8, y: performanceTouch.gaze.y * 5 } : eyePos}
@@ -2753,64 +2756,18 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
 
           {showAdvanced && (
             <div className="space-y-6">
-              <div className="bg-gray-900/80 rounded-2xl p-6 border border-yellow-600/20">
-                <h3 className="text-xl font-semibold text-yellow-400 mb-4">
-                  Essence Attunement
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300">
-                      Energy Flow ({energy})
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={energy}
-                      onChange={(e) => setEnergy(Number(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300">
-                      Curiosity Spark ({curiosity})
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={curiosity}
-                      onChange={(e) => setCuriosity(Number(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300">
-                      Bond Resonance ({bond})
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={bond}
-                      onChange={(e) => setBond(Number(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300">
-                      Vitality Core ({health})
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={health}
-                      onChange={(e) => setHealth(Number(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                    />
-                  </div>
-                </div>
+              <div className="rounded-2xl border border-yellow-600/20 bg-gray-900/80 p-4">
+                <h3 className="mb-3 font-semibold text-yellow-400">Essence Attunement</h3>
+                <dl className="grid grid-cols-2 gap-3 text-sm">
+                  {Object.entries({
+                    Energy: liveEnergy, Curiosity: curiosity, Bond: bond, Vitality: health,
+                  }).map(([label, value]) => (
+                    <div key={label} className="rounded-lg bg-gray-950/60 px-3 py-2">
+                      <dt className="text-gray-300">{label}</dt>
+                      <dd className="font-semibold tabular-nums text-yellow-200">{Math.round(value)}%</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
 
               <div className="bg-gray-900/80 rounded-2xl p-6 border border-yellow-600/20">

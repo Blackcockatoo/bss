@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildEvolutionContext, useStore } from '@/lib/store';
+import { getVitalsAverage } from '@/vitals';
 import {
   getEvolutionProgress,
   getTimeUntilNextEvolution,
@@ -54,10 +55,7 @@ export function EvolutionPanel() {
   );
   const totalAbilities = traits?.latent.rareAbilities.length ?? 0;
 
-  const vitalsAverage = useMemo(
-    () => (vitals.hunger + vitals.hygiene + vitals.mood + vitals.energy) / 4,
-    [vitals.energy, vitals.hunger, vitals.hygiene, vitals.mood]
-  );
+  const vitalsAverage = getVitalsAverage(vitals);
 
   const stageIndex = useMemo(
     () => EVOLUTION_ORDER.indexOf(evolution.state),
@@ -101,14 +99,14 @@ export function EvolutionPanel() {
   const ageElapsed = now - evolution.lastEvolutionTime;
   const totalAge = now - evolution.birthTime;
 
-  const handleEvolve = useCallback(() => {
+  const handleEvolve = () => {
     const targetStage = requirementSnapshot?.state ?? evolution.state;
     const evolved = tryEvolve();
     if (evolved) {
       console.info('[evolution] advanced to', targetStage);
       setCeremony({ stage: targetStage, container: panelRef.current?.closest("dialog") ?? undefined });
     }
-  }, [evolution.state, requirementSnapshot, tryEvolve]);
+  };
 
   const ceremonyStage = ceremony?.stage;
   const experiencePercent = Math.round(evolution.experience);

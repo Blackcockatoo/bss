@@ -58,11 +58,11 @@ describe("vitals utilities", () => {
       energy: 40,
     });
 
-    expect(getVitalsAverage(vitals)).toBe(25);
+    expect(getVitalsAverage(vitals)).toBe(45);
     expect(getVitalsStatus(vitals)).toBe("low");
     expect(
       getVitalsStatus(
-        createVitals({ hunger: 5, hygiene: 5, mood: 5, energy: 5 }),
+        createVitals({ hunger: 95, hygiene: 5, mood: 5, energy: 5 }),
       ),
     ).toBe("critical");
     expect(
@@ -72,7 +72,7 @@ describe("vitals utilities", () => {
     ).toBe("good");
     expect(
       getVitalsStatus(
-        createVitals({ hunger: 90, hygiene: 90, mood: 90, energy: 90 }),
+        createVitals({ hunger: 10, hygiene: 90, mood: 90, energy: 90 }),
       ),
     ).toBe("excellent");
   });
@@ -232,6 +232,7 @@ describe("decay and interactions", () => {
       }),
       "feed",
     );
+    expect(recovered.hunger).toBe(10);
     expect(recovered.sicknessSeverity).toBe(0);
     expect(recovered.isSick).toBe(false);
     expect(recovered.sicknessType).toBe("none");

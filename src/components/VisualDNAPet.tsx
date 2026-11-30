@@ -11,6 +11,8 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useStore } from "@/lib/store";
+import type { CareAppearance } from "@/pet/careAppearance";
+import { PetCareShell, careArtStyle } from "./PetCareAppearance";
 import {
   PetBodyRenderer,
   type BodySpec,
@@ -150,9 +152,11 @@ function particleAnimation(
 export function VisualDNAPet({
   className = "",
   showReadout = true,
+  careAppearance,
 }: {
   className?: string;
   showReadout?: boolean;
+  careAppearance?: CareAppearance;
 }) {
   const genome = useStore((state) => state.genome);
   const traits = useStore((state) => state.traits);
@@ -166,7 +170,7 @@ export function VisualDNAPet({
   const alive = useAlive();
   const osReduceMotion = useReducedMotion();
   const motionPaused = useAlivePaused();
-  const reducedMotion = Boolean(osReduceMotion) || motionPaused;
+  const reducedMotion = Boolean(osReduceMotion) || motionPaused || careAppearance === "cocoon";
   const sealed = systemState === "sealed";
   // Tracks which action timestamp has aged past the reaction window. Keeps
   // render pure (no Date.now during render): while an action is fresh the
@@ -794,7 +798,7 @@ export function VisualDNAPet({
           data-alive-cue={cue?.cue.expressionId}
           {...interaction.pointerHandlers}
         >
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className={`absolute inset-0 flex items-center justify-center motion-safe:transition ${careArtStyle(careAppearance)}`}>
             <PetBodyRenderer
               ref={bodyStageRef}
               spec={resolvedBody}
@@ -809,6 +813,7 @@ export function VisualDNAPet({
               addonsFront={addonLayers?.front}
             />
           </div>
+          <PetCareShell appearance={careAppearance} />
         </div>
         {showReadout && (
           <p className="mt-2 text-center text-xs text-zinc-400">
@@ -884,7 +889,7 @@ export function VisualDNAPet({
         >
           <motion.svg
             viewBox="0 0 220 220"
-            className="absolute inset-0 h-full w-full overflow-visible"
+            className={`absolute inset-0 h-full w-full overflow-visible motion-safe:transition ${careArtStyle(careAppearance)}`}
             role="img"
             aria-label={`${phenotype.evolution.state} visual DNA pet, ${phenotype.behavior.label}`}
           >
@@ -966,6 +971,7 @@ export function VisualDNAPet({
               </motion.g>
             )}
           </motion.svg>
+          <PetCareShell appearance={careAppearance} />
         </div>
 
         {showReadout && (

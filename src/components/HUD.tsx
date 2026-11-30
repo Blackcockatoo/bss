@@ -22,8 +22,8 @@ export function HUD({ mode = 'full' }: HUDProps) {
   const statBars = [
     {
       key: 'hunger',
-      label: t.hunger,
-      value: vitals.hunger,
+      label: t.fullness,
+      value: 100 - vitals.hunger,
       icon: <UtensilsCrossed className="w-4 h-4" />,
       color: 'from-orange-500 to-red-500',
     },
