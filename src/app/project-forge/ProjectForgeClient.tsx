@@ -1,10 +1,13 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   Check,
+  ChevronRight,
   Flag,
   FlaskConical,
   FolderOpen,
@@ -16,10 +19,10 @@ import {
   Save,
   SlidersHorizontal,
   Square,
-  Wrench,
 } from "lucide-react";
 import { ReadAloud } from "@/components/ReadAloud";
 import { forgeActivities } from "./forgeActivities";
+import styles from "./projectForge.module.css";
 import {
   ForgeResultDetails,
   ForgeRobotRoute,
@@ -191,9 +194,11 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     }
   };
   return (
-    <main className="min-h-screen bg-slate-950 p-4 text-white sm:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="flex flex-wrap justify-between gap-3">
+    <main
+      className={`${styles.page} min-h-screen px-3 pb-24 pt-4 text-white sm:px-8 sm:pt-7`}
+    >
+      <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
+        <div className={styles.topBar}>
           <Link href="/pet" className={button}>
             <ArrowLeft size={18} aria-hidden="true" /> My pet
           </Link>
@@ -201,79 +206,117 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             <FolderOpen size={18} aria-hidden="true" /> My projects
           </a>
         </div>
-        <header className="rounded-3xl border border-teal-300/35 bg-gradient-to-br from-teal-950 via-slate-900 to-indigo-950 p-6 sm:p-8">
-          <Wrench className="size-9 text-teal-200" aria-hidden="true" />
-          <h1 className="mt-3 text-4xl font-black sm:text-5xl">
-            Project Forge
-          </h1>
-          <p className="mt-2 text-lg text-slate-100">
-            Pick something to make. Try it. See what changes.
-          </p>
-          <p className="mt-2 text-slate-300">
-            Your projects stay on this device.
-          </p>
+
+        <header className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <h1 className={styles.heroTitle}>
+              Project <span>Forge</span>
+            </h1>
+            <p className="max-w-[29ch] text-base leading-relaxed text-slate-100 sm:text-lg">
+              Make a tune, tell a story or see what happens when you drop a
+              ball.
+            </p>
+            <a href="#forge-gallery" className={styles.primary}>
+              Choose an activity <ArrowDown size={19} aria-hidden="true" />
+            </a>
+          </div>
+          <div className={styles.heroArt}>
+            <Image
+              src="/project-forge/workshop.webp"
+              alt=""
+              fill
+              preload
+              unoptimized
+              sizes="(min-width: 720px) 660px, 100vw"
+            />
+          </div>
         </header>
+
         <nav
-          aria-label="Pick an activity"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+          id="forge-gallery"
+          tabIndex={-1}
+          aria-labelledby="forge-gallery-title"
+          className={styles.gallery}
         >
-          {Object.values(FORGE_TOOLS).map((t) => {
-            const card = forgeActivities[t.id];
-            return (
-              <button
-                key={t.id}
-                type="button"
-                className={`${button} min-h-20 flex-col sm:flex-row sm:justify-start ${t.id === toolId ? "border-teal-200 bg-teal-950 ring-2 ring-inset ring-teal-300/75" : ""}`}
-                aria-pressed={t.id === toolId}
-                onClick={() => {
-                  if (t.id !== toolId) select(t.id);
-                  else activityHeading.current?.focus();
-                }}
-              >
-                <card.icon
-                  size={26}
-                  className="shrink-0 text-teal-200"
-                  aria-hidden="true"
-                />
-                <strong>{card.label}</strong>
-                {t.id === toolId && (
-                  <Check
-                    size={16}
-                    aria-hidden="true"
-                    className="text-teal-200"
-                  />
-                )}
-              </button>
-            );
-          })}
+          <h2
+            id="forge-gallery-title"
+            className="mb-3 text-xl font-extrabold sm:text-2xl"
+          >
+            Pick an activity
+          </h2>
+          <div className={styles.tiles}>
+            {Object.values(FORGE_TOOLS).map((t) => {
+              const card = forgeActivities[t.id];
+              const selected = t.id === toolId;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={styles.card}
+                  data-activity={t.id}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    if (!selected) select(t.id);
+                    else activityHeading.current?.focus();
+                  }}
+                >
+                  <span className={styles.cardArt}>
+                    <Image
+                      src={`/project-forge/${t.id}.webp`}
+                      alt=""
+                      width={320}
+                      height={320}
+                      unoptimized
+                    />
+                  </span>
+                  <span className={styles.cardLabel}>
+                    {card.label}
+                    {selected ? (
+                      <Check size={17} aria-hidden="true" />
+                    ) : (
+                      <ChevronRight size={16} aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
+
         <section
-          className="space-y-5 rounded-3xl border border-slate-600 bg-slate-900/55 p-4 sm:p-6"
+          className={`${styles.bench} space-y-5`}
+          data-activity={toolId}
           aria-labelledby="forge-activity"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2
-                id="forge-activity"
-                ref={activityHeading}
-                tabIndex={-1}
-                className="flex items-center gap-2 text-2xl font-bold"
-              >
-                <activity.icon className="text-teal-200" aria-hidden="true" />{" "}
-                {tool.title}
-              </h2>
-              <p className="mt-2 max-w-prose text-slate-100">
-                {activity.prompt}
-              </p>
+          <div className={styles.benchHeader}>
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className={styles.benchIcon} aria-hidden="true">
+                <activity.icon size={24} />
+              </span>
+              <div>
+                <h2
+                  id="forge-activity"
+                  ref={activityHeading}
+                  tabIndex={-1}
+                  className="text-2xl font-extrabold sm:text-3xl"
+                >
+                  {tool.title}
+                </h2>
+                <p className="mt-1 max-w-prose text-slate-100">
+                  {activity.prompt}
+                </p>
+              </div>
             </div>
             <ReadAloud key={toolId} text={activity.prompt} className={button} />
           </div>
           <div
-            className="flex flex-wrap items-center gap-2"
+            className={`${styles.exampleGroup} flex flex-wrap items-center gap-2`}
             role="group"
             aria-label="Start with an example"
           >
-            <span className="basis-full text-sm font-semibold text-teal-200">
+            <span
+              className={`${styles.exampleLabel} basis-full text-sm font-bold`}
+            >
               Try an example
             </span>
             <button
@@ -328,7 +371,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                     </button>
                     <div className="flex h-[96px] w-full items-end px-1">
                       <div
-                        className="w-full rounded-t bg-teal-800 py-0.5 text-base font-bold"
+                        className={`${styles.numberBlock} w-full rounded-t-md py-0.5 text-base font-extrabold`}
                         style={{ height: 24 + n * 3 }}
                       >
                         {n}
@@ -728,7 +771,9 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                 className={button}
                 disabled={input.tasks.length >= 20}
                 onClick={() =>
-                  change({ tasks: [...input.tasks, { text: "", minutes: 5 }] })
+                  change({
+                    tasks: [...input.tasks, { text: "", minutes: 5 }],
+                  })
                 }
               >
                 <Plus size={18} aria-hidden="true" /> Add job
@@ -751,7 +796,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             </>
           )}
           <button
-            className={`${button} bg-teal-800`}
+            className={styles.primary}
             disabled={!draftValid}
             onClick={() => {
               try {
@@ -771,7 +816,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             {activity.action}
           </button>
           {result && (
-            <div className="space-y-2 rounded-xl border border-teal-400 p-4">
+            <div className={`${styles.result} space-y-2 rounded-xl p-4`}>
               <p role="status" className="text-lg font-bold text-teal-100">
                 {result.summary}
               </p>
@@ -878,10 +923,20 @@ function ForgeEditor({ petId }: { petId: string | null }) {
         </section>
         <section
           id="my-projects"
-          className="scroll-mt-24 space-y-3"
+          className="scroll-mt-24 space-y-3 rounded-3xl border border-slate-600 bg-slate-900/70 p-4 sm:p-6"
           aria-label="My projects"
         >
-          <h2 className="text-2xl font-bold">My projects</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-bold">
+            <FolderOpen
+              size={24}
+              aria-hidden="true"
+              className="text-amber-200"
+            />{" "}
+            My projects
+          </h2>
+          <p className="text-sm text-slate-300">
+            Your projects stay on this device.
+          </p>
           {!memory?.projects?.length && (
             <p className="text-slate-300">Saved work will show up here.</p>
           )}
