@@ -342,7 +342,7 @@ export default function PetPage() {
           </div>
 
           <div className="flex-shrink-0 border-t border-slate-700/50 bg-slate-900/90 p-4 sm:p-6">
-            <MoodCheckIn daily onCue={setCheckInCue} className="mb-4" />
+            <MoodCheckIn daily showCompanion={false} onCue={setCheckInCue} className="mb-4" />
             <div className="mb-4 space-y-3"><PetMathRhythm /><PetPhysicsPlayground /></div>
             <HUD mode="simple" />
             <PetResponseOverlay enableAudio={true} enableAnticipation={true} />
