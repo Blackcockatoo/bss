@@ -102,10 +102,12 @@ export default function PetPage() {
   const [shopItem, setShopItem] = useState<string | null>(null);
   useEffect(() => {
     const item = new URLSearchParams(window.location.search).get("wardrobe");
-    if (item) {
+    if (!item) return;
+    const frame = requestAnimationFrame(() => {
       setShopItem(item === "open" ? null : item);
       setWardrobeOpen(true);
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
   const [addonsInitialized, setAddonsInitialized] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);

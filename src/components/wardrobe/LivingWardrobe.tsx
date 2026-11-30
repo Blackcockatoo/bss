@@ -131,7 +131,7 @@ export function LivingWardrobe({ isOpen, onClose, form, initialItem }: LivingWar
   const setActiveCategory = useWardrobeStore((s) => s.setActiveCategory);
 
   const bodyShape = useForgedBodyShape();
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -140,22 +140,24 @@ export function LivingWardrobe({ isOpen, onClose, form, initialItem }: LivingWar
   }, [isOpen, form, openWardrobe, closeWardrobe]);
 
   const catalog = useMemo(() => buildWardrobeCatalog(addons), [addons]);
+  const initialEntry = initialItem ? catalog.find(({ addon }) =>
+    addon.id === initialItem || addon.id.replace(/-\d+$/, "") === initialItem,
+  ) : undefined;
   const [ownedOnly, setOwnedOnly] = useState(false);
   const initialSelection = useRef<string | null>(null);
   useEffect(() => {
     if (!isOpen || !initialItem) { initialSelection.current = null; return; }
-    const entry = catalog.find(({ addon }) => addon.id === initialItem || addon.id.replace(/-\d+$/, "") === initialItem);
+    const entry = initialEntry;
     if (!entry || initialSelection.current === entry.addon.id) return;
     initialSelection.current = entry.addon.id;
-    setDetailId(entry.addon.id);
     setActiveCategory(entry.addon.category);
     const result = resolveWardrobeItemState(entry.addon, {
-      owned: entry.owned, equippedId: equipped[entry.addon.category] ?? null, previewingId: null, form, bodyShape,
+      owned: entry.owned, equippedId: equipped[entry.addon.equipSlot ?? entry.addon.category] ?? null, previewingId: null, form, bodyShape,
     });
     if (result.state !== "incompatible" && result.state !== "equipped" && entry.addon.tryOnSupported !== false) {
       previewAddonForForm(entry.addon, form);
     }
-  }, [initialItem, catalog, isOpen, form, equipped, bodyShape, previewAddonForForm, setActiveCategory]);
+  }, [initialItem, initialEntry, isOpen, form, equipped, bodyShape, previewAddonForForm, setActiveCategory]);
   const filtered = useMemo(
     () =>
       catalog.filter(entry => (!ownedOnly || entry.owned) && (activeCategory === "all" || entry.addon.category === activeCategory)),
@@ -173,7 +175,7 @@ export function LivingWardrobe({ isOpen, onClose, form, initialItem }: LivingWar
 
   if (!isOpen) return null;
 
-  const detailEntry = catalog.find((entry) => entry.addon.id === detailId) ?? null;
+  const detailEntry = detailId === undefined ? initialEntry : catalog.find((entry) => entry.addon.id === detailId);
 
   const stateFor = (entry: WardrobeCatalogEntry) =>
     resolveWardrobeItemState(entry.addon, {
@@ -215,7 +217,7 @@ export function LivingWardrobe({ isOpen, onClose, form, initialItem }: LivingWar
 
   const handleClose = () => {
     closeWardrobe();
-    setDetailId(null);
+    setDetailId(undefined);
     onClose();
   };
 
