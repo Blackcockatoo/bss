@@ -12,6 +12,8 @@
 
 import { useMemo, useState } from 'react';
 import { Button } from './ui/button';
+import { CosmeticRenderer } from './wardrobe/CosmeticRenderer';
+import { AddonArtwork } from './addons/AddonArtwork';
 import { BadgeCheck, Crown, Eye, Lock, Sparkles, Zap } from 'lucide-react';
 import { useAddonStore } from '@/lib/addons/store';
 import { addonToUnifiedEntry } from '@/lib/wardrobe/adapter';
@@ -138,7 +140,7 @@ export function CosmeticsPanel() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 rounded-3xl border border-indigo-300/20 bg-gradient-to-b from-indigo-950 via-slate-950 to-slate-950 p-3 sm:p-5">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -170,7 +172,8 @@ export function CosmeticsPanel() {
               onClick={() => setSelectedCategory(category)}
               variant={selectedCategory === category ? 'default' : 'outline'}
               size="sm"
-              className="capitalize min-h-9"
+              aria-pressed={selectedCategory === category}
+              className="capitalize min-h-11 rounded-full"
             >
               <Icon className="w-4 h-4 mr-1" />
               {category}
@@ -189,12 +192,13 @@ export function CosmeticsPanel() {
           {verifiedEntries.map((entry) => (
             <div
               key={entry.id}
-              className={`relative p-4 rounded-lg border-2 bg-zinc-800/60 ${RARITY_COLORS[entry.rarity]}`}
+              className={`relative overflow-hidden p-3 rounded-2xl border bg-slate-900 ${RARITY_COLORS[entry.rarity]}`}
             >
               <div className="absolute top-2 right-2 flex items-center gap-1 rounded bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
                 <BadgeCheck className="h-3 w-3" /> VERIFIED
               </div>
-              <div className="text-center space-y-1 pt-4">
+              <div className="mt-6 h-24 overflow-hidden rounded-xl"><AddonArtwork visual={addons[entry.id].visual} /></div>
+              <div className="text-center space-y-1 pt-3">
                 <h3 className="font-semibold text-sm text-white">{entry.name}</h3>
                 <p className="text-xs text-zinc-400 line-clamp-2">{entry.description}</p>
                 <p className="text-[10px] uppercase tracking-wide text-zinc-500">
@@ -234,8 +238,8 @@ export function CosmeticsPanel() {
             <div
               key={item.id}
               className={`
-                relative p-4 rounded-lg border-2 transition-all
-                ${owned ? 'bg-zinc-800/60' : 'bg-zinc-900/40 opacity-70'}
+                relative p-3 rounded-2xl border transition-all
+                ${owned ? 'bg-zinc-800/60' : 'bg-slate-900'}
                 ${equipped ? 'ring-2 ring-amber-400/70' : ''}
                 ${RARITY_COLORS[item.rarity]}
               `}
@@ -257,19 +261,10 @@ export function CosmeticsPanel() {
                 {item.rarity}
               </div>
 
-              <div className="flex justify-center mb-3 pt-3">
-                <div
-                  className={`
-                    w-16 h-16 rounded-full flex items-center justify-center
-                    ${owned ? 'bg-zinc-700/60' : 'bg-zinc-800/40'}
-                  `}
-                >
-                  {owned ? (
-                    <Sparkles className="w-8 h-8" style={{ color: item.visualData.color }} />
-                  ) : (
-                    <Lock className="w-6 h-6 text-zinc-500" />
-                  )}
-                </div>
+              <div className="mt-5 mb-3 grid place-items-center rounded-xl bg-gradient-to-b from-indigo-950 to-slate-950">
+                <svg aria-hidden="true" viewBox="-34 -32 68 64" className="h-24 w-full">
+                  <CosmeticRenderer item={item} resolveAnchor={() => ({ x: 0, y: 0 })} bodyRadius={16} reduceMotion />
+                </svg>
               </div>
 
               <div className="text-center space-y-1">
@@ -280,7 +275,7 @@ export function CosmeticsPanel() {
               {!owned && (
                 <div className="mt-3 pt-3 border-t border-zinc-700 space-y-1 text-center">
                   <p className="text-[10px] text-zinc-500">
-                    🔒 {describeUnlockCondition(item.unlockCondition)}
+                    <Lock aria-hidden className="mr-1 inline h-3 w-3" />{describeUnlockCondition(item.unlockCondition)}
                   </p>
                   {progressText && (
                     <p className="text-[10px] font-semibold text-cyan-300/90">{progressText}</p>
@@ -293,7 +288,7 @@ export function CosmeticsPanel() {
                   <Button
                     size="sm"
                     variant={equipped ? 'default' : 'outline'}
-                    className={`w-full text-xs min-h-9 ${equipped ? 'bg-amber-500/80 text-amber-950 hover:bg-amber-500' : ''}`}
+                    className={`w-full text-xs min-h-11 ${equipped ? 'bg-amber-500/80 text-amber-950 hover:bg-amber-500' : ''}`}
                     onClick={() => handleToggleEquip({ item, equipped })}
                   >
                     {equipped ? 'Unequip' : 'Equip'}

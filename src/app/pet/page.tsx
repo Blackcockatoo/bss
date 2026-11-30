@@ -99,6 +99,16 @@ export default function PetPage() {
   const [showBreedingPanel, setShowBreedingPanel] = useState(false);
   const [addonEditMode, setAddonEditMode] = useState(false);
   const [wardrobeOpen, setWardrobeOpen] = useState(false);
+  const [shopItem, setShopItem] = useState<string | null>(null);
+  useEffect(() => {
+    const item = new URLSearchParams(window.location.search).get("wardrobe");
+    if (!item) return;
+    const frame = requestAnimationFrame(() => {
+      setShopItem(item === "open" ? null : item);
+      setWardrobeOpen(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [addonsInitialized, setAddonsInitialized] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [advancedTab, setAdvancedTab] = useState<AdvancedTab>("form");
@@ -669,7 +679,8 @@ export default function PetPage() {
       <LivingWardrobe
         key={activeRecord?.petId}
         isOpen={wardrobeOpen}
-        onClose={() => setWardrobeOpen(false)}
+        initialItem={shopItem}
+        onClose={() => { setWardrobeOpen(false); setShopItem(null); }}
         form={petType}
       />
     </div>

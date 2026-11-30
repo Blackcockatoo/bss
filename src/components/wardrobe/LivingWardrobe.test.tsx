@@ -52,6 +52,15 @@ describe("LivingWardrobe", () => {
     expect(screen.getByText("Mystical Wizard Hat")).toBeInTheDocument();
   });
 
+  it("opens a shop selection on the pet and equips its minted edition", () => {
+    const addon = { ...ownedAddon(WIZARD_HAT), id: WIZARD_HAT.id + "-1" };
+    useAddonStore.setState({ addons: { [addon.id]: addon } });
+    render(<LivingWardrobe isOpen initialItem={WIZARD_HAT.id} onClose={vi.fn()} form="evolved" />);
+    expect(useWardrobeStore.getState().previewAddon?.id).toBe(addon.id);
+    fireEvent.click(screen.getByRole("button", { name: "Equip" }));
+    expect(useAddonStore.getState().equipped.headwear).toBe(addon.id);
+  });
+
   it("renders nothing when closed", () => {
     render(<LivingWardrobe isOpen={false} onClose={vi.fn()} form="evolved" />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

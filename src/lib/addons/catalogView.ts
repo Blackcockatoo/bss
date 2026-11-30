@@ -36,8 +36,16 @@ export interface WardrobeCatalogEntry {
 export function buildWardrobeCatalog(
   ownedAddons: Record<string, Addon>,
 ): WardrobeCatalogEntry[] {
-  return Object.values(ADDON_CATALOG).map((template) => {
-    const owned = ownedAddons[template.id];
-    return owned ? { addon: owned, owned: true } : { addon: templateToDisplayAddon(template), owned: false };
+  const copiesByTemplate = new Map<string, Addon[]>();
+  for (const addon of Object.values(ownedAddons)) {
+    const templateId = ADDON_CATALOG[addon.id] ? addon.id : addon.id.replace(/-\d+$/, "");
+    const copies = copiesByTemplate.get(templateId) ?? [];
+    copies.push(addon);
+    copiesByTemplate.set(templateId, copies);
+  }
+  return Object.values(ADDON_CATALOG).flatMap<WardrobeCatalogEntry>((template) => {
+    const copies = copiesByTemplate.get(template.id);
+    return copies?.map(addon => ({ addon, owned: true }))
+      ?? [{ addon: templateToDisplayAddon(template), owned: false }];
   });
 }
