@@ -10,9 +10,9 @@ const fs = require('node:fs/promises');
  await page.goto('http://127.0.0.1:3001/project-forge',{waitUntil:'networkidle'});
  await page.getByRole('heading',{name:'Project Forge',exact:true}).waitFor();
  const tools=[
-  ['Patterns','Pattern Forge','Check pattern'], ['Music','Sound Studio','Check my tune'],
-  ['Science','Discovery Lab','Drop the ball'], ['Stories','Story Workshop','Check my story'],
-  ['Robot','Maker Bench','Run robot'], ['Plans','Life Compass','Add up my time']
+  ['Patterns','Pattern Forge','Check pattern'], ['Music','Sound Studio','Play my tune'],
+  ['Science','Discovery Lab','Drop the ball'], ['Stories','Story Workshop','See my story'],
+  ['Robot','Maker Bench','Run robot'], ['Plans','Life Compass','Finish my plan']
  ];
  for(const [tab,title,action] of tools){
   const tabButton=page.getByRole('button',{name:tab,exact:true});
@@ -21,10 +21,13 @@ const fs = require('node:fs/promises');
   assert.equal(await tabButton.getAttribute('aria-pressed'),'true');
   const run=page.getByRole('button',{name:action,exact:true});
   await run.click();
-  await page.getByRole('button',{name:'Keep this try to compare'}).waitFor();
+  await page.getByRole('button',{name:'Save project',exact:true}).waitFor();
   if(title==='Pattern Forge'){
     await page.getByRole('button',{name:'Count back',exact:true}).click();
     await page.getByRole('button',{name:'Raise block 4',exact:true}).click();
+    await page.getByRole('button',{name:'Add block',exact:true}).click();
+    await page.getByRole('button',{name:'Raise block 5',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Remove last',exact:true}).click();
     await page.getByText('Type numbers',{exact:true}).click();
     const editor=page.getByLabel('Sequence (2–16 whole numbers, 0–24)');
     assert.equal(await editor.inputValue(),'12, 9, 6, 4');
@@ -34,23 +37,32 @@ const fs = require('node:fs/promises');
     await run.click();
   }
   if(title==='Sound Studio'){
-    await page.getByRole('button',{name:'Play sounds',exact:true}).click();
     await page.getByRole('button',{name:'Stop sound',exact:true}).click();
   }
   if(title==='Discovery Lab'){
-    await page.getByRole('button',{name:'Keep this try to compare'}).click();
     await page.getByRole('button',{name:'High drop'}).click();
     await run.click();
-    await page.getByText('Last try',{exact:true}).waitFor();
+    await page.getByText('Last drop:',{exact:true}).waitFor();
     await page.getByRole('img',{name:'Drop model. Height 8 metres.'}).waitFor();
   }
   if(title==='Maker Bench'){
     await page.getByRole('button',{name:'Go forward',exact:true}).click();
     await run.click();
     await page.getByRole('img',{name:/Robot route:/}).waitFor();
-    await page.getByText(/Goal.*reached/).waitFor();
+    await page.getByText('Made it to the flag!',{exact:true}).waitFor();
   }
-  if(title==='Story Workshop')await page.getByRole('region',{name:'Word explorer',exact:true}).waitFor();
+  if(title==='Story Workshop'){
+    const story=page.getByRole('group',{name:'Your story',exact:true});
+    assert.match(await story.innerText(),/They opened it/);
+    await page.getByRole('button',{name:/^Ending B/}).click();
+    await run.click();
+    assert.match(await story.innerText(),/They asked for help/);
+  }
+  if(title==='Life Compass'){
+    await page.getByRole('button',{name:'Add job',exact:true}).click();
+    await page.getByText('Total time: 13 min',{exact:true}).waitFor();
+    await run.click();
+  }
 
   await page.getByRole('button',{name:'Save project',exact:true}).click();
   await page.getByText('Saved revision 1 on this device.',{exact:true}).waitFor();
@@ -58,7 +70,7 @@ const fs = require('node:fs/promises');
  assert.equal(await page.locator('section[aria-label="My projects"] article').count(),6);
  await page.reload({waitUntil:'networkidle'});await page.locator('section[aria-label="My projects"] article').first().waitFor();
  assert.equal(await page.locator('section[aria-label="My projects"] article').count(),6);
- await page.getByRole('button',{name:'Reopen My discovery',exact:true}).first().click();
+ await page.getByRole('button',{name:'Reopen My pattern',exact:true}).first().click();
  await page.getByText('Name it or add notes',{exact:true}).click();
  await page.getByLabel('Project title',{exact:true}).fill('Revised discovery');
  await page.getByRole('button',{name:new RegExp('^('+tools.map(tool=>tool[2]).join('|')+')$')}).click();
@@ -81,7 +93,7 @@ const fs = require('node:fs/promises');
  await context.setOffline(true);const requests=[];page.on('request',r=>requests.push(r.url()));
  await page.getByRole('button',{name:'Science',exact:true}).click();
  await page.getByRole('button',{name:'Drop the ball',exact:true}).click();
- await page.getByRole('button',{name:'Keep this try to compare'}).waitFor();
+ await page.getByRole('button',{name:'Save project',exact:true}).waitFor();
  const offlineRequests=requests.filter(u=>!u.startsWith('blob:')).length;
  assert.equal(offlineRequests,0);
  await context.setOffline(false);

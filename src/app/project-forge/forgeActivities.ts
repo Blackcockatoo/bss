@@ -13,8 +13,9 @@ export const forgeActivities = {
   "pattern-forge": {
     icon: BarChart3,
     label: "Patterns",
+    title: "My pattern",
     prompt:
-      "Tap plus or minus to change a block. Guess the next number, then check it.",
+      "Change a block with + or −, then tap Check pattern to see what could come next.",
     start: "Add two",
     another: "Count back",
     first: { sequence: [1, 3, 5, 7] },
@@ -24,19 +25,21 @@ export const forgeActivities = {
   "sound-studio": {
     icon: Music2,
     label: "Music",
+    title: "My tune",
     prompt:
-      "Pick a tune. Tap Play sounds, then try changing a beat or the speed.",
+      "Start with a tune. Change the beat or speed, then tap Play my tune.",
     start: "Up the steps",
     another: "Bounce",
     first: { sequence: [0, 2, 4, 5], rhythm: [1], tempo: 86 },
     second: { sequence: [0, 7, 3, 7], rhythm: [1, 0.5, 0.5, 2], tempo: 108 },
-    action: "Check my tune",
+    action: "Play my tune",
   },
   "discovery-lab": {
     icon: FlaskConical,
     label: "Science",
+    title: "My ball drop",
     prompt:
-      "Pick a height and drop the ball. Try another height. Which drop takes longer?",
+      "Pick a height and drop the ball. Change the height and drop it again to compare.",
     start: "Low drop",
     another: "High drop",
     first: { height: 2, gravity: 9.8 },
@@ -46,8 +49,9 @@ export const forgeActivities = {
   "story-workshop": {
     icon: BookOpen,
     label: "Stories",
+    title: "My story",
     prompt:
-      "Pick a story and choose an ending. You can change the words or write your own.",
+      "Pick an ending, then see your whole story. Open Edit story to write your own.",
     start: "The hidden door",
     another: "A light in the garden",
     first: {
@@ -66,13 +70,13 @@ export const forgeActivities = {
       ],
       choice: 2,
     },
-    action: "Check my story",
+    action: "See my story",
   },
   "maker-bench": {
     icon: Route,
     label: "Robot",
-    prompt:
-      "Get the robot to the flag. Add moves, then run your route to see where it lands.",
+    title: "My robot route",
+    prompt: "Add a move, then tap Run robot. Can you get to the flag?",
     start: "Almost there",
     another: "Start empty",
     first: { steps: ["forward", "forward", "right", "forward"] },
@@ -82,7 +86,9 @@ export const forgeActivities = {
   "life-compass": {
     icon: ClipboardList,
     label: "Plans",
-    prompt: "Pick a project. Add a job and see how long your plan will take.",
+    title: "My plan",
+    prompt:
+      "Add a job and pick how many minutes it takes. The total changes as you go.",
     start: "Plant a seed",
     another: "Build a paper kite",
     first: {
@@ -97,13 +103,14 @@ export const forgeActivities = {
         { text: "Add the string", minutes: 3 },
       ],
     },
-    action: "Add up my time",
+    action: "Finish my plan",
   },
 } satisfies Record<
   ForgeToolId,
   {
     icon: typeof Music2;
     label: string;
+    title: string;
     prompt: string;
     start: string;
     another: string;

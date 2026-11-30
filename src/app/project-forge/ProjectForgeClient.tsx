@@ -4,10 +4,11 @@ import Link from "next/link";
 import {
   ArrowDown,
   ArrowLeft,
-  ArrowRight,
   ArrowUp,
   Check,
   ChevronRight,
+  CornerUpLeft,
+  CornerUpRight,
   Flag,
   FlaskConical,
   FolderOpen,
@@ -55,7 +56,13 @@ const control =
   "min-h-11 w-full rounded-lg border border-slate-500 bg-slate-950 p-3 text-white";
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-300/45 bg-slate-950/55 px-4 py-2 font-semibold hover:border-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200 disabled:opacity-40";
-const stepIcons = { forward: ArrowUp, left: ArrowLeft, right: ArrowRight };
+type DropTry = { height: number; gravity: number; seconds: number };
+
+const stepIcons = {
+  forward: ArrowUp,
+  left: CornerUpLeft,
+  right: CornerUpRight,
+};
 const stepLabels = {
   forward: "Go forward",
   left: "Turn left",
@@ -86,9 +93,10 @@ function ForgeEditor({ petId }: { petId: string | null }) {
   const record = usePetRegistryStore((s) => s.activeRecord);
   const hydrate = store.hydrate;
   const [toolId, setTool] = useState<ForgeToolId>("pattern-forge");
-  const [input, setInput] = useState<ActivityInput>(() =>
-    structuredClone(DEFAULT_INPUT),
-  );
+  const [input, setInput] = useState<ActivityInput>(() => ({
+    ...structuredClone(DEFAULT_INPUT),
+    title: "",
+  }));
   const [sequenceText, setSequenceText] = useState(
     DEFAULT_INPUT.sequence.join(", "),
   );
@@ -106,10 +114,13 @@ function ForgeEditor({ petId }: { petId: string | null }) {
   );
   const [message, setMessage] = useState("");
   const { playing, play, stop } = useForgeAudio();
-  const [comparison, setComparison] = useState<string | null>(null);
+  const [lastDrop, setLastDrop] = useState<DropTry | null>(null);
+  const [previousDrop, setPreviousDrop] = useState<DropTry | null>(null);
   const [drop, setDrop] = useState(0);
   const [saving, setSaving] = useState(false);
   const activityHeading = useRef<HTMLHeadingElement>(null);
+  const projectNotes = useRef<HTMLDetailsElement>(null);
+  const resultHeading = useRef<HTMLParagraphElement>(null);
   const activity = forgeActivities[toolId];
   const tool = FORGE_TOOLS[toolId];
   const memory = store.memory?.petId === petId ? store.memory : null;
@@ -123,6 +134,8 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     if (petId) void hydrate(petId);
   }, [petId, hydrate]);
   const change = (patch: Partial<ActivityInput>) => {
+    if (playing) stop();
+    setMessage("");
     if (patch.sequence) setSequenceText(patch.sequence.join(", "));
     if (patch.rhythm) setRhythmText(patch.rhythm.join(", "));
     setInput({ ...input, ...patch });
@@ -134,6 +147,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     const next = {
       ...structuredClone(DEFAULT_INPUT),
       ...structuredClone(forgeActivities[id].first),
+      title: "",
     };
     setInput(next);
     setSequenceText(next.sequence.join(", "));
@@ -144,7 +158,8 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     setTool(id);
     setEditing(null);
     setResult(null);
-    setComparison(null);
+    setLastDrop(null);
+    setPreviousDrop(null);
     setMessage("");
     requestAnimationFrame(() => activityHeading.current?.focus());
   };
@@ -152,7 +167,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     stop();
     editorGeneration.current++;
     setTool(p.toolId);
-    setInput(structuredClone(p.input));
+    setInput({ ...structuredClone(p.input), title: p.input.title || p.title });
     setSequenceText(p.input.sequence.join(", "));
     setRhythmText((p.input.rhythm ?? [1]).join(", "));
     setSpark({ ...p.spark });
@@ -160,7 +175,8 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     setDrop(0);
     setEditing(p);
     setResult(null);
-    setComparison(null);
+    setLastDrop(null);
+    setPreviousDrop(null);
     requestAnimationFrame(() => activityHeading.current?.focus());
     setMessage(
       `Opened revision ${p.revision}. Change, test and save to revise.`,
@@ -175,7 +191,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
       version: 1,
       id: editing?.id ?? crypto.randomUUID(),
       toolId,
-      title: input.title || tool.title,
+      title: input.title.trim() || activity.title,
       createdAt: editing?.createdAt ?? now,
       updatedAt: now,
       revision: (editing?.revision ?? 0) + 1,
@@ -193,6 +209,141 @@ function ForgeEditor({ petId }: { petId: string | null }) {
       if (token === editorGeneration.current) setSaving(false);
     }
   };
+  const playCurrent = () => {
+    const token = editorGeneration.current;
+    void play(input.sequence, input.tempo, input.repeats, input.rhythm).catch(
+      () => {
+        if (token === editorGeneration.current)
+          setMessage("Sound is unavailable. You can still save your work.");
+      },
+    );
+  };
+  const run = () => {
+    try {
+      const next = runActivity(toolId, input);
+      setResult(next);
+      setMessage("");
+      if (toolId === "discovery-lab") {
+        if (
+          lastDrop &&
+          (lastDrop.height !== input.height ||
+            lastDrop.gravity !== input.gravity)
+        ) {
+          setPreviousDrop(lastDrop);
+        }
+        setLastDrop({
+          height: input.height,
+          gravity: input.gravity,
+          seconds: next.values[0],
+        });
+        setDrop((previous) => previous + 1);
+      }
+      if (toolId === "sound-studio") playCurrent();
+    } catch (e) {
+      setMessage(String(e));
+    }
+  };
+  const stopSound = playing && (
+    <button className={button} onClick={stop}>
+      <Square size={16} aria-hidden="true" /> Stop sound
+    </button>
+  );
+  const runPanel = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={!draftValid || (toolId === "sound-studio" && playing)}
+          onClick={run}
+        >
+          {toolId === "discovery-lab" ? (
+            <FlaskConical size={20} aria-hidden="true" />
+          ) : toolId === "sound-studio" ? (
+            <Music2 size={20} aria-hidden="true" />
+          ) : (
+            <Play size={20} aria-hidden="true" />
+          )}{" "}
+          {activity.action}
+        </button>
+        {toolId === "sound-studio" && stopSound}
+      </div>
+      {result && (
+        <div className={`${styles.result} space-y-3 rounded-xl p-4`}>
+          <p
+            ref={resultHeading}
+            tabIndex={-1}
+            role="status"
+            className="text-lg font-bold text-teal-100"
+          >
+            {toolId === "story-workshop"
+              ? "Your story is ready."
+              : toolId === "maker-bench"
+                ? result.values[0] === 2 && result.values[1] === 2
+                  ? "Made it to the flag!"
+                  : "Try another move to reach the flag."
+                : toolId === "discovery-lab" && lastDrop
+                  ? `This drop: ${lastDrop.height} m · ${lastDrop.seconds.toFixed(3)} seconds`
+                  : toolId === "life-compass"
+                    ? `Plan ready · ${result.values[0]} min total`
+                    : result.summary}
+          </p>
+          {toolId === "discovery-lab" && previousDrop && (
+            <p className="rounded-xl border border-slate-600 p-3 text-slate-100">
+              <strong>Last drop:</strong> {previousDrop.height} m ·{" "}
+              {previousDrop.seconds.toFixed(3)} seconds
+              {previousDrop.gravity !== input.gravity &&
+                ` · gravity ${previousDrop.gravity} m/s²`}
+            </p>
+          )}
+          {toolId === "story-workshop" && (
+            <div
+              role="group"
+              aria-label="Your story"
+              className="space-y-3 whitespace-pre-wrap break-words"
+            >
+              <p>{input.paragraphs[0]}</p>
+              <p>{input.paragraphs[input.choice]}</p>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={styles.primary}
+              disabled={saving || !petId || store.status !== "ready"}
+              onClick={() => void save()}
+            >
+              <Save size={20} aria-hidden="true" />{" "}
+              {saving ? "Saving…" : editing ? "Save changes" : "Save project"}
+            </button>
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                if (projectNotes.current) {
+                  projectNotes.current.open = true;
+                  projectNotes.current.querySelector("input")?.focus();
+                }
+              }}
+            >
+              Name project
+            </button>
+          </div>
+          <details>
+            <summary className="min-h-11 cursor-pointer content-center">
+              How does it work?
+            </summary>
+            {result.writingReview && <ForgeResultDetails result={result} />}
+            <p>{result.explanation}</p>
+            <p>
+              Numbers from this try:{" "}
+              {result.values.map((v) => Number(v.toFixed(3))).join(", ")}
+            </p>
+          </details>
+        </div>
+      )}
+    </div>
+  );
   return (
     <main
       className={`${styles.page} min-h-screen px-3 pb-24 pt-4 text-white sm:px-8 sm:pt-7`}
@@ -346,7 +497,9 @@ function ForgeEditor({ petId }: { petId: string | null }) {
             <>
               <div
                 className="grid grid-cols-4 gap-2 sm:grid-cols-8"
-                aria-label="Number blocks"
+                aria-label={
+                  toolId === "sound-studio" ? "Tune notes" : "Number blocks"
+                }
                 role="group"
               >
                 {input.sequence.map((n, i) => (
@@ -395,6 +548,32 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   </div>
                 ))}
               </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={button}
+                  disabled={input.sequence.length >= 16}
+                  onClick={() =>
+                    change({
+                      sequence: [...input.sequence, input.sequence.at(-1)!],
+                    })
+                  }
+                >
+                  <Plus size={18} aria-hidden="true" />{" "}
+                  {toolId === "sound-studio" ? "Add note" : "Add block"}
+                </button>
+                <button
+                  type="button"
+                  className={button}
+                  disabled={input.sequence.length <= 2}
+                  onClick={() =>
+                    change({ sequence: input.sequence.slice(0, -1) })
+                  }
+                >
+                  <Minus size={18} aria-hidden="true" /> Remove last
+                </button>
+              </div>
+              {toolId === "pattern-forge" && runPanel}
               <details className="rounded-xl border border-slate-600 px-3">
                 <summary className="min-h-11 cursor-pointer content-center">
                   Type numbers{toolId === "sound-studio" ? " and beats" : ""}
@@ -410,6 +589,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                         !sequenceValid ? "forge-sequence-error" : undefined
                       }
                       onChange={(e) => {
+                        if (playing) stop();
                         setSequenceText(e.target.value);
                         setResult(null);
                         const sequence = parseNumberList(
@@ -437,6 +617,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                           !rhythmValid ? "forge-rhythm-error" : undefined
                         }
                         onChange={(e) => {
+                          if (playing) stop();
                           setRhythmText(e.target.value);
                           setResult(null);
                           const rhythm = parseNumberList(
@@ -462,65 +643,95 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   aria-label="Choose beats"
                 >
                   <button
-                    className={button}
+                    className={`${button} aria-pressed:bg-teal-800`}
+                    aria-pressed={
+                      input.rhythm?.length === 1 && input.rhythm[0] === 1
+                    }
                     onClick={() => change({ rhythm: [1] })}
                   >
                     <Music2 size={18} aria-hidden="true" /> Even beat
                   </button>
                   <button
-                    className={button}
+                    className={`${button} aria-pressed:bg-teal-800`}
+                    aria-pressed={input.rhythm?.join(",") === "0.5,0.5,2"}
                     onClick={() => change({ rhythm: [0.5, 0.5, 2] })}
                   >
                     <Music2 size={18} aria-hidden="true" /> Quick, quick, long
                   </button>
                 </div>
               )}
-              <label className="block">
-                Tempo: {input.tempo} BPM
-                <input
-                  className="min-h-11 w-full"
-                  type="range"
-                  min="50"
-                  max="160"
-                  value={input.tempo}
-                  onChange={(e) => change({ tempo: Number(e.target.value) })}
-                />
-              </label>
-              <label className="block">
-                Repetitions
-                <select
-                  className={control}
-                  value={input.repeats}
-                  onChange={(e) => change({ repeats: Number(e.target.value) })}
-                >
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className={button}
-                disabled={playing || !draftValid}
-                onClick={async () => {
-                  try {
-                    await play(
-                      input.sequence,
-                      input.tempo,
-                      input.repeats,
-                      input.rhythm,
-                    );
-                  } catch (e) {
-                    setMessage(String(e));
-                  }
-                }}
-              >
-                <Music2 size={18} aria-hidden="true" /> Play sounds
-              </button>
-              {playing && (
-                <button className={button} onClick={stop}>
-                  <Square size={16} aria-hidden="true" /> Stop sound
-                </button>
+              {toolId === "sound-studio" && (
+                <label className="block">
+                  Speed: {input.tempo} beats per minute
+                  <input
+                    className="min-h-11 w-full accent-teal-300"
+                    type="range"
+                    min="50"
+                    max="160"
+                    value={input.tempo}
+                    onChange={(e) => change({ tempo: Number(e.target.value) })}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="flex justify-between text-sm text-slate-300"
+                  >
+                    <span>Slow</span>
+                    <span>Fast</span>
+                  </span>
+                </label>
               )}
+              {toolId === "sound-studio" && runPanel}
+              <details className="rounded-xl border border-slate-600 px-3">
+                <summary className="min-h-11 cursor-pointer content-center">
+                  {toolId === "pattern-forge"
+                    ? "Hear this pattern"
+                    : "Repeat the tune"}
+                </summary>
+                <div className="space-y-3 pb-3">
+                  {toolId === "pattern-forge" && (
+                    <label className="block">
+                      Speed: {input.tempo} beats per minute
+                      <input
+                        className="min-h-11 w-full accent-teal-300"
+                        type="range"
+                        min="50"
+                        max="160"
+                        value={input.tempo}
+                        onChange={(e) =>
+                          change({ tempo: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  )}
+                  <label className="block">
+                    Play this many times
+                    <select
+                      className={control}
+                      value={input.repeats}
+                      onChange={(e) =>
+                        change({ repeats: Number(e.target.value) })
+                      }
+                    >
+                      {[1, 2, 3, 4].map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {toolId === "pattern-forge" && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className={button}
+                        disabled={playing || !draftValid}
+                        onClick={playCurrent}
+                      >
+                        <Music2 size={18} aria-hidden="true" /> Play sounds
+                      </button>
+                      {stopSound}
+                    </div>
+                  )}
+                </div>
+              </details>
             </>
           )}
           {toolId === "discovery-lab" && (
@@ -563,6 +774,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   onChange={(e) => change({ height: Number(e.target.value) })}
                 />
               </label>
+              {runPanel}
               <details className="rounded-xl border border-slate-600 px-3">
                 <summary className="min-h-11 cursor-pointer content-center">
                   Change gravity
@@ -614,6 +826,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   </button>
                 ))}
               </div>
+              {runPanel}
               <details className="rounded-xl border border-slate-600 px-3">
                 <summary className="min-h-11 cursor-pointer content-center">
                   Edit story
@@ -644,7 +857,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                 onClick={() =>
                   download(
                     "my-story.txt",
-                    `${input.title}\n\n${input.paragraphs[0]}\n\n${input.paragraphs[input.choice]}`,
+                    `${input.title || activity.title}\n\n${input.paragraphs[0]}\n\n${input.paragraphs[input.choice]}`,
                     "text/plain",
                   )
                 }
@@ -655,7 +868,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
           )}
           {toolId === "maker-bench" && (
             <>
-              {!result && <ForgeRobotRoute path={[{ x: 0, y: 0 }]} />}
+              <ForgeRobotRoute path={result?.robotPath ?? [{ x: 0, y: 0 }]} />
               <p className="text-sm text-slate-200">
                 The robot starts facing up. The{" "}
                 <Flag className="inline size-4" aria-hidden="true" /> flag marks
@@ -677,12 +890,14 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                 })}
                 <button
                   className={button}
+                  disabled={!input.steps.length}
                   onClick={() => change({ steps: input.steps.slice(0, -1) })}
                 >
                   <RotateCcw size={18} aria-hidden="true" /> Undo
                 </button>
                 <button
                   className={button}
+                  disabled={!input.steps.length}
                   onClick={() => change({ steps: [] })}
                 >
                   Clear moves
@@ -704,6 +919,12 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   })}
                 </ol>
               )}
+              {!input.steps.length && (
+                <p className="text-slate-300">
+                  Tap an arrow to add your first move.
+                </p>
+              )}
+              {runPanel}
             </>
           )}
           {toolId === "life-compass" && (
@@ -778,74 +999,38 @@ function ForgeEditor({ petId }: { petId: string | null }) {
               >
                 <Plus size={18} aria-hidden="true" /> Add job
               </button>
-              <label className="block">
-                How sure are you about the information you need?
-                <select
-                  className={control}
-                  value={input.source}
-                  onChange={(e) =>
-                    change({
-                      source: e.target.value as ActivityInput["source"],
-                    })
-                  }
-                >
-                  <option value="uncertain">Still need to check</option>
-                  <option value="verified">I checked a reliable source</option>
-                </select>
-              </label>
-            </>
-          )}
-          <button
-            className={styles.primary}
-            disabled={!draftValid}
-            onClick={() => {
-              try {
-                setResult(runActivity(toolId, input));
-                setDrop((previous) => previous + 1);
-                setMessage("");
-              } catch (e) {
-                setMessage(String(e));
-              }
-            }}
-          >
-            {toolId === "discovery-lab" ? (
-              <FlaskConical size={20} aria-hidden="true" />
-            ) : (
-              <Play size={20} aria-hidden="true" />
-            )}{" "}
-            {activity.action}
-          </button>
-          {result && (
-            <div className={`${styles.result} space-y-2 rounded-xl p-4`}>
-              <p role="status" className="text-lg font-bold text-teal-100">
-                {result.summary}
+              <p className="text-lg font-bold text-lime-200">
+                Total time:{" "}
+                {input.tasks.reduce((sum, task) => sum + task.minutes, 0)} min
               </p>
-              <ForgeResultDetails result={result} />
-              <details>
+              {runPanel}
+              <details className="rounded-xl border border-slate-600 px-3">
                 <summary className="min-h-11 cursor-pointer content-center">
-                  How does it work?
+                  Check my sources
                 </summary>
-                <p>{result.explanation}</p>
-                <p>
-                  Numbers from this try:{" "}
-                  {result.values.map((v) => Number(v.toFixed(3))).join(", ")}
-                </p>
+                <label className="block pb-3">
+                  How sure are you about the information you need?
+                  <select
+                    className={control}
+                    value={input.source}
+                    onChange={(e) =>
+                      change({
+                        source: e.target.value as ActivityInput["source"],
+                      })
+                    }
+                  >
+                    <option value="uncertain">Still need to check</option>
+                    <option value="verified">
+                      I checked a reliable source
+                    </option>
+                  </select>
+                </label>
               </details>
-              <button
-                className={button}
-                onClick={() => setComparison(result.summary)}
-              >
-                Keep this try to compare
-              </button>
-            </div>
-          )}
-          {comparison && (
-            <p role="status" className="rounded-xl border border-slate-600 p-3">
-              <strong>Last try</strong> {comparison}
-            </p>
+            </>
           )}
           <details
             key={toolId}
+            ref={projectNotes}
             className="rounded-xl border border-slate-600 px-3"
           >
             <summary className="min-h-11 cursor-pointer content-center">
@@ -863,11 +1048,21 @@ function ForgeEditor({ petId }: { petId: string | null }) {
                   className={control}
                   maxLength={100}
                   value={input.title}
+                  placeholder={activity.title}
                   onChange={(e) =>
                     setInput({ ...input, title: e.target.value })
                   }
                 />
               </label>
+              {result && (
+                <button
+                  type="button"
+                  className={button}
+                  onClick={() => resultHeading.current?.focus()}
+                >
+                  <ArrowUp size={16} aria-hidden="true" /> Back to result
+                </button>
+              )}
               <p className="text-sm text-slate-300">
                 Leave out private details.
               </p>
@@ -892,14 +1087,6 @@ function ForgeEditor({ petId }: { petId: string | null }) {
               ))}
             </div>
           </details>
-          <button
-            className={button}
-            disabled={saving || !petId || !result || store.status !== "ready"}
-            onClick={() => void save()}
-          >
-            <Save size={20} aria-hidden="true" />{" "}
-            {saving ? "Saving…" : editing ? "Save changes" : "Save project"}
-          </button>
           {!petId && (
             <p>
               <Link href="/pet" className="text-teal-200 underline">
