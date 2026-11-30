@@ -37,4 +37,31 @@ describe("pet playground", () => {
     expect(run(garden, { height: 1, speed: 0, angle: 0 }).hitTarget).toBe(false);
     expect(run(garden, { height: 1, speed: 6, angle: 30 }).hitTarget).toBe(true);
   });
+
+  it("credits an orb that rolls onto the pad and stops there", () => {
+    const garden = habitats[0];
+    const rolled = run(garden, { height: 2, speed: 4, angle: -35 });
+    expect(rolled.settled).toBe(true);
+    expect(Math.abs(rolled.x - garden.target)).toBeLessThanOrEqual(.42);
+    expect(rolled.stoppedOnTarget).toBe(true);
+    expect(rolled.hitTarget).toBe(true);
+  });
+
+  it("does not credit an orb that rests beside the pad", () => {
+    const garden = habitats[0];
+    for (const launch of [{ height: 1, speed: 0, angle: 0 }, { height: .5, speed: 1, angle: 0 }]) {
+      const orb = run(garden, launch);
+      expect(Math.abs(orb.x - garden.target)).toBeGreaterThan(.42);
+      expect(orb.hitTarget || orb.stoppedOnTarget).toBe(false);
+    }
+  });
+
+  it("settles every slider launch in every habitat before the 12 second cap", () => {
+    for (const habitat of habitats) for (let height = .5; height <= 3; height += .5)
+      for (let angle = -35; angle <= 65; angle += 5) for (let speed = 0; speed <= 9; speed++) {
+        let orb = beginOrb({ height, angle, speed });
+        while (!orb.settled) orb = advanceOrb(orb, habitat);
+        expect(orb.time).toBeLessThan(12);
+      }
+  });
 });
