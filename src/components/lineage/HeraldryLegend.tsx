@@ -199,13 +199,14 @@ export function HeraldryLegend() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {DIVISIONS.map((division) => (
             <div
-              key={division.name}
+              key={division.id}
               className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3"
             >
-              <p className="font-semibold text-gray-200">{division.name}</p>
-              <p className="text-gray-400 text-sm mt-1">
-                {division.description}
-              </p>
+              <HeraldicDivisionGlyph division={division.id} />
+              <div>
+                <p className="font-semibold text-gray-200">{division.name}</p>
+                <p className="mt-1 text-sm text-gray-400">{division.description}</p>
+              </div>
             </div>
           ))}
         </div>
