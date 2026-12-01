@@ -51,7 +51,7 @@ export function AchievementToast() {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed inset-x-3 bottom-24 z-[65] flex justify-center sm:bottom-6"
+      className="pointer-events-none fixed inset-x-3 bottom-28 z-[65] flex justify-center"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

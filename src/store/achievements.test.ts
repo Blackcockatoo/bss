@@ -126,3 +126,25 @@ describe('hydrate reconciles achievements against saved progress', () => {
     expect(state.genome).toEqual(genome);
   });
 });
+
+describe('every mini-game achievement unlocks from real session results', () => {
+  it('reaches each MINIGAME_ACHIEVEMENT_CHECKS target through recordMiniGameResult only', () => {
+    const store = createMetaPetWebStore({ autoPauseOnVisibilityChange: false });
+    const play = store.getState().recordMiniGameResult;
+    const sessions = [
+      { game: 'memory' as const, score: 20, roundsCompleted: 11 },
+      { game: 'rhythm' as const, score: 15, combo: 12, accuracy: 96 },
+      { game: 'sigil' as const, score: 70, correctAnswers: 100 },
+      { game: 'vimana' as const, score: 1500, lines: 28, level: 5, rank: 'mythic' },
+    ];
+    for (const session of sessions) play(session);
+    for (let i = 0; i < 26; i++) play({ game: 'companion', score: 1 });
+
+    const earned = new Set(store.getState().achievements.map(entry => entry.id));
+    const minigameIds = ACHIEVEMENT_CATALOG.filter(entry => entry.category === 'minigame').map(entry => entry.id);
+    expect(minigameIds.length).toBeGreaterThan(0);
+    for (const id of minigameIds) expect(earned.has(id), id).toBe(true);
+    // Unlocks are recorded once each.
+    expect(store.getState().achievements.length).toBe(earned.size);
+  });
+});
