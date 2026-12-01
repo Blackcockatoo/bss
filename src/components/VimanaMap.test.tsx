@@ -64,6 +64,13 @@ const nodes: VimanaNode[] = [
     firstRewardClaimed: true,
     anomaly: { type: 'energy', severity: 'moderate', state: 'active' },
   }),
+  makeNode({
+    id: 'quantum-1',
+    label: 'Quantum Pool',
+    coordinates: { x: 1, y: -1, z: 1 },
+    fieldType: 'quantum',
+    discoveryStage: 'detected',
+  }),
 ];
 
 const vimana: VimanaState = {
@@ -144,4 +151,17 @@ it('allows keyboard selection of a route', () => {
   render(<VimanaMap />);
   fireEvent.keyDown(screen.getByTestId('vimana-node-neuro-1'), { key: 'Enter' });
   expect(screen.getByTestId('vimana-inspector-title')).toHaveTextContent('Neuro Bloom');
+});
+
+it('shows field artwork only once the selected field is discovered', () => {
+  const { container } = render(<VimanaMap />);
+  const artwork = () => container.querySelector('.vimana-inspector img');
+  expect(artwork()).toHaveAttribute('src', '/metapet-scenes/vimana/calm.webp');
+
+  const destination = screen.getByRole('combobox', { name: 'Destination' });
+  fireEvent.change(destination, { target: { value: 'quantum-1' } });
+  expect(artwork()).toBeNull();
+
+  fireEvent.change(destination, { target: { value: 'neuro-1' } });
+  expect(artwork()).toHaveAttribute('src', '/metapet-scenes/vimana/neuro.webp');
 });
