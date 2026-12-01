@@ -15,15 +15,21 @@
 .companion { position: absolute; left: 14%; top: 63%; width: clamp(72px, 17%, 132px); transform: translate(-50%,0); pointer-events: none; }
 .companion[data-across="true"] { left: 86%; }
 .companion :global(.living-companion) { height: 0; }
-.companion :global(.living-companion-form) { top: -30px; transform: translate(-50%, -50%) scale(.19); }
+.companion :global(.living-companion-form) { top: -30px; transform: translate(-50%, -50%) scale(.23); }
 .companion :global(.living-geometry-form) { transform: translate(-50%, -50%); }
+/* The creek supplies the backdrop, so remove room panels around the avatar. */
+.companion :global(.living-companion-form div:has(.auralia-pet-svg)),
+.companion :global([data-testid="visual-dna-pet-runtime"] section) {
+  background: transparent;
+  border-color: transparent;
+}
 .companion :global(figcaption) { display: none; }
-.seed { position: absolute; left: 88%; top: 54%; color: #fce5a3; filter: drop-shadow(0 0 8px #f6c676); }
+.seed { position: absolute; left: 91%; top: 62%; color: #fce5a3; filter: drop-shadow(0 0 8px #f6c676); }
 .button { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; border: 1px solid #4b7778; border-radius: .7rem; padding: .5rem .8rem; background: #12292e; color: #e6f7f0; font-weight: 650; }
 .button:hover { background: #1d3f46; }
 .button:focus-visible { outline: 2px solid #99f6e4; outline-offset: 2px; }
 .button:disabled { opacity: .55; }
 @media (max-width: 480px) {
-  .companion :global(.living-companion-form) { transform: translate(-50%, -50%) scale(.14); top: -22px; }
+  .companion :global(.living-companion-form) { transform: translate(-50%, -50%) scale(.18); top: -25px; }
   .companion :global(.living-geometry-form) { transform: translate(-50%, -50%); }
 }
