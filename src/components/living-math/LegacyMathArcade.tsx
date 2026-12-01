@@ -12,6 +12,7 @@ const playMap = { runner: Runner, collider: Collider, astrolabe: Astrolabe, glyp
 type PlayProps = { seed: number; round: number; complete: (observation: string) => void };
 
 export function LegacyMathArcade({ game, seed, petId }: { game: LegacyMathGame; seed: number; petId: string | null }) {
+  const [courseSeed] = useState(seed);
   const [round, setRound] = useState(0);
   const [won, setWon] = useState(false);
   const Game = playMap[game];
@@ -26,7 +27,7 @@ export function LegacyMathArcade({ game, seed, petId }: { game: LegacyMathGame; 
     {won ? <div className="rounded-xl border border-teal-300/40 bg-teal-950 p-4">
       <p role="status" className="mb-3 font-semibold">Course {round + 1} cleared.</p>
       <button className={button} onClick={() => { setRound(round + 1); setWon(false); }}>Next course <ArrowRight size={17} aria-hidden="true" /></button>
-    </div> : <Game key={round} seed={seed} round={round} complete={complete} />}
+    </div> : <Game key={round} seed={courseSeed} round={round} complete={complete} />}
   </section>;
 }
 

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/security/zod";
 
 export const COMPETENCIES = {
   number: { name: "Number sense", strand: "Number", requires: [] },

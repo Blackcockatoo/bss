@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/security/zod";
 
 // These schemas guard public, unauthenticated API routes. The UI only ever
 // sends a handful of traits, so generous caps on collection sizes and string
