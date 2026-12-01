@@ -5,10 +5,6 @@
     #030711;
 }
 
-.vimana-workspace > .vimana-inspector {
-  order: 0;
-}
-
 .vimana-unknown-field {
   background:
     radial-gradient(ellipse at center, #0f2643 0%, #020617b8 82%),
