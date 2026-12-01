@@ -10,6 +10,7 @@ import { companionSignature } from "@/lib/moss60/living/creature";
 import { BRIDGE_FORGE_PATH, CREEK_GARDEN_PATH, creekWalk, readHabitat, updateHabitat } from "@/lib/moss60/living/habitat";
 import { rememberMath } from "@/lib/moss60/living/memory";
 import { testBridge } from "@/lib/moss60/living/projects";
+import { CreekPictureMap } from "./BridgePictures";
 import { CreekBridge } from "./CreekBridge";
 import styles from "./creek.module.css";
 
@@ -138,6 +139,10 @@ function Crossing({ petId, signature }: { petId: string; signature: ReturnType<t
         {habitat.seed !== "unseen" && <Link className={styles.button} href={CREEK_GARDEN_PATH}><Leaf size={17} aria-hidden="true" />{habitat.seed === "found" ? "Take seed to Geometry Garden" : "Visit Geometry Garden"}</Link>}
       </div>
       <p className="min-h-6 text-teal-100" role="status">{notice || (habitat.familiar ? "Your pet remembers this crossing." : "")}</p>
+      <details>
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-teal-200 underline underline-offset-4">Picture map of the creek trip</summary>
+        <CreekPictureMap />
+      </details>
       {(habitat.familiar || habitat.seed !== "unseen") && <details>
         <summary className="min-h-11 cursor-pointer content-center text-sm text-slate-300">Creek discoveries</summary>
         <button disabled={busy} className={styles.button} onClick={clearDiscoveries}>Clear seed and familiar route</button>

@@ -32,8 +32,12 @@ async function main() {
     const pet = await open(mobile);
     await go(pet, creek);
     await pet.getByRole("link", { name: "Build a bridge" }).click();
+    await pet.getByText("Bridge picture guide", { exact: true }).click();
+    await pet.getByRole("img", { name: /^The deck is the top surface/ }).waitFor();
     await button(pet, "Place at the creek").click();
     await pet.waitForURL("**/app/living-habitats");
+    await pet.getByText("Picture map of the creek trip", { exact: true }).click();
+    await pet.getByRole("list", { name: "Creek journey map" }).waitFor();
     await button(pet, "Test the crossing").click();
     await pet.getByRole("status").filter({ hasText: "The bridge bends" }).waitFor();
     assert.equal(await button(pet, "Collect creek seed").count(), 0);
@@ -63,6 +67,8 @@ async function main() {
     const lesson = await open(classroom);
     await go(lesson, "/schools/field/play");
     await lesson.getByRole("link", { name: /^Bridge Lab/ }).click();
+    await lesson.getByText("Bridge picture guide", { exact: true }).click();
+    await lesson.getByRole("img", { name: /^6 blocks on a three-bay bridge with 3 braced/ }).waitFor();
     await lesson.getByLabel("Your prediction").selectOption("b");
     await button(lesson, "Test both bridges").click();
     await lesson.getByRole("status").filter({ hasText: "Only bridge B holds" }).waitFor();

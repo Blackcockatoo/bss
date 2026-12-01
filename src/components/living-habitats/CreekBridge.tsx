@@ -1,10 +1,15 @@
 import { testBridge, type ProjectValues } from "@/lib/moss60/living/projects";
 
+export function bridgeDeckDrop(x: number, bending: boolean) {
+  const t = (x - 98) / 204;
+  return bending ? 88 * t * (1 - t) : 0;
+}
+
 export function CreekBridge({ bridge, bending = false }: { bridge: ProjectValues; bending?: boolean }) {
   const [bays] = bridge;
   const { activeBraces } = testBridge(bridge);
-  const drop = (at: number) => bending ? Math.sin(Math.PI * at / bays) * 22 : 0;
   const x = (at: number) => 98 + at * 204 / bays;
+  const drop = (at: number) => bridgeDeckDrop(x(at), bending);
   return <g fill="none" strokeLinecap="round" strokeLinejoin="round">
     {Array.from({ length: bays }, (_, i) => (
       <path key={i} d={`M${x(i)} ${98 + drop(i)} L${x(i + .5)} ${i < activeBraces ? 121 : 105} L${x(i + 1)} ${98 + drop(i + 1)}`}

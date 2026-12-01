@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Download } from "lucide-react";
 import { useState } from "react";
 import { testBridge, type ProjectValues } from "@/lib/moss60/living/projects";
+import { BridgeLoadBlocks, BridgePictureGuide } from "./BridgePictures";
 import { CreekBridge } from "./CreekBridge";
 
 const predictions = [
@@ -85,6 +86,7 @@ export function BridgeLab() {
             <h3 className="font-bold">Bridge {name}</h3>
             <svg viewBox="78 70 244 78" className="my-2 w-full rounded-lg bg-slate-900" aria-hidden="true">
               <CreekBridge bridge={design} bending={showResult && outcome?.holds === false} />
+              <BridgeLoadBlocks count={load} bending={showResult && outcome?.holds === false} />
             </svg>
             <NumberChoice label={`Braced bays for bridge ${name}`} max={bays} value={braces} set={n => change(set, n)} />
             {showResult && outcome && <p className="mt-3 font-medium">{outcome.holds ? "Holds" : "Bends"} · Load index {outcome.index.toFixed(1)}</p>}
@@ -104,8 +106,9 @@ export function BridgeLab() {
         <button className={button} disabled={!prediction || showResult} onClick={test}>Test both bridges</button>
       </div>
       <p role="status" className="min-h-6 text-teal-900">{showResult && last ? `${labelFor(last.result)}. Prediction ${last.prediction === last.result ? "matched the result" : `was: ${labelFor(last.prediction)}`}.` : ""}</p>
-      <details><summary className="min-h-11 cursor-pointer content-center font-semibold">How the bridge model works</summary>
-        <p>Multiply load units by the number of bays, then divide by the number of braced bays. The bridge holds when this load index is 8 or less.</p>
+      <details>
+        <summary className="min-h-11 cursor-pointer content-center font-semibold text-teal-900 underline underline-offset-4">Bridge picture guide</summary>
+        <BridgePictureGuide />
       </details>
     </section>
     <section className="grid gap-3">

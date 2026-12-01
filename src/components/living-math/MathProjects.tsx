@@ -2,6 +2,7 @@
 
 import { DraftingCompass, Compass, FolderOpen, Grid3X3, Music2, Orbit, PawPrint, Printer, Save } from "lucide-react";
 import { useState } from "react";
+import { BridgePictureGuide } from "@/components/living-habitats/BridgePictures";
 import { ReadAloud } from "@/components/ReadAloud";
 import { rememberMath } from "@/lib/moss60/living/memory";
 import { MATH_PROJECTS, modelProject, validProjectValues, type MathProject, type ProjectValues } from "@/lib/moss60/living/projects";
@@ -90,7 +91,10 @@ function ProjectBench({ id, petId, openPlacedBridge }: { id: MathProject; petId:
           <button className={`${button} print:hidden`} type="button" aria-label={`Increase ${label}`} disabled={values[i] >= project.max[i]} onClick={() => change(i, 1)}>+</button>
         </div>)}
       </div>
-      <details className="mt-4 print:hidden"><summary className="min-h-11 cursor-pointer text-teal-200">How the model works</summary><p>{project.learn}</p></details>
+      <details className="mt-4 print:hidden">
+        <summary className="min-h-11 cursor-pointer text-teal-200">{id === "bridge" ? "Bridge picture guide" : "How the model works"}</summary>
+        {id === "bridge" ? <BridgePictureGuide /> : <p>{project.learn}</p>}
+      </details>
     </div>
     <div>
       <svg viewBox="0 0 300 172" className="w-full rounded-xl border border-slate-600 bg-slate-900 print:bg-white" role="img" aria-label={model.status}>
