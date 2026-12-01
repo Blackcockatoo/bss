@@ -55,7 +55,7 @@ export function rememberMath(petId: string | null, input: EvidenceInput): boolea
   }
 }
 
-export function practiceLevel(events: readonly Evidence[], skill: Competency) {
+export function practiceLevel(events: readonly Pick<Evidence, "skill" | "outcome" | "observation">[], skill: Competency) {
   const recent = events.filter(event => event.skill === skill && event.outcome !== "built").slice(-5);
   const solves = recent.filter(event => event.outcome === "solved");
   const independentTasks = new Set(solves.map(event => event.observation)).size;

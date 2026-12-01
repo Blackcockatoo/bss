@@ -174,7 +174,7 @@ function Experiment({ world, signature, read, remember, classroom, feed, help, t
   function solve(observation: string) {
     const previous = read();
     log(observation, "solved");
-    setLevel(practiceLevel([...previous, { activity: world.name, skill: world.skill, outcome: "solved", observation, at: Date.now() }], world.skill));
+    setLevel(practiceLevel([...previous, { skill: world.skill, outcome: "solved", observation }], world.skill));
     setRound(round + 1);
     setSuccess(success + 1);
   }

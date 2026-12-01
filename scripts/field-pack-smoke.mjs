@@ -45,9 +45,10 @@ const manifest = await manifestResponse.json();
 assert(manifest.schemaVersion === 1, "Unexpected Field Pack schema");
 assert(manifest.lessons?.length === 7, "Field Pack does not contain seven lessons");
 assert(
-  manifest.routes?.filter((path) => path.startsWith("/schools/field/print/")).length === 7,
+  manifest.lessons?.every((lesson) => manifest.routes?.includes(lesson.printRoute)),
   "Field Pack does not contain seven printable fallbacks",
 );
+assert(manifest.routes?.includes("/schools/field/play/world-lab"), "Field Pack is missing the Mathematical World Lab");
 // Checked by route root, not by substring: a lesson slug may legitimately
 // contain a word like "identity" (Session 3 is about identity and
 // representation), but a cached route may never live under a consumer section.

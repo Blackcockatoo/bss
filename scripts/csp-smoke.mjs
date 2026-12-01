@@ -24,6 +24,8 @@ const base = (process.argv[2] || process.env.CSP_SMOKE_BASE_URL || "http://127.0
 const ROUTES = [
   { path: "/", nonce: true },
   { path: "/pet", nonce: true },
+  { path: "/app/world-lab", nonce: true },
+  { path: "/schools/field/play/world-lab", nonce: true },
   { path: "/expressions", nonce: true },
   { path: "/teach", nonce: true },
   { path: "/schools/field", nonce: true },
