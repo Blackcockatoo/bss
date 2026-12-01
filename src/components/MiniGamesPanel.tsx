@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { WORLDS } from "@/lib/moss60/living/worlds";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -130,18 +134,7 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
     setSoundOn(isSfxEnabled());
   }, []);
 
-  const genomeSeed = useMemo(() => {
-    if (!genome) return undefined;
-    const slices = [
-      ...genome.red60.slice(0, 12),
-      ...genome.blue60.slice(0, 12),
-      ...genome.black60.slice(0, 12),
-    ];
-    return slices.reduce(
-      (total, value, index) => total + value * (index + 5),
-      0,
-    );
-  }, [genome]);
+  const genomeSeed = genome ? companionSignature(genome).seed : undefined;
 
   const baseDifficulty = useMemo(() => getGameDifficulty(evolution), [evolution]);
 
@@ -322,6 +315,14 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
         ))}
       </div>
 
+      {!IS_SCHOOLS_PROFILE && <div className="grid gap-2 sm:grid-cols-2">
+        {WORLDS.slice(10).map(game => <Link key={game.id} href={`/app/world-lab?world=${game.id}`}
+          className="flex min-h-20 items-center gap-3 rounded-xl border border-teal-400/45 bg-teal-950/60 px-4 text-left hover:border-teal-200">
+          <Shapes className="size-6 shrink-0 text-teal-200" aria-hidden="true" />
+          <span><strong className="block">{game.name}</strong><span className="text-sm text-teal-100">{game.instruction}</span></span>
+        </Link>)}
+      </div>}
+
       {/* Mastery constellation */}
       <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -480,7 +481,7 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
             </Button>
           </header>
           <div className="min-h-0 overflow-y-auto p-4">
-            <companionGame.Game onWin={(score) => recordMiniGameResult({
+            <companionGame.Game seed={genomeSeed} onWin={(score) => recordMiniGameResult({
               game: "companion",
               detail: companionGame.id,
               score,

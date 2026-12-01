@@ -24,13 +24,14 @@ import { ViewportDialog } from "@/components/ui/viewport-dialog";
 import { initializeStarterAddons } from "@/lib/addons/starter";
 import { useAppCopy } from "@/lib/appCopy";
 import { useDnaImprint } from "@/lib/dnaImprint";
-import { ENABLE_CHILD_SAFE_BASELINE } from "@/lib/env/features";
+import { ENABLE_CHILD_SAFE_BASELINE, IS_SCHOOLS_PROFILE } from "@/lib/env/features";
 import { useJourneyProgressTracker } from "@/lib/journeyProgress";
 import { getRouteProgression } from "@/lib/routeProgression";
 import { usePetRegistryStore } from "@/lib/registry";
 import { useStore, type PetType } from "@/lib/store";
 import {
   Activity,
+  Beaker,
   ArrowLeft,
   ChevronRight,
   Shapes,
@@ -367,6 +368,7 @@ export default function PetPage() {
               <Link href="/project-forge" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Wrench aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.makeSomething}</Link>
             </nav>
             <div className="mt-3 flex flex-wrap gap-2">
+              {!IS_SCHOOLS_PROFILE && <Link href="/app/world-lab" className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}><Beaker aria-hidden="true" className="size-5 shrink-0 text-teal-200" /> Mathematical World Lab</Link>}
               <Link href="/pet#family" onClick={openFamily} className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}>{t.family}</Link>
               <CertificateButton variant="outline" onClick={() => setShowCertificate(true)} className={CONTROL_IDLE} />
             </div>

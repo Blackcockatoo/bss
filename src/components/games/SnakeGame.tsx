@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { sampleMath } from "@/lib/moss60/living/core";
 import { Button } from "@/components/ui/button";
 
 const SIZE = 13;
@@ -49,7 +50,7 @@ function advance(run: Run, direction: Direction, mode: Mode, random: number): Ru
   return { body, food, direction, collected, status: won ? "won" : "running" };
 }
 
-export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
+export function SnakeGame({ onWin, seed }: { onWin: (score: number) => void; seed?: number }) {
   const [mode, setMode] = useState<Mode>("trail");
   const [run, setRun] = useState<Run | null>(null);
   const [best, setBest] = useState(() => {
@@ -62,6 +63,7 @@ export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Direction | null>(null);
   const recorded = useRef(false);
+  const round = useRef(0);
 
   const collected = run?.collected ?? 0;
   const status = run?.status;
@@ -70,7 +72,7 @@ export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
   useEffect(() => {
     if (status !== "running") return;
     const timer = window.setInterval(() => {
-      const random = Math.random();
+      const random = seed === undefined ? Math.random() : sampleMath(seed, round.current * CELLS.length + collected);
       const turn = pending.current;
       pending.current = null;
       setRun((current) => {
@@ -82,7 +84,7 @@ export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
       });
     }, delay);
     return () => window.clearInterval(timer);
-  }, [delay, mode, status]);
+  }, [collected, delay, mode, seed, status]);
 
   useEffect(() => {
     if ((status !== "won" && status !== "ended") || recorded.current) return;
@@ -113,9 +115,11 @@ export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
     boardRef.current?.focus({ preventScroll: true });
     pending.current = null;
     recorded.current = false;
+    round.current++;
+    const random = seed === undefined ? Math.random() : sampleMath(seed, round.current * CELLS.length - 1);
     setRun({
       body: INITIAL_BODY,
-      food: pickFood(INITIAL_BODY, Math.random()),
+      food: pickFood(INITIAL_BODY, random),
       direction: "right",
       collected: 0,
       status: "running",
@@ -178,6 +182,9 @@ export function SnakeGame({ onWin }: { onWin: (score: number) => void }) {
           );
         })}
       </div>
+      {run?.food != null && <p className="text-sm text-slate-300">
+        Head ({run.body[0] % SIZE}, {SIZE - 1 - Math.floor(run.body[0] / SIZE)}) · Orb ({run.food % SIZE}, {SIZE - 1 - Math.floor(run.food / SIZE)})
+      </p>}
       {status === "running" || status === "paused" ? (
         <div className="grid grid-cols-4 gap-2">
           {(Object.keys(DIRECTIONS) as Direction[]).map((direction) => {

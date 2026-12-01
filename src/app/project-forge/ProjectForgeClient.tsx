@@ -51,11 +51,19 @@ import {
   MAX_FORGE_BACKUP_BYTES,
 } from "@/lib/tools/forgePersistence";
 import { parseNumberList } from "@/lib/tools/numberList";
+import { rememberMath, type Competency } from "@/lib/moss60/living/memory";
 import { useForgeAudio } from "@/lib/tools/useForgeAudio";
 const control =
   "min-h-11 w-full rounded-lg border border-slate-500 bg-slate-950 p-3 text-white";
 const button =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal-300/45 bg-slate-950/55 px-4 py-2 font-semibold hover:border-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-200 disabled:opacity-40";
+const projectSkills: Partial<Record<ForgeToolId, Competency>> = {
+  "pattern-forge": "patterns",
+  "sound-studio": "functions",
+  "discovery-lab": "measurement",
+  "maker-bench": "geometry",
+};
+
 type DropTry = { height: number; gravity: number; seconds: number };
 
 const stepIcons = {
@@ -200,6 +208,11 @@ function ForgeEditor({ petId }: { petId: string | null }) {
     };
     try {
       await store.saveProject(project);
+      const skill = projectSkills[toolId];
+      if (skill) rememberMath(petId, {
+        skill, activity: "Project Forge", outcome: "built",
+        observation: `Saved ${activity.title}, revision ${project.revision}`,
+      });
       if (token !== editorGeneration.current) return;
       setEditing(project);
       setMessage(`Saved revision ${project.revision} on this device.`);

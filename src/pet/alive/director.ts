@@ -1,3 +1,4 @@
+import { TAU, wave, type MathSignature } from "@/lib/moss60/living/core";
 import type { Moss60Embodiment } from "@/lib/moss60/embodiment";
 import type { PersonalityTraits } from "@/genome/types";
 import type { PetForm } from "@/lib/petForms";
@@ -69,6 +70,7 @@ type DirectorConfig = {
   form: PetForm; personality: PersonalityTraits; seed: number;
   blocked: () => boolean; reduced: () => boolean; clock?: Clock;
   embodiment?: Moss60Embodiment;
+  signature?: MathSignature;
   onGreeting?: (side: GreetingSide) => void;
 };
 const clock: Clock = {
@@ -120,7 +122,21 @@ export function createDirector(config: DirectorConfig) {
     }
     if (now - lastTick >= 33 && (!reduced || sample?.cue !== timeline.cues.at(-1))) {
       lastTick = now;
-      publish(sampleTake(timeline, now, config.personality, config.seed, reduced));
+      const pose = sampleTake(timeline, now, config.personality, config.seed, reduced);
+      const signature = config.signature;
+      if (pose && signature && !reduced && pose.cue.source === "ambient") {
+        const phase = TAU * (now - pose.cue.at) / signature.periodMs;
+        const sway = wave(signature.harmonics, phase);
+        const breath = wave(signature.harmonics, phase + Math.PI / 2);
+        publish({ ...pose, frame: {
+          ...pose.frame,
+          x: pose.frame.x + 7 * sway,
+          y: pose.frame.y + 6 * breath,
+          squash: clamp(pose.frame.squash + .035 * breath, -.25, .25),
+        } });
+      } else {
+        publish(pose);
+      }
     }
     request = timer.request(tick);
   }
