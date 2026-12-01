@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FIELD_MATH_LAB_PATH } from "@/lib/childSafeBaseline";
+import { FIELD_BRIDGE_LAB_PATH, FIELD_MATH_LAB_PATH } from "@/lib/childSafeBaseline";
 import { LESSON_DEFINITIONS } from "@/lib/teacher-lessons/lessonDefinitions";
 import { FIELD_PLAY_HOME } from "@/lib/productSurfaces";
 import { enforceChildSafeServerRoute } from "@/lib/childSafeRoute.server";
@@ -22,6 +22,10 @@ export default function FieldActivitiesPage() {
       <Link href={FIELD_MATH_LAB_PATH} className="mt-4 block rounded-2xl border-2 border-sky-800 bg-sky-50 p-6 hover:bg-sky-100">
         <h2 className="text-2xl font-bold">Mathematical World Lab</h2>
         <p className="mt-2 text-slate-700">Build patterns, share fractions and experiment with waves. Open the session record to print or export your work.</p>
+      </Link>
+      <Link href={FIELD_BRIDGE_LAB_PATH} className="mt-4 block rounded-2xl border-2 border-teal-800 bg-teal-50 p-6 hover:bg-teal-100">
+        <h2 className="text-2xl font-bold">Bridge Lab</h2>
+        <p className="mt-2 text-slate-700">Build two bridges, predict which will hold and export the class comparison.</p>
       </Link>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {LESSON_DEFINITIONS.map((lesson) => <a key={lesson.id} href={FIELD_PLAY_HOME + "/" + lesson.slug}

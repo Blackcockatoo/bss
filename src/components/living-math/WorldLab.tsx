@@ -35,8 +35,10 @@ function downloadRecord(events: readonly Evidence[]) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+type CreekSeed = { seed: "unseen" | "found" | "planted"; plant: () => boolean };
+
 type LabSource =
-  | { mode: "companion"; petId: string | null; signature: Signature; read: () => Evidence[]; write: (input: EvidenceInput) => boolean; feed: () => void }
+  | { mode: "companion"; petId: string | null; signature: Signature; read: () => Evidence[]; write: (input: EvidenceInput) => boolean; feed: () => void; creek?: CreekSeed }
   | { mode: "classroom" };
 
 export function WorldLab({ initial, source }: { initial: WorldId; source: LabSource }) {
@@ -97,7 +99,7 @@ export function WorldLab({ initial, source }: { initial: WorldId; source: LabSou
         </div>
       </aside>
       {showRecord ? <LearningRecord key={`${petId}:${revision}`} events={read()} petId={petId} classroom={classroom} onPractice={next => { setId(next); setShowRecord(false); }} /> :
-        <Experiment key={`${petId}:${signature.seed}:${world.id}:${reset}`} world={world} signature={signature} read={read} remember={remember} classroom={classroom} feed={source.mode === "companion" && petId ? source.feed : undefined}
+        <Experiment key={`${petId}:${signature.seed}:${world.id}:${reset}`} world={world} signature={signature} read={read} remember={remember} classroom={classroom} creek={source.mode === "companion" ? source.creek : undefined} feed={source.mode === "companion" && petId ? source.feed : undefined}
           help={showHelp} toggleHelp={() => setShowHelp(open => !open)} reset={() => setReset(value => value + 1)} />}
     </div>
   </main>;
@@ -137,19 +139,20 @@ const defaults: Record<Exclude<WorldId, PuzzleWorld>, [number, number]> = {
   coordinates: [0, 0], numbers: [12, 0], logic: [30, 0], ecosystem: [5, 0], observatory: [1, 0],
   fractions: [0, 0], prime: [0, 0],
 };
-function Experiment({ world, signature, read, remember, classroom, feed, help, toggleHelp, reset }: {
+function Experiment({ world, signature, read, remember, classroom, creek, feed, help, toggleHelp, reset }: {
   world: (typeof WORLDS)[number];
   signature: Signature;
   read: () => Evidence[];
   classroom: boolean;
   feed?: () => void;
+  creek?: CreekSeed;
   remember: (input: EvidenceInput) => boolean;
   help: boolean;
   toggleHelp: () => void;
   reset: () => void;
 }) {
   const id = world.id;
-  const [value, setValue] = useState(isPuzzleWorld(id) ? 0 : defaults[id][0]);
+  const [value, setValue] = useState(id === "garden" && creek?.seed === "planted" ? 6 : isPuzzleWorld(id) ? 0 : defaults[id][0]);
   const [second, setSecond] = useState(isPuzzleWorld(id) ? 0 : defaults[id][1]);
   const [heading, setHeading] = useState(12);
   const [reveal, setReveal] = useState(false);
@@ -170,6 +173,14 @@ function Experiment({ world, signature, read, remember, classroom, feed, help, t
   function log(observation: string, outcome: EvidenceInput["outcome"] = "explored") {
     const saved = remember({ skill: world.skill, activity: world.name, outcome, observation });
     return saved ? classroom ? " Added to this session." : " Saved on this device." : "";
+  }
+  function plantCreekSeed() {
+    if (!creek?.plant()) {
+      setStatus("The creek seed could not be planted on this device.");
+      return;
+    }
+    setValue(6);
+    setStatus(`Your creek seed grew into a Seed of Life pattern.${log("6 outer rings with one centre ring grown from a creek seed", "built")}`);
   }
   function solve(observation: string) {
     const previous = read();
@@ -261,16 +272,18 @@ function Experiment({ world, signature, read, remember, classroom, feed, help, t
         setStatus(feedback);
       }} success={success} /> : <>
     <div className={styles.canvas}>
-      <WorldStage id={id} state={state} signature={signature} onSlice={selectSlice} />
+      <WorldStage id={id} state={state} signature={signature} onSlice={selectSlice} creekBloom={id === "garden" && creek?.seed === "planted"} />
       <div className={styles.caption}>
         {id === "fractions" && <>Order <strong>{requested}/{parts}</strong><span>Plate {selected.length}/{parts}</span></>}
         {id === "coordinates" && <>Target <strong>({target.x}, {target.y})</strong><span>You ({position.x}, {position.y})</span></>}
         {id === "prime" && <>Crystals <strong>{success % 3}/3</strong><span>Den {1 + Math.floor(success / 3)} · {crystals.join(" / ")}</span></>}
         {id === "recursion" && <>{2 ** value - 1} segments</>}
+        {id === "garden" && creek?.seed === "planted" && <span>Creek bloom</span>}
         {id === "garden" && <>{value + 1} circles{value === 6 && " · Seed of Life"}{value === 18 && " · Flower of Life"}</>}
       </div>
     </div>
     <div className={styles.controls}>
+      {id === "garden" && creek?.seed === "found" && <button className={button} onClick={plantCreekSeed}>Plant creek seed</button>}
       {steppers[id] ?? directionButtons.map(({ x, y, name, Icon }) => <button key={name} className={button} aria-label={`Move ${name.toLowerCase()}`} onClick={() => move(x, y)}><Icon size={20} aria-hidden="true" /></button>)}
       {observations[id] && <button className={button} disabled={id === "chance" && !chances.some(Boolean)} onClick={() => setStatus(`Observation recorded.${log(observations[id]!)}`)}>Record</button>}
     </div>

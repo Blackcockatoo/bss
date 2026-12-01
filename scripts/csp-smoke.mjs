@@ -25,6 +25,8 @@ const ROUTES = [
   { path: "/", nonce: true },
   { path: "/pet", nonce: true },
   { path: "/app/world-lab", nonce: true },
+  { path: "/app/living-habitats", nonce: true },
+  { path: "/schools/field/play/bridge-lab", nonce: true },
   { path: "/schools/field/play/world-lab", nonce: true },
   { path: "/expressions", nonce: true },
   { path: "/teach", nonce: true },

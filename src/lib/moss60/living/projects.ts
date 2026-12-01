@@ -12,6 +12,18 @@ export const MATH_PROJECTS = {
 
 export type MathProject = keyof typeof MATH_PROJECTS;
 export type ProjectValues = [number, number, number];
+export function validProjectValues(values: unknown, id: MathProject): values is ProjectValues {
+  const project = MATH_PROJECTS[id];
+  const min = "min" in project ? project.min : [1, 1, 1];
+  return Array.isArray(values) && values.length === 3 && values.every((n, i) => Number.isInteger(n) && n >= min[i] && n <= project.max[i]);
+}
+
+export function testBridge([bays, braces, load]: ProjectValues) {
+  const activeBraces = Math.min(bays, braces);
+  const demand = load * bays / activeBraces;
+  return { activeBraces, demand, holds: demand <= 8 };
+}
+
 const polygon = (sides: number, radius: number, phase = 0) =>
   Array.from({ length: sides + 1 }, (_, i) => polar(phase + i * TAU / sides, radius));
 const move = (point: Point, x: number, y: number) => ({ x: point.x + x, y: point.y + y });
@@ -30,13 +42,13 @@ export function modelProject(id: MathProject, [a, b, c]: ProjectValues) {
     }
     case "bridge": {
       const span = 210 / a;
-      const demand = c * a / Math.min(a, b);
+      const { demand, holds } = testBridge([a, b, c]);
       paths = [[{ x: 45, y: 120 }, { x: 255, y: 120 }], ...Array.from({ length: a }, (_, i) => {
         const x = 45 + i * span;
         return [{ x, y: 120 }, { x: x + span / 2, y: i < b ? 62 : 112 }, { x: x + span, y: 120 }];
       })];
       dots = Array.from({ length: c }, (_, i) => ({ x: 90 + i * 11, y: 109 }));
-      status = `Load per braced bay is ${demand.toFixed(1)}. The model supports 8 units per braced bay. ${demand <= 8 ? "The bridge holds." : "The bridge bends."}`;
+      status = `Load per braced bay is ${demand.toFixed(1)}. The model supports 8 units per braced bay. ${holds ? "The bridge holds." : "The bridge bends."}`;
       break;
     }
     case "orbit": {

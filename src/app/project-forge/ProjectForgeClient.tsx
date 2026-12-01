@@ -85,12 +85,12 @@ function download(name: string, body: string, type = "application/json") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function ProjectForgeClient() {
+export function ProjectForgeClient({ startWithBridge = false }: { startWithBridge?: boolean } = {}) {
   const petId = usePetRegistryStore((s) => s.activeRecord?.petId ?? null);
   // Remount editor per identity: no text or draft leaks when switching pets.
-  return <ForgeEditor key={petId ?? "unregistered"} petId={petId} />;
+  return <ForgeEditor key={petId ?? "unregistered"} petId={petId} startWithBridge={startWithBridge} />;
 }
-function ForgeEditor({ petId }: { petId: string | null }) {
+function ForgeEditor({ petId, startWithBridge }: { petId: string | null; startWithBridge: boolean }) {
   const store = useForgeLearningStore();
   const editorGeneration = useRef(0);
   useEffect(
@@ -398,7 +398,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
           </div>
         </header>
 
-        <MathProjects petId={petId} />
+        <MathProjects petId={petId} initial={startWithBridge ? "bridge" : "habitat"} />
         <nav
           id="forge-gallery"
           tabIndex={-1}

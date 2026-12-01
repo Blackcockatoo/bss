@@ -2,9 +2,11 @@
 
 import { DraftingCompass, Compass, FolderOpen, Grid3X3, Music2, Orbit, PawPrint, Printer, Save } from "lucide-react";
 import { useState } from "react";
+import { BridgePictureGuide } from "@/components/living-habitats/BridgePictures";
 import { ReadAloud } from "@/components/ReadAloud";
 import { rememberMath } from "@/lib/moss60/living/memory";
-import { MATH_PROJECTS, modelProject, type MathProject, type ProjectValues } from "@/lib/moss60/living/projects";
+import { MATH_PROJECTS, modelProject, validProjectValues, type MathProject, type ProjectValues } from "@/lib/moss60/living/projects";
+import { CREEK_PATH, readHabitat, updateHabitat } from "@/lib/moss60/living/habitat";
 import { HearWave } from "./HearWave";
 import styles from "./mathProjects.module.css";
 import { companionSignature } from "@/lib/moss60/living/creature";
@@ -14,14 +16,8 @@ const projectIcons = { habitat: Grid3X3, bridge: DraftingCompass, orbit: Orbit, 
 const button = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-teal-500/45 bg-slate-950 px-3 py-2 text-sm font-semibold text-slate-50 hover:border-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-200 disabled:opacity-50";
 const storageKey = (petId: string, id: MathProject) => `metapet:math-project:v1:${petId}:${id}`;
 
-function validValues(values: unknown, id: MathProject): values is ProjectValues {
-  const project = MATH_PROJECTS[id];
-  const min = "min" in project ? project.min : [1, 1, 1];
-  return Array.isArray(values) && values.length === 3 && values.every((n, i) => Number.isInteger(n) && n >= min[i] && n <= project.max[i]);
-}
-
-export function MathProjects({ petId }: { petId: string | null }) {
-  const [selected, select] = useState<MathProject>("habitat");
+export function MathProjects({ petId, initial = "habitat" }: { petId: string | null; initial?: MathProject }) {
+  const [selected, select] = useState<MathProject>(initial);
   return <section id="math-projects" className="rounded-3xl border border-teal-400/35 bg-slate-950/80 p-4 sm:p-6 print:border-0 print:bg-white print:text-black">
     <h2 className="text-2xl font-bold">Build with mathematics</h2>
     <div aria-label="Mathematics projects" className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 print:hidden">
@@ -32,13 +28,15 @@ export function MathProjects({ petId }: { petId: string | null }) {
         </button>;
       })}
     </div>
-    <ProjectBench key={`${petId}:${selected}`} id={selected} petId={petId} />
+    <ProjectBench key={`${petId}:${selected}`} id={selected} petId={petId} openPlacedBridge={initial === "bridge"} />
   </section>;
 }
 
-function ProjectBench({ id, petId }: { id: MathProject; petId: string | null }) {
+function ProjectBench({ id, petId, openPlacedBridge }: { id: MathProject; petId: string | null; openPlacedBridge: boolean }) {
   const project = MATH_PROJECTS[id];
-  const [values, setValues] = useState<ProjectValues>(() => [...project.initial]);
+  const [values, setValues] = useState<ProjectValues>(() =>
+    openPlacedBridge && id === "bridge" && petId ? readHabitat(petId).bridge ?? [...project.initial] : [...project.initial]
+  );
   const [status, setStatus] = useState("");
   const model = modelProject(id, values);
   const min = "min" in project ? project.min : [1, 1, 1];
@@ -64,13 +62,18 @@ function ProjectBench({ id, petId }: { id: MathProject; petId: string | null }) 
     if (!petId) return;
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey(petId, id)) ?? "null");
-      if (validValues(stored, id)) {
+      if (validProjectValues(stored, id)) {
         setValues(stored);
         setStatus("Saved design opened.");
       } else setStatus("Save a design here to open it again.");
     } catch {
       setStatus("This device could not open the saved design.");
     }
+  }
+  function placeBridge() {
+    if (!petId) return;
+    if (updateHabitat(petId, { type: "place", bridge: values })) window.location.assign(CREEK_PATH);
+    else setStatus("This device could not place the bridge.");
   }
   function print() {
     document.documentElement.classList.add(styles.printing);
@@ -88,7 +91,10 @@ function ProjectBench({ id, petId }: { id: MathProject; petId: string | null }) 
           <button className={`${button} print:hidden`} type="button" aria-label={`Increase ${label}`} disabled={values[i] >= project.max[i]} onClick={() => change(i, 1)}>+</button>
         </div>)}
       </div>
-      <details className="mt-4 print:hidden"><summary className="min-h-11 cursor-pointer text-teal-200">How the model works</summary><p>{project.learn}</p></details>
+      <details className="mt-4 print:hidden">
+        <summary className="min-h-11 cursor-pointer text-teal-200">{id === "bridge" ? "Bridge picture guide" : "How the model works"}</summary>
+        {id === "bridge" ? <BridgePictureGuide /> : <p>{project.learn}</p>}
+      </details>
     </div>
     <div>
       <svg viewBox="0 0 300 172" className="w-full rounded-xl border border-slate-600 bg-slate-900 print:bg-white" role="img" aria-label={model.status}>
@@ -99,6 +105,7 @@ function ProjectBench({ id, petId }: { id: MathProject; petId: string | null }) 
       <p aria-live="polite" className="my-3 min-h-12 text-sm text-teal-100">{model.status}</p>
       <div className="flex flex-wrap gap-2 print:hidden">
         {id === "melody" && <HearWave first={values[0]} second={values[1]} signature={companionSignature()} className={button} mix={values[2] / 8} />}
+        {id === "bridge" && <button className={button} type="button" disabled={!petId} onClick={placeBridge}><PawPrint size={17} aria-hidden="true" />Place at the creek</button>}
         <button className={button} type="button" disabled={!petId} onClick={save}><Save size={17} aria-hidden="true" />Save design</button>
         <button className={button} type="button" disabled={!petId} onClick={reopen}><FolderOpen size={17} aria-hidden="true" />Open saved design</button>
         <button className={button} type="button" onClick={print}><Printer size={17} aria-hidden="true" />Print project</button>

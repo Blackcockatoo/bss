@@ -20,8 +20,8 @@ export interface StageState {
   heading: number;
 }
 
-export function WorldStage({ id, signature, state, onSlice }: {
-  id: Exclude<WorldId, PuzzleWorld>; signature: MathSignature; state: StageState; onSlice: (i: number) => void;
+export function WorldStage({ id, signature, state, onSlice, creekBloom = false }: {
+  id: Exclude<WorldId, PuzzleWorld>; signature: MathSignature; state: StageState; onSlice: (i: number) => void; creekBloom?: boolean;
 }) {
   const { value, second, chances, position, target, parts, selected, crystals, reveal, heading } = state;
   const structure = (() => {
@@ -37,6 +37,7 @@ export function WorldStage({ id, signature, state, onSlice }: {
         const intersections = centres.flatMap((a, i) => centres.slice(i + 1).flatMap(b => circleIntersections(a, b, radius)));
         return <g transform="translate(200 117)">
           {centres.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r={radius} fill={colours[i % 4]} fillOpacity=".075" stroke={colours[i % 4]} />)}
+          {creekBloom && <path d="M0 12V-4Q-17-4-15-17Q-3-18 0-7Q5-21 17-18Q18-5 0-4" fill="#fbbf24" stroke="#fef3c7" strokeWidth="1.5" />}
           {intersections.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r="2" fill="#fef3c7" />)}
         </g>;
       }
