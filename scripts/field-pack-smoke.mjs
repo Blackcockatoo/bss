@@ -35,6 +35,9 @@ const setCookie = entry.headers.get("set-cookie") || "";
 const cookie = setCookie.split(";", 1)[0];
 assert(cookie.startsWith("metapet-field-mode=active"), "Field cookie was not activated");
 
+const start = await request("/schools/field/start", cookie, "manual");
+assert(start.status === 307 && start.headers.get("location") === "/schools/field/lessons", "Field launch must keep the browser origin for offline installation.");
+
 const manifestResponse = await request("/schools/field/pack.json", cookie);
 assert(manifestResponse.status === 200, `Pack manifest returned HTTP ${manifestResponse.status}`);
 assert(
