@@ -93,7 +93,7 @@ export function LocalDataControls() {
       if (pending === "everything") {
         clearSchoolsLocalState(window.localStorage);
         setStatus(
-          "All covered MetaPet School records in this browser have been deleted. No deletion request was sent to B$S.",
+          "All covered MetaPet School records in this browser have been deleted. No deletion request was sent to Blue Snake Studios.",
         );
       } else {
         clearSchoolsClassSession(window.localStorage);

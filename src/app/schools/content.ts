@@ -1,3 +1,4 @@
+import { STUDIO_CREATOR_LINE } from "@/lib/brand";
 import { CANONICAL_SESSIONS } from "@/lib/schools/canonicalSequence";
 import { SCHOOL_DATA_LIFECYCLE } from "@/lib/schools/privacyTruth";
 export type { LearningOutcome } from "@/lib/schools/curriculumAlignment";
@@ -436,8 +437,7 @@ export const SCHOOL_SUPPORTING_STATEMENT =
 export const SCHOOL_PROOF_LINE =
   "Open the lesson. Guide the activity. Capture light evidence. Get back to teaching.";
 
-export const SCHOOL_ATTRIBUTION =
-  "Created by Blue $nake Studio";
+export const SCHOOL_ATTRIBUTION = STUDIO_CREATOR_LINE;
 
 /**
  * How MetaPet School relates to the software a school already runs. This is

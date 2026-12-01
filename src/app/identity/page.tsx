@@ -146,9 +146,10 @@ export default function IdentityPage() {
             </p>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed max-w-md">
               In the current build, these fields are saved in this browser and
-              are not submitted to B$S by default. The site host receives
-              ordinary page requests and consumer routes may use product
-              analytics, but this form does not send its field contents. Any
+              are not submitted to Blue Snake Studios by default. The site host receives
+              ordinary page requests. Product analytics loads only on the
+              Pricing and Studio pages, not on this page, and this form does
+              not send its field contents. Any
               export or sharing action is separate and user-initiated.
             </p>
           </div>

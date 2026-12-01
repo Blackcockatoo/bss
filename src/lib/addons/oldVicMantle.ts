@@ -21,5 +21,5 @@ export const OLD_VIC_MANTLE: AddonTemplate = {
     svgPath: "M40 19 Q18 19 14 42 L6 85 Q24 78 39 89 L50 81 L61 89 Q76 78 94 85 L86 42 Q82 19 60 19 L50 30 Z M19 44 L14 73 Q24 68 34 76 M81 44 L86 73 Q76 68 66 76 M39 34 L50 45 L61 34 M50 50 L55 58 L50 66 L45 58 Z",
     colors: { primary: "#20213b", secondary: "#c89e5a", accent: "#f5dca3" },
   },
-  metadata: { creator: "Blue $nake Studio", tags: ["old-vic-state", "mantle"] },
+  metadata: { creator: "Blue Snake Studios", tags: ["old-vic-state", "mantle"] },
 };

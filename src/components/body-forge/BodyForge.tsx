@@ -530,7 +530,7 @@ export function BodyForge() {
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] uppercase tracking-[0.32em] text-cyan-300">
-              B$S creature workshop
+              Blue Snake Studios creature workshop
             </p>
             <h1 className="text-2xl font-black tracking-tight">BODY FORGE</h1>
             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-cyan-200/65">

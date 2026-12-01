@@ -3,7 +3,7 @@ import { IS_SCHOOLS_PROFILE } from '@/lib/env/features';
 import { BodyForge } from '@/components/body-forge/BodyForge';
 
 export const metadata = {
-  title: 'B$S Body Forge',
+  title: 'Blue Snake Studios Body Forge',
   description: 'Body-only Meta Pet visual workshop.',
 };
 

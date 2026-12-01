@@ -11,7 +11,7 @@ export const EXPRESSION_CONTRACT_VERSION = 2 as const;
 
 export const PACKS = [
   "Everyday", "Feelings", "Meme Factory", "Attitude", "Learning", "Celebration",
-  "Creature Life", "Cosmic Geometry", "Chaos", "Social", "Adventure", "Signature B$S",
+  "Creature Life", "Cosmic Geometry", "Chaos", "Social", "Adventure", "Signature Blue Snake",
 ] as const;
 export type Pack = typeof PACKS[number];
 
@@ -136,7 +136,7 @@ export function beatsToKeyframes(beats: readonly Beat[]): Pose[] {
 const DEFAULT_INTERPRETATION: Record<Pack, Interpretation> = {
   "Everyday": "tender", "Feelings": "tender", "Meme Factory": "playful", "Attitude": "explosive",
   "Learning": "inspect", "Celebration": "explosive", "Creature Life": "playful", "Cosmic Geometry": "measured",
-  "Chaos": "playful", "Social": "tender", "Adventure": "explosive", "Signature B$S": "playful",
+  "Chaos": "playful", "Social": "tender", "Adventure": "explosive", "Signature Blue Snake": "playful",
 };
 
 const rest = (at: number): Pose => [at, 0, 0, 0, 0, 1, 0, 0, 0, 0];

@@ -68,7 +68,7 @@ export const SCHOOL_DATA_LIFECYCLE: readonly {
   },
   {
     question: "Where is it stored?",
-    answer: `${SCHOOL_PRIVACY_COMMITMENTS.localRecords} Routine classroom use does not sync those record contents to B$S.`,
+    answer: `${SCHOOL_PRIVACY_COMMITMENTS.localRecords} Routine classroom use does not sync those record contents to Blue Snake Studios.`,
   },
   {
     question: "Why is it needed?",

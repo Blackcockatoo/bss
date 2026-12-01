@@ -15,17 +15,17 @@ import {
 } from "@/lib/studio/identity";
 
 export const metadata: Metadata = {
-  title: "The Studio — Blue $nake Studios",
+  title: "The Studio — Blue Snake Studios",
   description:
-    "What Blue $nake Studios builds and why: the MetaPet living system, the generative DNA layer, the arcade, the free classroom edition, and the personalities the studio backs.",
+    "What Blue Snake Studios builds and why: the MetaPet living system, the generative DNA layer, the arcade, the free classroom edition, and the personalities the studio backs.",
   openGraph: {
-    title: "Blue $nake Studios",
+    title: "Blue Snake Studios",
     description:
       "Living systems, a generative DNA layer, an arcade, and a classroom edition that is free permanently.",
   },
   twitter: {
     card: "summary",
-    title: "Blue $nake Studios",
+    title: "Blue Snake Studios",
     description:
       "One studio, building living systems and the games that live inside them.",
   },
@@ -148,7 +148,7 @@ export default function StudioPage() {
           Sponsored by the studio
         </h2>
         <p className="mt-4 max-w-3xl text-base leading-7 text-slate-400">
-          B$S backs people as well as products. These are independent artists —
+          Blue Snake Studios backs people as well as products. These are independent artists —
           their sites, their voice, their work.
         </p>
 

@@ -1,12 +1,12 @@
 # The child must become more capable than the machine
 
-MetaPet School is the classroom product. Blue $nake Studio is its creator. Digital Independence is the teaching philosophy. The Invisible Trail is the optional lesson that demonstrates it.
+MetaPet School is the classroom product. Blue Snake Studios is its creator. Digital Independence is the teaching philosophy. The Invisible Trail is the optional lesson that demonstrates it.
 
 ## Brand and homepage
 
 **Teach the child to read the machine.**
 
-Digital independence starts with understanding. Classroom activities for Years 3–6 help children investigate how digital systems work, what they can learn about us and what choices we have. Created by Blue $nake Studio.
+Digital independence starts with understanding. Classroom activities for Years 3–6 help children investigate how digital systems work, what they can learn about us and what choices we have. Created by Blue Snake Studios.
 
 Primary action — Start teaching — A$0. Secondary action — Try The Invisible Trail.
 
@@ -21,11 +21,11 @@ We don't just teach children to use the machine. We teach them to question it. I
 
 ## Facebook
 
-Digital footprints are easier to understand when children can actually see them. Put on the Privacy Goggles in The Invisible Trail and see what a pretend click leaves behind. Then change the rules and see who gets to read it. Built in Frankston by Blue $nake Studio. Free for Years 3–6 classrooms, with a printable version for teachers. [Try The Invisible Trail](https://www.metapet.school/schools/field/play/invisible-trail)
+Digital footprints are easier to understand when children can actually see them. Put on the Privacy Goggles in The Invisible Trail and see what a pretend click leaves behind. Then change the rules and see who gets to read it. Built in Frankston by Blue Snake Studios. Free for Years 3–6 classrooms, with a printable version for teachers. [Try The Invisible Trail](https://www.metapet.school/schools/field/play/invisible-trail)
 
 ## LinkedIn
 
-Digital literacy that children can investigate, and teachers can actually use. Blue $nake Studio built MetaPet School around short, teacher-led sessions for Years 3–6. The Invisible Trail is an optional activity where students trace fictional records, test a prediction and explain a privacy design choice. Run it with one teacher screen or use the paper version. [Explore MetaPet School](https://www.metapet.school/schools)
+Digital literacy that children can investigate, and teachers can actually use. Blue Snake Studios built MetaPet School around short, teacher-led sessions for Years 3–6. The Invisible Trail is an optional activity where students trace fictional records, test a prediction and explain a privacy design choice. Run it with one teacher screen or use the paper version. [Explore MetaPet School](https://www.metapet.school/schools)
 
 ## For parents
 
@@ -42,7 +42,7 @@ A 30-minute digital footprint lesson for Years 3–6
 
 Hi [Name],
 
-I'm Tom from Blue $nake Studio in Frankston. We built MetaPet School to help primary students see what happens when a digital system records activity and makes a guess about someone.
+I'm Tom from Blue Snake Studios in Frankston. We built MetaPet School to help primary students see what happens when a digital system records activity and makes a guess about someone.
 
 The Invisible Trail is a free classroom activity with 15 minutes of interactive play and 15 minutes of discussion. A teacher can run it from one screen or use paper cards. The activity uses fictional examples and needs no student account.
 
@@ -51,11 +51,11 @@ If you're reviewing digital literacy resources, I'd welcome your feedback on whe
 [Try the lesson and read the teacher guide](https://www.metapet.school/schools/field/play/invisible-trail)
 
 Tom
-Blue $nake Studio
+Blue Snake Studios
 
 ## Media description
 
-MetaPet School is an independent educational initiative developed in Frankston by Blue $nake Studio. Its teacher-led Years 3–6 offering includes seven classroom sessions and an optional digital privacy activity, The Invisible Trail. Students work with fictional data to investigate activity records, permissions, predictions and data-sharing choices. Teachers can use one shared screen or a printable alternative.
+MetaPet School is an independent educational initiative developed in Frankston by Blue Snake Studios. Its teacher-led Years 3–6 offering includes seven classroom sessions and an optional digital privacy activity, The Invisible Trail. Students work with fictional data to investigate activity records, permissions, predictions and data-sharing choices. Teachers can use one shared screen or a printable alternative.
 
 ## Partnership overview
 

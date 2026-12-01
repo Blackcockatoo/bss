@@ -85,7 +85,7 @@ export const ARCADE_GAMES: readonly ArcadeGame[] = [
     title: "Monkey Invaders",
     tagline: "Banana-powered space nonsense",
     description:
-      "The full-screen B$S arcade shooter. Waves, difficulty modes, boss levels, local high scores, and touch controls built for a phone held sideways.",
+      "The full-screen Blue Snake Studios arcade shooter. Waves, difficulty modes, boss levels, local high scores, and touch controls built for a phone held sideways.",
     href: "/monkey-invaders",
     external: false,
     surface: "standalone",

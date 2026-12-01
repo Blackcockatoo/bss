@@ -99,9 +99,10 @@ export default function PricingPage() {
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold">Complete MetaPet</h1>
         <p className="mt-2 text-sm text-zinc-400">
-          The consumer companion from Blue $nake Studio. No advertising or
-          behavioural-ad profile. Consumer pages may use product analytics;
-          billing integration is not connected yet.
+          The consumer companion from Blue Snake Studios. No advertising or
+          behavioural-ad profile. Product analytics loads only on this page
+          and the Studio page; the pet, games, Expressions and classroom pages
+          load none. Billing integration is not connected yet.
         </p>
       </div>
 
@@ -112,7 +113,7 @@ export default function PricingPage() {
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-300">
           The complete classroom experience is free for every school —
-          permanently, with no licence, no per-student price and no paid tier.
+          permanently, with no licence fee, no per-student price and no paid tier.
           Contribution is voluntary and changes nothing a class receives.
         </p>
         <Link

@@ -1,6 +1,6 @@
 # Expressions privacy and data handling
 
-Expressions runs on the Blue $nake Studio consumer surface. The MetaPet School and Field Mode policies exclude the route. The route is explicitly excluded from consumer analytics.
+Expressions runs on the Blue Snake Studios consumer surface. The MetaPet School and Field Mode policies exclude the route. The route is explicitly excluded from consumer analytics.
 
 Opening the studio reads the device's registered companion and its visual inputs. The snapshot carries no real name, registration secret, raw memory or account information. The route does not register pets, update their preferred form, progress evolution or run live pet-care simulation. Current-format Body Forge data and older packets are read without triggering a migration.
 

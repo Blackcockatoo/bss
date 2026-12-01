@@ -100,7 +100,7 @@ export default function ContributePage() {
             Paid work that is genuinely separate
           </h2>
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Blue $nake Studio does paid human work. None of it is a licence, and
+            Blue Snake Studios does paid human work. None of it is a licence, and
             none of it is required to run the seven sessions.
           </p>
           <ul className="mt-4 space-y-1.5 text-base leading-7 text-muted-foreground">

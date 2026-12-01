@@ -169,7 +169,7 @@ export default function SafeguardingPage() {
               <span className="font-semibold text-slate-100">
                 No cloud sync.
               </span>{" "}
-              Classroom-record contents are not submitted to B$S during routine
+              Classroom-record contents are not submitted to Blue Snake Studios during routine
               classroom use; the host still receives ordinary page requests.
             </li>
             <li>

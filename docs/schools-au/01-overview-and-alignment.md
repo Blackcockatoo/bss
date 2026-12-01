@@ -120,7 +120,7 @@ This is useful when the sequence is positioned as both Digital Technologies lear
 ## What It Costs
 
 The complete core experience is **A$0** for every school, permanently. There is no
-licence, no per-student price, no expiring trial and no paid classroom tier.
+licence fee, no per-student price, no expiring trial and no paid classroom tier.
 
 A school that contributes nothing receives the same seven sessions, the same
 child-facing Field Mode, the same printable fallback and the same teacher and

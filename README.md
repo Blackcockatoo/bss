@@ -27,7 +27,7 @@
 - **Red60**: Physical traits (body, colors, patterns, features)
 - **Blue60**: Personality traits (temperament, stats, quirks)
 - **Black60**: Latent traits (evolution paths, rare abilities)
-- Privacy-first: only genome hashes stored, never raw genome
+- Privacy-first: no accounts; pets, genomes and progress are stored only in your own browser (IndexedDB / localStorage)
 
 ✅ **Interactive Conscious Jewble Hub (7 Items)**
 - Place conscious mini-objects (like a **leaf Jewble** or **ball Jewble**) that carry their own DNA-hash-linked behavior profile.
@@ -428,7 +428,7 @@ Changing the preset regenerates the digits with a fresh nonce and stores the cho
 
 ---
 
-## Design Principles (B$S)
+## Design Principles (Blue Snake Studios)
 
 1. **DNA stays private** – Only hashes + tail are ever shared
 2. **One source, multi-modal** – 42 digits render as color + geometry + tone

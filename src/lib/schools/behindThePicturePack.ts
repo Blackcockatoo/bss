@@ -212,7 +212,7 @@ export const BEHIND_THE_PICTURE_PERIOD_NOTE =
   "Each lesson is planned for 50 minutes. With 45 minutes, shorten the explicit teaching step. With 60 minutes, use the extension tasks or run the discussion questions as a whole-class circle.";
 
 export const BEHIND_THE_PICTURE_SCHOOL_BUILD_NOTE =
-  "The ideas in this pack come from MetaPet’s Expressions studio, a creature sticker, meme, comic and animation studio on the Blue $nake Studio family site. Expressions is not part of MetaPet School or Field Mode, so these lessons do not use it. Students make every sticker, meme, comic and flipbook on paper.";
+  "The ideas in this pack come from MetaPet’s Expressions studio, a creature sticker, meme, comic and animation studio on the Blue Snake Studios family site. Expressions is not part of MetaPet School or Field Mode, so these lessons do not use it. Students make every sticker, meme, comic and flipbook on paper.";
 
 export const BEHIND_THE_PICTURE_EXPRESSIONS_CASE_STUDY =
   "MetaPet’s Expressions studio saves pictures that contain only what is needed to draw them. Its makers check that saved PNG pictures carry no hidden text, time or camera details. It needs no account, and it has no public upload or server storage for pictures. You can use this as a real-world example of a design choice that protects children’s privacy.";

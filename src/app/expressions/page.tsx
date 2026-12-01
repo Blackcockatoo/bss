@@ -36,7 +36,7 @@ export default function ExpressionsPage() {
       <div className="mx-auto max-w-6xl">
         <header className="mb-5 border-b border-[#624d30] pb-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Blue $nake Studio × MetaPet</p>
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-300">Blue Snake Studios × MetaPet</p>
             <Link href="/pet" className="inline-flex min-h-11 items-center underline decoration-slate-500 underline-offset-4">My Pet</Link>
           </div>
           <h1 className="text-4xl font-black tracking-tight text-[#fff3d1] sm:text-6xl">MetaPet Expressions</h1>

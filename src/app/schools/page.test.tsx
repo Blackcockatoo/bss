@@ -42,7 +42,7 @@ describe("SchoolsPage entry", () => {
 
     expect(screen.getByText("MetaPet School")).toBeInTheDocument();
     expect(
-      screen.getByText("Created by Blue $nake Studio"),
+      screen.getByText("Created by Blue Snake Studios"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: SCHOOL_HEADLINE }),
