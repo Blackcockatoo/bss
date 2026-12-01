@@ -21,6 +21,7 @@ import {
   SlidersHorizontal,
   Square,
 } from "lucide-react";
+import { MathProjects } from "@/components/living-math/MathProjects";
 import { ReadAloud } from "@/components/ReadAloud";
 import { forgeActivities } from "./forgeActivities";
 import styles from "./projectForge.module.css";
@@ -380,6 +381,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
               Make a tune, tell a story or see what happens when you drop a
               ball.
             </p>
+            <a href="#math-projects" className={button}>Build with maths <ArrowDown size={18} aria-hidden="true" /></a>
             <a href="#forge-gallery" className={styles.primary}>
               Choose an activity <ArrowDown size={19} aria-hidden="true" />
             </a>
@@ -396,6 +398,7 @@ function ForgeEditor({ petId }: { petId: string | null }) {
           </div>
         </header>
 
+        <MathProjects petId={petId} />
         <nav
           id="forge-gallery"
           tabIndex={-1}

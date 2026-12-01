@@ -174,6 +174,7 @@ export function createDirector(config: DirectorConfig) {
     personality: config.personality,
     seed: config.seed,
     embodiment: config.embodiment,
+    signature: config.signature,
     play,
     isBlocked: config.blocked,
     isReduced: config.reduced,

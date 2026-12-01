@@ -1,6 +1,7 @@
 import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
 import { FIELD_MODE_INSTALL_ICON_PATHS } from "@/lib/fieldMode/pwa";
 
+export const FIELD_MATH_LAB_PATH = "/schools/field/play/world-lab";
 export const FIELD_MODE_HOME_PATH = "/schools/field";
 export const FIELD_MODE_START_PATH = "/schools/field/start";
 export const FIELD_MODE_LESSONS_PATH = "/schools/field/lessons";

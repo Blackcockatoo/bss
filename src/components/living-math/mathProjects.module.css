@@ -1,0 +1,15 @@
+@media print {
+  .printing :global(body) * {
+    visibility: hidden;
+  }
+  .printing .printRecord,
+  .printing .printRecord * {
+    visibility: visible;
+    color: #0f172a !important;
+  }
+  .printing .printRecord {
+    position: absolute;
+    inset: 0;
+    background: white;
+  }
+}

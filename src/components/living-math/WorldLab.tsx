@@ -6,10 +6,8 @@ import { useState, type ReactNode } from "react";
 import { ReadAloud } from "@/components/ReadAloud";
 import { chooseWeighted, isPrime, sampleMath } from "@/lib/moss60/living/core";
 import { companionSignature } from "@/lib/moss60/living/creature";
-import { COMPETENCIES, exportMathRecord, practiceLevel, readMathMemory, rememberMath, relatedCurriculum, suggestPractice, type Competency, type EvidenceInput } from "@/lib/moss60/living/memory";
+import { COMPETENCIES, exportMathRecord, practiceLevel, relatedCurriculum, suggestPractice, type Competency, type Evidence, type EvidenceInput } from "@/lib/moss60/living/memory";
 import { CHALLENGE_WORLDS, coordinateTarget, crystalDen, fractionOrder, isPuzzleWorld, WORLDS, type PuzzleWorld, type WorldId } from "@/lib/moss60/living/worlds";
-import { usePetRegistryStore } from "@/lib/registry/runtime";
-import { useStore } from "@/lib/store";
 import { HearWave } from "./HearWave";
 import { PuzzleStage } from "./PuzzleStage";
 import { WorldStage } from "./WorldStage";
@@ -28,7 +26,7 @@ function Stepper({ label, value, min, max, set, step = 1 }: {
   </div>;
 }
 
-function downloadRecord(events: ReturnType<typeof readMathMemory>) {
+function downloadRecord(events: readonly Evidence[]) {
   const url = URL.createObjectURL(new Blob([exportMathRecord(events)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
@@ -37,29 +35,39 @@ function downloadRecord(events: ReturnType<typeof readMathMemory>) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function WorldLab({ initial }: { initial: WorldId }) {
-  const record = usePetRegistryStore(state => state.activeRecord);
-  const genome = useStore(state => state.genome);
+type LabSource =
+  | { mode: "companion"; petId: string | null; signature: Signature; read: () => Evidence[]; write: (input: EvidenceInput) => boolean; feed: () => void }
+  | { mode: "classroom" };
+
+export function WorldLab({ initial, source }: { initial: WorldId; source: LabSource }) {
   const [id, setId] = useState<WorldId>(initial);
   const [showRecord, setShowRecord] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [revision, setRevision] = useState(0);
   const [reset, setReset] = useState(0);
-  const petId = record?.petId ?? null;
-  const signature = companionSignature(record?.genome ?? genome);
+  const [session, setSession] = useState<Evidence[]>([]);
+  const classroom = source.mode === "classroom";
+  const petId = source.mode === "companion" ? source.petId : null;
+  const signature = source.mode === "companion" ? source.signature : companionSignature();
+  const read = source.mode === "companion" ? source.read : () => session;
   const world = worlds[id];
   function choose(id: WorldId) {
     setId(id);
     setShowRecord(false);
   }
   function remember(input: EvidenceInput) {
-    const saved = rememberMath(petId, input);
+    if (source.mode === "classroom") {
+      const event = { ...input, at: Date.now() };
+      setSession(previous => [...previous.slice(-159), event]);
+      return true;
+    }
+    const saved = source.write(input);
     if (saved) setRevision(value => value + 1);
     return saved;
   }
   return <main className={styles.lab}>
     <header className={styles.header}>
-      <Link href="/pet" className={styles.back} aria-label="Back to companion"><ArrowLeft size={19} /></Link>
+      <Link href={classroom ? "/schools/field/play" : "/pet"} className={styles.back} aria-label={classroom ? "Back to classroom activities" : "Back to companion"}><ArrowLeft size={19} /></Link>
       <div className="min-w-0">
         <p className={styles.overline}><Beaker size={13} aria-hidden="true" /> Living Mathematics</p>
         <h1>Mathematical World Lab</h1>
@@ -88,29 +96,28 @@ export function WorldLab({ initial }: { initial: WorldId }) {
           </label>
         </div>
       </aside>
-      {showRecord ? <LearningRecord key={`${petId}:${revision}`} petId={petId} onPractice={next => { setId(next); setShowRecord(false); }} /> :
-        <Experiment key={`${petId}:${signature.seed}:${world.id}:${reset}`} world={world} signature={signature} petId={petId} remember={remember}
+      {showRecord ? <LearningRecord key={`${petId}:${revision}`} events={read()} petId={petId} classroom={classroom} onPractice={next => { setId(next); setShowRecord(false); }} /> :
+        <Experiment key={`${petId}:${signature.seed}:${world.id}:${reset}`} world={world} signature={signature} read={read} remember={remember} classroom={classroom} feed={source.mode === "companion" && petId ? source.feed : undefined}
           help={showHelp} toggleHelp={() => setShowHelp(open => !open)} reset={() => setReset(value => value + 1)} />}
     </div>
   </main>;
 }
 
-function LearningRecord({ petId, onPractice }: { petId: string | null; onPractice: (world: WorldId) => void }) {
-  const [events] = useState(() => readMathMemory(petId));
+function LearningRecord({ events, petId, classroom, onPractice }: { events: readonly Evidence[]; petId: string | null; classroom: boolean; onPractice: (world: WorldId) => void }) {
   const [openedAt] = useState(() => Date.now());
   const suggestion = suggestPractice(events.filter(event => CHALLENGE_WORLDS[event.skill]), openedAt);
   const next = suggestion ? CHALLENGE_WORLDS[suggestion] : undefined;
   const observed = (Object.keys(COMPETENCIES) as Competency[]).filter(skill => events.some(event => event.skill === skill));
   return <section className={styles.record} aria-label="Local learning record">
-    <h2 className="text-xl font-bold">Local learning record</h2>
-    <p className="text-sm text-slate-300">See experiments, solutions and constructions saved on this device.</p>
+    <h2 className="text-xl font-bold">{classroom ? "Classroom session record" : "Local learning record"}</h2>
+    <p className="text-sm text-slate-300">{classroom ? "Export or print the observations you want to keep before leaving this page." : "See experiments, solutions and constructions saved on this device."}</p>
     {next && <button className={button} onClick={() => onPractice(next)}>Revisit {worlds[next].name}</button>}
     <div className="flex flex-wrap gap-2 print:hidden">
       <button className={button} disabled={!events.length} onClick={() => downloadRecord(events)}><Download className="mr-2 inline" size={17} aria-hidden="true" />Export maths evidence</button>
       <button className={button} disabled={!events.length} onClick={() => window.print()}>Print record</button>
     </div>
-    {!petId && <p>Choose a companion to save a record across sessions.</p>}
-    {!observed.length && petId && <p>Your experiments will appear here as you play.</p>}
+    {!petId && !classroom && <p>Choose a companion to save a record across sessions.</p>}
+    {!observed.length && (petId || classroom) && <p>Your experiments will appear here as you play.</p>}
     {observed.map(skill => {
       const competency = COMPETENCIES[skill];
       const matching = events.filter(event => event.skill === skill);
@@ -130,10 +137,12 @@ const defaults: Record<Exclude<WorldId, PuzzleWorld>, [number, number]> = {
   coordinates: [0, 0], numbers: [12, 0], logic: [30, 0], ecosystem: [5, 0], observatory: [1, 0],
   fractions: [0, 0], prime: [0, 0],
 };
-function Experiment({ world, signature, petId, remember, help, toggleHelp, reset }: {
+function Experiment({ world, signature, read, remember, classroom, feed, help, toggleHelp, reset }: {
   world: (typeof WORLDS)[number];
   signature: Signature;
-  petId: string | null;
+  read: () => Evidence[];
+  classroom: boolean;
+  feed?: () => void;
   remember: (input: EvidenceInput) => boolean;
   help: boolean;
   toggleHelp: () => void;
@@ -146,8 +155,8 @@ function Experiment({ world, signature, petId, remember, help, toggleHelp, reset
   const [reveal, setReveal] = useState(false);
   const [status, setStatus] = useState("");
   const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [round, setRound] = useState(() => readMathMemory(petId).filter(event => event.activity === world.name && event.outcome === "solved").length);
-  const [level, setLevel] = useState(() => practiceLevel(readMathMemory(petId), world.skill));
+  const [round, setRound] = useState(() => read().filter(event => event.activity === world.name && event.outcome === "solved").length);
+  const [level, setLevel] = useState(() => practiceLevel(read(), world.skill));
   const [success, setSuccess] = useState(0);
   const [chances, setChances] = useState([0, 0, 0, 0]);
   const [sampleIndex, setSampleIndex] = useState(0);
@@ -157,15 +166,15 @@ function Experiment({ world, signature, petId, remember, help, toggleHelp, reset
   const { parts, requested } = fractionOrder(seed, round, level);
   const crystals = crystalDen(seed, round, level);
   const state = { value, second, heading, reveal, position, target, chances, parts, selected, crystals };
-  const feed = useStore(state => state.feed);
 
   function log(observation: string, outcome: EvidenceInput["outcome"] = "explored") {
     const saved = remember({ skill: world.skill, activity: world.name, outcome, observation });
-    return saved ? " Saved on this device." : "";
+    return saved ? classroom ? " Added to this session." : " Saved on this device." : "";
   }
   function solve(observation: string) {
+    const previous = read();
     log(observation, "solved");
-    setLevel(practiceLevel(readMathMemory(petId), world.skill));
+    setLevel(practiceLevel([...previous, { activity: world.name, skill: world.skill, outcome: "solved", observation, at: Date.now() }], world.skill));
     setRound(round + 1);
     setSuccess(success + 1);
   }
@@ -200,7 +209,7 @@ function Experiment({ world, signature, petId, remember, help, toggleHelp, reset
       return;
     }
     solve(`Served ${requested}/${parts} of a fruit`);
-    if (petId) feed();
+    feed?.();
     setSelected([]);
     setStatus(`You served ${requested}/${parts}. A new order is ready!`);
   }
@@ -272,7 +281,7 @@ function Experiment({ world, signature, petId, remember, help, toggleHelp, reset
     </div>
     {help && <aside className={styles.explanation}>
       <p>{world.concept}</p><ReadAloud text={world.concept} className={button} />
-      {id === "observatory" && <Link href="/app/moss60-lab" className="text-sm text-teal-200 underline">Open advanced Observatory</Link>}
+      {!classroom && id === "observatory" && <Link href="/app/moss60-lab" className="text-sm text-teal-200 underline">Open advanced Observatory</Link>}
     </aside>}
   </section>;
 }

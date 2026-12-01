@@ -4,8 +4,8 @@ import type { MathSignature } from "@/lib/moss60/living/core";
 import { Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function HearWave({ first, second, signature, className }: {
-  first: number; second: number; signature: MathSignature; className: string;
+export function HearWave({ first, second, signature, className, mix }: {
+  first: number; second: number; signature: MathSignature; className: string; mix?: number;
 }) {
   const context = useRef<AudioContext | null>(null);
   const [status, setStatus] = useState("");
@@ -25,8 +25,8 @@ export function HearWave({ first, second, signature, className }: {
       const imaginary = new Float32Array(10);
       imaginary[first] = 32;
       if (second) {
-        imaginary[second] += 20;
-        for (const term of signature.harmonics) {
+        imaginary[second] += mix === undefined ? 20 : 32 * (24 / 34) * mix;
+        for (const term of mix === undefined ? signature.harmonics : []) {
           real[term.frequency] += 20 * term.cos;
           imaginary[term.frequency] += 20 * term.sin;
         }

@@ -226,6 +226,7 @@ export interface TurnParams {
   opponentStatus: StatusCondition | null;
   opponentMove: BattleMove;
   relayAction?: (typeof RELAY_MOVES)[number]["name"];
+  random?: () => number;
 }
 
 export interface TurnOutcome {
@@ -438,6 +439,7 @@ function resolveAction(params: {
   targetType: ConsciousnessType;
   targetStatus: StatusCondition | null;
   move: BattleMove;
+  random: () => number;
 }): {
   hit: boolean;
   damage: number;
@@ -449,20 +451,20 @@ function resolveAction(params: {
   newActorStatus: StatusCondition | null;
   newTargetStatus: StatusCondition | null;
 } {
-  const { actorName, actorAtk, actorType, actorStatus, targetName, targetDef, targetType, targetStatus, move } = params;
+  const { actorName, actorAtk, actorType, actorStatus, targetName, targetDef, targetType, targetStatus, move, random } = params;
   const messages: string[] = [];
   let newActorStatus = actorStatus;
   let newTargetStatus = targetStatus;
 
   // Phased: 25% chance to skip
-  if (actorStatus === 'Phased' && Math.random() < 0.25) {
+  if (actorStatus === 'Phased' && random() < 0.25) {
     messages.push(`${actorName} is Phased and couldn't move!`);
     return { hit: false, damage: 0, typeMultiplier: 1, isCrit: false, statusInflicted: null, skipped: true, messages, newActorStatus, newTargetStatus };
   }
 
   messages.push(`${actorName} used ${move.name}!`);
 
-  if (Math.random() * 100 > move.accuracy) {
+  if (random() * 100 > move.accuracy) {
     messages.push('But it missed!');
     return { hit: false, damage: 0, typeMultiplier: 1, isCrit: false, statusInflicted: null, skipped: false, messages, newActorStatus, newTargetStatus };
   }
@@ -485,7 +487,7 @@ function resolveAction(params: {
   }
 
   const stab = move.type === actorType;
-  const isCrit = Math.random() < 1 / 16;
+  const isCrit = random() < 1 / 16;
   const damage = calcDamage(power, actorAtk, targetDef, typeMultiplier, isCrit, stab);
 
   if (typeMultiplier >= 2) messages.push("It's super effective!");
@@ -494,7 +496,7 @@ function resolveAction(params: {
 
   // Status infliction on target
   let statusInflicted: StatusCondition | null = null;
-  if (move.statusEffect && move.statusChance && targetStatus === null && Math.random() < move.statusChance) {
+  if (move.statusEffect && move.statusChance && targetStatus === null && random() < move.statusChance) {
     statusInflicted = move.statusEffect;
     newTargetStatus = move.statusEffect;
     messages.push(`${targetName} became ${move.statusEffect}!`);
@@ -543,7 +545,7 @@ export function executeTurn(p: TurnParams): TurnOutcome {
       const r = resolveAction({
         actorName: p.playerName, actorAtk: p.playerAtk, actorType: p.playerType, actorStatus: curPlayerStatus,
         targetName: p.opponentName, targetDef: p.opponentDef, targetType: p.opponentType, targetStatus: curOpponentStatus,
-        move: p.playerMove,
+        move: p.playerMove, random: p.random ?? Math.random,
       });
       messages.push(...r.messages);
       return { pH: curPlayerHp, oH: Math.max(0, curOpponentHp - r.damage), pS: r.newActorStatus, oS: r.newTargetStatus };
@@ -554,7 +556,7 @@ export function executeTurn(p: TurnParams): TurnOutcome {
       const r = resolveAction({
         actorName: p.opponentName, actorAtk: p.opponentAtk, actorType: p.opponentType, actorStatus: curOpponentStatus,
         targetName: p.playerName, targetDef: p.playerDef, targetType: p.playerType, targetStatus: curPlayerStatus,
-        move: p.opponentMove,
+        move: p.opponentMove, random: p.random ?? Math.random,
       });
       messages.push(...r.messages);
       const damage = p.relayAction === 'Guard' ? Math.floor(r.damage / RELAY_GUARD_DIVISOR) : r.damage;

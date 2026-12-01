@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { WorldLab } from "@/components/living-math/WorldLab";
+import { CompanionWorldLab } from "@/components/living-math/CompanionWorldLab";
 import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
 import { WORLDS } from "@/lib/moss60/living/worlds";
 
@@ -14,5 +14,5 @@ export default async function WorldLabPage({ searchParams }: { searchParams: Pro
   if (IS_SCHOOLS_PROFILE) notFound();
   const { world } = await searchParams;
   const initial = WORLDS.find(item => item.id === world)?.id ?? "garden";
-  return <WorldLab key={initial} initial={initial} />;
+  return <CompanionWorldLab key={initial} initial={initial} />;
 }
