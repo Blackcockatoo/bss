@@ -47,7 +47,17 @@ export interface Achievement {
   title: string;
   description: string;
   earnedAt?: number;
-  category?: 'vitals' | 'evolution' | 'battle' | 'exploration' | 'social' | 'minigame' | 'breeding';
+  category?:
+    | 'vitals'
+    | 'evolution'
+    | 'battle'
+    | 'exploration'
+    | 'social'
+    | 'minigame'
+    | 'breeding'
+    | 'care'
+    | 'playground'
+    | 'creative';
 }
 
 export const ACHIEVEMENT_TARGETS = {
@@ -79,6 +89,19 @@ export const ACHIEVEMENT_TARGETS = {
   'evolve-neuro': 1,
   'evolve-quantum': 1,
   'evolve-speciation': 1,
+  // Event-counted milestones (see EVENT_ACHIEVEMENTS below).
+  'care-first-feed': 1,
+  'care-first-play': 1,
+  'care-first-clean': 1,
+  'care-first-sleep': 1,
+  'playground-first-goal': 1,
+  'playground-goals': 5,
+  'expressions-first-sticker': 1,
+  'expressions-first-animation': 1,
+  'expressions-first-meme': 1,
+  'expressions-first-comic': 1,
+  'expressions-first-scene': 1,
+  'expressions-first-export': 1,
 } as const;
 
 /** Which evolution stage each stage achievement celebrates. */
@@ -247,7 +270,127 @@ export const ACHIEVEMENT_CATALOG: Achievement[] = [
     description: `Earn ${ACHIEVEMENT_TARGETS['minigame-grandmaster']} of the arcade's 20 mastery stars.`,
     category: 'minigame',
   },
+  // Care, playground and Expressions milestones. These are counted from real
+  // actions reported through recordAchievementEvent (src/lib/achievements/events.ts).
+  // Copy is effort-based: every one celebrates something the child did.
+  {
+    id: 'care-first-feed',
+    title: 'First Snack',
+    description: 'You fed your pet for the first time. Yum!',
+    category: 'care',
+  },
+  {
+    id: 'care-first-play',
+    title: 'Playtime Pal',
+    description: 'You played with your pet for the first time.',
+    category: 'care',
+  },
+  {
+    id: 'care-first-clean',
+    title: 'Squeaky Clean',
+    description: 'You helped your pet get clean for the first time.',
+    category: 'care',
+  },
+  {
+    id: 'care-first-sleep',
+    title: 'Sweet Dreams',
+    description: 'You tucked your pet in to rest for the first time.',
+    category: 'care',
+  },
+  {
+    id: 'playground-first-goal',
+    title: 'Gold Pad!',
+    description: 'Your orb landed on the gold pad in the physics playground.',
+    category: 'playground',
+  },
+  {
+    id: 'playground-goals',
+    title: 'Physics Explorer',
+    description: `Land on the gold pad ${ACHIEVEMENT_TARGETS['playground-goals']} times. Try new angles, speeds and habitats.`,
+    category: 'playground',
+  },
+  {
+    id: 'expressions-first-sticker',
+    title: 'Sticker Maker',
+    description: 'You made your first sticker in Expressions.',
+    category: 'creative',
+  },
+  {
+    id: 'expressions-first-animation',
+    title: 'Little Animator',
+    description: 'You saved or exported your first animation.',
+    category: 'creative',
+  },
+  {
+    id: 'expressions-first-meme',
+    title: 'Caption Crafter',
+    description: 'You put words and a picture together in your first meme.',
+    category: 'creative',
+  },
+  {
+    id: 'expressions-first-comic',
+    title: 'Comic Creator',
+    description: 'You built your first comic strip, panel by panel.',
+    category: 'creative',
+  },
+  {
+    id: 'expressions-first-scene',
+    title: 'Scene Director',
+    description: 'You set the stage and exported your first Director scene.',
+    category: 'creative',
+  },
+  {
+    id: 'expressions-first-export',
+    title: 'Saved to My Device',
+    description: 'You saved your first picture. It stays on this device unless you choose to share it.',
+    category: 'creative',
+  },
 ];
+
+// ===== EVENT-COUNTED ACHIEVEMENTS =====
+
+/**
+ * Counters that features report through recordAchievementEvent. Counters are
+ * the only thing stored for these achievements: never content, never ids of
+ * creations, never anything about the pet's genome or identity.
+ */
+export const ACHIEVEMENT_EVENT_COUNTERS = [
+  'care.feed',
+  'care.play',
+  'care.clean',
+  'care.sleep',
+  'playground.goal',
+  'expressions.sticker',
+  'expressions.animation',
+  'expressions.meme',
+  'expressions.comic',
+  'expressions.scene',
+  'expressions.export',
+] as const;
+
+export type AchievementEventCounter = (typeof ACHIEVEMENT_EVENT_COUNTERS)[number];
+
+export const EVENT_ACHIEVEMENTS: ReadonlyArray<{
+  id: keyof typeof ACHIEVEMENT_TARGETS;
+  counter: AchievementEventCounter;
+  /** Consumer-only features. Never surfaced on school or Field Mode builds. */
+  consumerOnly: true;
+}> = [
+  { id: 'care-first-feed', counter: 'care.feed', consumerOnly: true },
+  { id: 'care-first-play', counter: 'care.play', consumerOnly: true },
+  { id: 'care-first-clean', counter: 'care.clean', consumerOnly: true },
+  { id: 'care-first-sleep', counter: 'care.sleep', consumerOnly: true },
+  { id: 'playground-first-goal', counter: 'playground.goal', consumerOnly: true },
+  { id: 'playground-goals', counter: 'playground.goal', consumerOnly: true },
+  { id: 'expressions-first-sticker', counter: 'expressions.sticker', consumerOnly: true },
+  { id: 'expressions-first-animation', counter: 'expressions.animation', consumerOnly: true },
+  { id: 'expressions-first-meme', counter: 'expressions.meme', consumerOnly: true },
+  { id: 'expressions-first-comic', counter: 'expressions.comic', consumerOnly: true },
+  { id: 'expressions-first-scene', counter: 'expressions.scene', consumerOnly: true },
+  { id: 'expressions-first-export', counter: 'expressions.export', consumerOnly: true },
+];
+
+export const EVENT_ACHIEVEMENT_IDS: ReadonlySet<string> = new Set(EVENT_ACHIEVEMENTS.map(entry => entry.id));
 
 // ===== MASTERY STARS =====
 

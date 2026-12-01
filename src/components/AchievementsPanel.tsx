@@ -1,9 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   Baby,
   CheckCircle2,
+  Heart,
+  Palette,
+  Target,
   Gamepad2,
   Lock,
   Map,
@@ -14,10 +17,19 @@ import {
 } from 'lucide-react';
 
 import { EVOLUTION_ORDER, type EvolutionData } from '@/evolution/types';
+import {
+  getServerAchievementLedger,
+  readAchievementLedger,
+  subscribeAchievementLedger,
+  type AchievementLedger,
+} from '@/lib/achievements/events';
+import { IS_SCHOOLS_PROFILE } from '@/lib/env/features';
 import { useStore } from '@/lib/store';
 import {
   ACHIEVEMENT_CATALOG,
   ACHIEVEMENT_TARGETS,
+  EVENT_ACHIEVEMENTS,
+  EVENT_ACHIEVEMENT_IDS,
   EVOLUTION_STAGE_ACHIEVEMENTS,
   getTotalMasteryStars,
   isVimanaNodeDiscovered,
@@ -28,7 +40,22 @@ import {
 } from '@/lib/progression/types';
 
 type AchievementId = keyof typeof ACHIEVEMENT_TARGETS;
-type AchievementCategory = 'exploration' | 'battle' | 'minigame' | 'evolution' | 'breeding';
+type AchievementCategory =
+  | 'care'
+  | 'playground'
+  | 'creative'
+  | 'exploration'
+  | 'battle'
+  | 'minigame'
+  | 'evolution'
+  | 'breeding';
+
+const EVENT_COUNTER_BY_ID = new globalThis.Map(EVENT_ACHIEVEMENTS.map((entry) => [entry.id as string, entry.counter]));
+/** Care, playground and Expressions are consumer features: never listed on school builds. */
+const CONSUMER_ONLY_CATEGORIES: ReadonlySet<AchievementCategory> = new Set(['care', 'playground', 'creative']);
+const VISIBLE_CATALOG = IS_SCHOOLS_PROFILE
+  ? ACHIEVEMENT_CATALOG.filter((entry) => !EVENT_ACHIEVEMENT_IDS.has(entry.id))
+  : ACHIEVEMENT_CATALOG;
 
 interface AchievementView extends Achievement {
   unlocked: boolean;
@@ -43,9 +70,13 @@ interface AchievementProgressSource {
   miniGames: MiniGameProgress;
   vimana: VimanaState;
   evolution: Pick<EvolutionData, 'state'>;
+  ledger: AchievementLedger;
 }
 
 const CATEGORY_ICONS: Record<AchievementCategory, LucideIcon> = {
+  care: Heart,
+  playground: Target,
+  creative: Palette,
   exploration: Map,
   battle: Swords,
   minigame: Gamepad2,
@@ -54,6 +85,9 @@ const CATEGORY_ICONS: Record<AchievementCategory, LucideIcon> = {
 };
 
 const CATEGORY_LABELS: Record<AchievementCategory, string> = {
+  care: 'Care',
+  playground: 'Playground',
+  creative: 'Expressions',
   exploration: 'Exploration',
   battle: 'Battle',
   minigame: 'Mini-Games',
@@ -66,6 +100,12 @@ function getAchievementProgress(
   source: AchievementProgressSource,
   unlocked: boolean,
 ): number {
+  const counter = EVENT_COUNTER_BY_ID.get(id);
+  if (counter) {
+    return unlocked || typeof source.ledger.reachedAt[id] === 'number'
+      ? Number.POSITIVE_INFINITY
+      : source.ledger.counts[counter] ?? 0;
+  }
   switch (id) {
     case 'explorer-first-step':
       return source.vimana.nodes.filter(isVimanaNodeDiscovered).length > 1 ? 1 : 0;
@@ -127,7 +167,10 @@ function buildAchievementView(
   source: AchievementProgressSource,
 ): AchievementView {
   const unlockedEntry = source.achievements.find((entry) => entry.id === definition.id);
-  const unlocked = Boolean(unlockedEntry);
+  // Event achievements reached on a route without the pet (Expressions) show
+  // as earned straight away; the bridge copies them into the pet record.
+  const ledgerReachedAt = source.ledger.reachedAt[definition.id];
+  const unlocked = Boolean(unlockedEntry) || typeof ledgerReachedAt === 'number';
   const id = definition.id as AchievementId;
   // Every catalog entry has a target; the fallback only guards against a
   // future entry added without one (it would otherwise render "NaN / NaN").
@@ -137,7 +180,7 @@ function buildAchievementView(
   return {
     ...definition,
     unlocked,
-    unlockedAt: unlockedEntry?.earnedAt,
+    unlockedAt: unlockedEntry?.earnedAt ?? ledgerReachedAt,
     progress: Math.min(maxProgress, unlocked ? Math.max(rawProgress, maxProgress) : rawProgress),
     maxProgress,
   };
@@ -151,19 +194,25 @@ export function AchievementsPanel() {
   const miniGames = useStore((state) => state.miniGames);
   const vimana = useStore((state) => state.vimana);
   const evolutionState = useStore((state) => state.evolution.state);
+  const ledger = useSyncExternalStore(
+    subscribeAchievementLedger,
+    readAchievementLedger,
+    getServerAchievementLedger,
+  );
 
   const achievementViews = useMemo(
     () =>
-      ACHIEVEMENT_CATALOG.map((achievement) =>
+      VISIBLE_CATALOG.map((achievement) =>
         buildAchievementView(achievement, {
           achievements,
           battle,
           miniGames,
           vimana,
           evolution: { state: evolutionState },
+          ledger,
         }),
       ),
-    [achievements, battle, miniGames, vimana, evolutionState],
+    [achievements, battle, miniGames, vimana, evolutionState, ledger],
   );
 
   const filteredAchievements =
@@ -173,14 +222,19 @@ export function AchievementsPanel() {
 
   const unlockedCount = achievementViews.filter((achievement) => achievement.unlocked).length;
   const completion = achievementViews.length === 0 ? 0 : Math.round((unlockedCount / achievementViews.length) * 100);
-  const categories: Array<AchievementCategory | 'all'> = [
-    'all',
-    'exploration',
-    'battle',
-    'minigame',
-    'evolution',
-    'breeding',
-  ];
+  const categories: Array<AchievementCategory | 'all'> = (
+    [
+      'all',
+      'care',
+      'playground',
+      'creative',
+      'exploration',
+      'battle',
+      'minigame',
+      'evolution',
+      'breeding',
+    ] as const
+  ).filter((category) => !(IS_SCHOOLS_PROFILE && category !== 'all' && CONSUMER_ONLY_CATEGORIES.has(category)));
 
   return (
     <div className="space-y-4">
