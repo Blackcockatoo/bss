@@ -59,7 +59,6 @@ export const ACHIEVEMENT_TARGETS = {
   'minigame-rhythm': 12,
   'minigame-vimana-score': 1500,
   'minigame-vimana-lines': 20,
-  'breeding-first': 1,
   'minigame-memory-ace': 20,
   'minigame-rhythm-ace': 15,
   'minigame-vimana-level': 5,
@@ -74,6 +73,19 @@ export const ACHIEVEMENT_TARGETS = {
   'minigame-mythic-clear': 1,
   'minigame-star-collector': 8,
   'minigame-grandmaster': 16,
+  // One-off milestones: reached (1) or not yet (0). Listed so every catalog
+  // entry has a target and the panel never divides by an undefined maximum.
+  'breeding-first': 1,
+  'evolve-neuro': 1,
+  'evolve-quantum': 1,
+  'evolve-speciation': 1,
+} as const;
+
+/** Which evolution stage each stage achievement celebrates. */
+export const EVOLUTION_STAGE_ACHIEVEMENTS = {
+  'evolve-neuro': 'NEURO',
+  'evolve-quantum': 'QUANTUM',
+  'evolve-speciation': 'SPECIATION',
 } as const;
 
 export const ACHIEVEMENT_CATALOG: Achievement[] = [

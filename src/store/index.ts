@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { StoreApi, UseBoundStore } from 'zustand';
 
 import type { Genome, DerivedTraits } from '../genome/types';
-import type { EvolutionData } from '../evolution/types';
+import { EVOLUTION_ORDER, type EvolutionData } from '../evolution/types';
 import {
   initializeEvolution,
   normalizeEvolution,
@@ -21,7 +21,9 @@ import type {
 import {
   ACHIEVEMENT_CATALOG,
   ACHIEVEMENT_TARGETS,
+  EVOLUTION_STAGE_ACHIEVEMENTS,
   MINIGAME_ACHIEVEMENT_CHECKS,
+  isVimanaNodeDiscovered,
   VIMANA_ESSENCE_REWARDS,
   computeVimanaGenomeSeed,
   createDefaultBattleStats,
@@ -280,6 +282,60 @@ function unlockAchievementWithReward(list: Achievement[], id: Achievement['id'])
   };
 }
 
+/**
+ * Achievements whose condition the saved progress already proves, but which
+ * the save does not list. Unlocks are only granted at the moment of the
+ * action, so saves made before an achievement existed (or a pet that evolved
+ * before stage achievements shipped) would otherwise show "8 / 8 · Locked"
+ * forever. Only conditions that are fully derivable from persisted state are
+ * reconciled: a past win streak or a past breeding cannot be, so those are
+ * left for the next real action. Pure; returns the same array when nothing
+ * is missing.
+ */
+export function reconcileEarnedAchievements(
+  list: Achievement[],
+  state: {
+    battle: BattleStats;
+    miniGames: MiniGameProgress;
+    vimana: VimanaState;
+    evolution: Pick<EvolutionData, 'state'>;
+  },
+  now: number = Date.now(),
+): Achievement[] {
+  const earned = new Set(list.map(entry => entry.id));
+  const due: string[] = [];
+  const consider = (id: string, met: boolean) => {
+    if (met && !earned.has(id)) {
+      earned.add(id);
+      due.push(id);
+    }
+  };
+
+  consider('battle-first-win', state.battle.wins > 0);
+  consider('battle-streak', state.battle.streak >= ACHIEVEMENT_TARGETS['battle-streak']);
+  // The home field starts discovered; the achievement is for the first
+  // field the player scans themselves.
+  consider('explorer-first-step', state.vimana.nodes.filter(isVimanaNodeDiscovered).length > 1);
+  consider(
+    'explorer-anomaly-hunter',
+    (state.vimana.anomaliesResolved ?? 0) >= ACHIEVEMENT_TARGETS['explorer-anomaly-hunter'],
+  );
+  for (const check of MINIGAME_ACHIEVEMENT_CHECKS) {
+    consider(check.id, check.getProgress(state.miniGames) >= ACHIEVEMENT_TARGETS[check.id]);
+  }
+  const stageRank = EVOLUTION_ORDER.indexOf(state.evolution.state);
+  for (const [id, stage] of Object.entries(EVOLUTION_STAGE_ACHIEVEMENTS)) {
+    consider(id, stageRank >= EVOLUTION_ORDER.indexOf(stage));
+  }
+
+  if (due.length === 0) return list;
+  const additions = due.flatMap(id => {
+    const definition = achievementDefinitions.get(id);
+    return definition ? [{ ...definition, earnedAt: now }] : [];
+  });
+  return additions.length === 0 ? list : [...list, ...additions];
+}
+
 /** Snapshot the live progress signals used by evolution special conditions. */
 export function buildEvolutionContext(state: {
   traits: DerivedTraits | null;
@@ -439,7 +495,6 @@ export function createMetaPetWebStore(
         essence: typeof essence === 'number' ? essence : state.essence,
         lastRewardSource: lastRewardSource ?? state.lastRewardSource,
         lastRewardAmount: typeof lastRewardAmount === 'number' ? lastRewardAmount : state.lastRewardAmount,
-        achievements: achievements ? achievements.map(entry => ({ ...entry })) : state.achievements,
         battle: battle ? { ...battle } : state.battle,
         // Merge with defaults so saves from before the game-suite rebuild gain the new fields.
         miniGames: miniGames ? { ...createDefaultMiniGameProgress(), ...miniGames } : state.miniGames,
@@ -454,6 +509,27 @@ export function createMetaPetWebStore(
         mirrorMode: mirrorMode ? { ...mirrorMode } : state.mirrorMode,
         tickId: state.tickId,
       }));
+      // Achievements are reconciled against the hydrated progress, so a save
+      // whose stats already meet a condition shows it as earned (see
+      // reconcileEarnedAchievements). Unique by id: duplicate entries from
+      // older saves would otherwise double-count in wardrobe progress.
+      set(state => {
+        const seen = new Set<string>();
+        const source = achievements ?? state.achievements;
+        const unique = source.filter(entry => {
+          if (seen.has(entry.id)) return false;
+          seen.add(entry.id);
+          return true;
+        }).map(entry => ({ ...entry }));
+        return {
+          achievements: reconcileEarnedAchievements(unique, {
+            battle: state.battle,
+            miniGames: state.miniGames,
+            vimana: state.vimana,
+            evolution: state.evolution,
+          }),
+        };
+      });
     },
 
     startTick() {
