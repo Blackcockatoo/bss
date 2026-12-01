@@ -16,7 +16,7 @@ import styles from "./creek.module.css";
 export function CreekHabitat() {
   const record = usePetRegistryStore(state => state.activeRecord);
   const status = usePetRegistryStore(state => state.status);
-  return <main className="mx-auto grid max-w-5xl gap-5 px-4 pb-24 pt-6 text-slate-50 sm:px-6">
+  return <main className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-24 pt-6 text-slate-50 sm:px-6">
     <Link href="/pet" className="flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-teal-200 hover:underline">
       <ArrowLeft size={17} aria-hidden="true" /> Back to companion
     </Link>

@@ -3,6 +3,8 @@
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 20 / 9;
+  width: 100%;
+  min-width: 0;
   min-height: 230px;
   border: 1px solid #31555a;
   border-radius: 1.5rem;
