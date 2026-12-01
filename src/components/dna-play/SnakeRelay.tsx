@@ -4,7 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { MOSS_LEARNING_COLORS } from "@/lib/moss60/strandSequences";
 import { patternDigit, type PlaySound } from "./play-sound";
 import {
-  COLUMNS, DIRECTIONS, ROWS, START, STARTER_TRAIL, TRAIL_LIMIT, startRelay, steer,
+  COLUMNS, DIRECTIONS, ROWS, START, STARTER_TRAIL, TRAIL_LIMIT, ROCK_LIMIT, canReachTrail, startRelay, steer,
   type Direction, type Relay,
 } from "./snake-relay";
 import styles from "./play.module.css";
@@ -15,6 +15,9 @@ const KEYS = Object.keys(DIRECTIONS) as Direction[];
 export function SnakeRelay({ play }: { play: PlaySound }) {
   const instructions = useId();
   const [trail, setTrail] = useState<number[]>([]);
+  const [rocks, setRocks] = useState<number[]>([]);
+  const [placingRocks, setPlacingRocks] = useState(false);
+  const [notice, setNotice] = useState("");
   const [relay, setRelay] = useState<Relay | null>(null);
   const latest = useRef<Relay | null>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -26,13 +29,25 @@ export function SnakeRelay({ play }: { play: PlaySound }) {
   }
 
   function toggleCell(cell: number) {
-    setTrail(previous => previous.includes(cell)
-      ? previous.filter(item => item !== cell)
-      : previous.length < TRAIL_LIMIT ? [...previous, cell] : previous);
+    setNotice("");
+    if (placingRocks && rocks.includes(cell)) {
+      setRocks(rocks.filter(rock => rock !== cell));
+    } else if (!placingRocks && trail.includes(cell)) {
+      setTrail(trail.filter(note => note !== cell));
+    } else if (placingRocks && rocks.length < ROCK_LIMIT && !trail.includes(cell)) {
+      const next = [...rocks, cell];
+      // Keep placed notes reachable from a legal opening move.
+      if (canReachTrail(trail, next)) setRocks(next);
+      else setNotice("That rock blocks a note. Try another square.");
+    } else if (!placingRocks && trail.length < TRAIL_LIMIT && !rocks.includes(cell)) {
+      const next = [...trail, cell];
+      if (canReachTrail(next, rocks)) setTrail(next);
+      else setNotice("A note would be trapped there. Move a rock first.");
+    }
   }
 
   function begin() {
-    setGame(startRelay(trail));
+    setGame(startRelay(trail, rocks));
     void play([]);
     requestAnimationFrame(() => controls.current?.focus());
   }
@@ -63,22 +78,30 @@ export function SnakeRelay({ play }: { play: PlaySound }) {
       <h2>DNA Snake Relay</h2>
       <div onKeyDown={onKeyDown}>
         <p id={instructions}>
-          {relay ? "Use the arrows to steer. Every piece adds a note." : "Tap squares to hide notes for the driver. Then swap roles."}
+          {relay ? "Use the arrows to steer. Every piece adds a note." : "Plant notes, drop a few rocks and hand over the controls."}
         </p>
+        {!relay && <div className={styles.actions} role="group" aria-label="Course pieces">
+          <button type="button" aria-pressed={!placingRocks} onClick={() => setPlacingRocks(false)}>♪ Place notes</button>
+          <button type="button" aria-pressed={placingRocks} onClick={() => setPlacingRocks(true)}>◆ Drop rocks</button>
+        </div>}
         <div className={styles.board} role="group" aria-label={relay ? "Snake board" : "Build a trail"}>
           {CELLS.map(cell => {
             const order = trail.indexOf(cell);
             const hasNote = visibleTrail.includes(cell);
             const body = snake.indexOf(cell);
-            const color = MOSS_LEARNING_COLORS[patternDigit(cell)];
-            const content = body === 0 ? "●" : body > 0 ? "◆" : hasNote ? order + 1 : "";
-            const className = body === 0 ? styles.head : body > 0 ? styles.body : hasNote ? styles.piece : undefined;
+            const hasRock = rocks.includes(cell);
+            const color = hasRock ? "#fb923c" : MOSS_LEARNING_COLORS[patternDigit(cell)];
+            const content = body === 0 ? "●" : body > 0 ? "◆" : hasNote ? order + 1 : hasRock ? "▧" : "";
+            const className = body === 0 ? styles.head : body > 0 ? styles.body : hasNote ? styles.piece : hasRock ? styles.rock : undefined;
             if (relay) return <span key={cell} className={className} style={{ color }} aria-hidden="true">{content}</span>;
             return (
               <button type="button" key={cell} className={className} style={{ color }} tabIndex={cell === 0 ? 0 : -1}
                 aria-label={"Row " + (Math.floor(cell / COLUMNS) + 1) + ", column " + (cell % COLUMNS + 1) +
-                  (body >= 0 ? ", snake starts here" : hasNote ? ", note " + (order + 1) : "")}
-                aria-pressed={hasNote} aria-disabled={body >= 0 || (!hasNote && trail.length >= TRAIL_LIMIT)}
+                  (body >= 0 ? ", snake starts here" : hasNote ? ", note " + (order + 1) : hasRock ? ", rock" : "")}
+                aria-pressed={placingRocks ? hasRock : hasNote}
+                aria-disabled={body >= 0 || (placingRocks
+                  ? hasNote || (!hasRock && rocks.length >= ROCK_LIMIT)
+                  : hasRock || (!hasNote && trail.length >= TRAIL_LIMIT))}
                 onClick={() => { if (body < 0) toggleCell(cell); }}
                 onKeyDown={event => {
                   if (!KEYS.includes(event.key as Direction)) return;
@@ -125,10 +148,10 @@ export function SnakeRelay({ play }: { play: PlaySound }) {
           <>
             <div className={styles.actions}>
               <button type="button" className={styles.primary} disabled={!trail.length} onClick={begin}>Drive this trail</button>
-              <button type="button" ref={builder} onClick={() => setTrail(STARTER_TRAIL)}>Try a starter trail</button>
-              <button type="button" disabled={!trail.length} onClick={() => setTrail([])}>Clear trail</button>
+              <button type="button" ref={builder} onClick={() => { setTrail(STARTER_TRAIL); setRocks([]); setNotice(""); }}>Try a starter trail</button>
+              <button type="button" disabled={!trail.length && !rocks.length} onClick={() => { setTrail([]); setRocks([]); setNotice(""); }}>Clear course</button>
             </div>
-            <p role="status" className={styles.status}>{trail.length} of {TRAIL_LIMIT} notes placed.</p>
+            <p role="status" className={styles.status}>{notice || `${trail.length} notes · ${rocks.length} of ${ROCK_LIMIT} rocks`}</p>
           </>
         )}
       </div>

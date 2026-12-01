@@ -18,6 +18,11 @@ const STAMPS = [
   { name: "Leg", paths: [[[218, 120], [201, 151], [171, 169], [156, 167]]] },
   { name: "Wing", paths: [[[210, 118], [165, 79], [128, 62], [150, 109], [178, 136], [210, 118]]] },
 ] as const;
+const MOVES = [
+  { key: "scuttle", name: "Scuttle", expression: "ready" },
+  { key: "bounce", name: "Moon bounce", expression: "cheer" },
+  { key: "spin", name: "Tornado", expression: "shimmer" },
+] as const;
 const NOISES = [
   { name: "Honk", voice: "square" },
   { name: "Boing", voice: "triangle" },
@@ -31,6 +36,7 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
   const [copies, setCopies] = useState(1);
   const [pen, setPen] = useState(0);
   const [noise, setNoise] = useState(0);
+  const [move, setMove] = useState(0);
   const [show, setShow] = useState(0);
   const [cue, setCue] = useState<SceneCue | null>(null);
   const pointer = useRef<number | null>(null);
@@ -84,7 +90,7 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
 
   function release() {
     setShow(previous => previous + 1);
-    setCue({ expression: "cheer", description: "Your pet bounces along!", intensity: 0.8 });
+    setCue({ expression: MOVES[move].expression, description: "Your pet joins the show!", intensity: 0.8 });
     const digit = strokes[0].digit;
     void play([digit, patternDigit(digit + 1, noise), digit], NOISES[noise].voice, 0.32);
   }
@@ -101,7 +107,11 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
           onPointerDown={start} onPointerMove={draw} onPointerUp={finish}
           onPointerCancel={finish} onLostPointerCapture={finish}>
           {copies > 1 && <path className={styles.crease} d={copies === 4 ? "M 220 0 V 230 M 0 115 H 440" : "M 220 0 V 230"} />}
-          <g key={show} className={show ? styles.wiggle : undefined} pointerEvents="none">
+          <g key={show} className={show ? styles.wiggle : undefined} data-move={MOVES[move].key} pointerEvents="none">
+            {show > 0 && [130, 190, 250, 310].map((x, index) => (
+              <circle className={styles.inkSpark} key={x} cx={x} cy={160 + (index % 2) * 20}
+                r={4 + index} fill={MOSS_LEARNING_COLORS[patternDigit(index + show, pen)]} />
+            ))}
             {transforms.slice(0, copies).map(transform => (
               <g key={transform} transform={transform}>
                 {visibleStrokes.map(({ points, digit }, index) => (
@@ -134,6 +144,14 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
             <button type="button" key={name} aria-pressed={pen === index} onClick={() => setPen(index)}>{name}</button>
           ))}
         </div></fieldset>
+        <fieldset><legend>How does it move?</legend><div>
+          {MOVES.map(({ key, name }, index) => (
+            <button type="button" key={key} aria-pressed={move === index} onClick={() => {
+              setMove(index);
+              setShow(0);
+            }}>{name}</button>
+          ))}
+        </div></fieldset>
         <fieldset><legend>Make a noise</legend><div>
           {NOISES.map(({ name, voice }, index) => (
             <button type="button" key={name} aria-pressed={noise === index} onClick={() => {
@@ -145,10 +163,17 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} disabled={!strokes.length} onClick={release}>Let it loose!</button>
+        <button type="button" onClick={() => {
+          setShow(0);
+          setCopies(4);
+          setNoise(0);
+          setMove(2);
+          if (strokes.length <= MAX_STROKES - 3) stamp([...STAMPS[0].paths, ...STAMPS[2].paths]);
+        }}>🌀 Go weird</button>
         <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes(previous => previous.slice(0, -1)); }}>Undo ink</button>
         <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes([]); }}>Clear drawing</button>
       </div>
-      <p role="status" className={styles.status}>{show ? "Your creature is loose! Try another noise or pass the tablet." : ""}</p>
+      <p role="status" className={styles.status}>{show ? "It’s doing the " + MOVES[move].name.toLowerCase() + "!" : ""}</p>
     </section>
   );
 }

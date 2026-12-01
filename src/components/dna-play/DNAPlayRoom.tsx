@@ -25,7 +25,7 @@ export function DNAPlayRoom() {
       <div className={styles.heading}>
         <div>
           <h1>Play together</h1>
-          <p>Play solo or pass the tablet after each move.</p>
+          <p>Make something wild. Pass it on and see what your friend does with it.</p>
         </div>
         <button type="button" aria-label="Play sound" aria-pressed={enabled} onClick={toggle}>
           Sound {enabled ? "on" : "off"}

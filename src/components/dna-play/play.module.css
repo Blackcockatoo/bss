@@ -78,13 +78,7 @@
 .pet { min-width: 0; overflow: hidden; border-radius: .75rem; }
 .pet figure { height: 100%; min-height: 180px; }
 .pet figure > div { transform: translate(-50%, -50%) scale(.26); }
-.wiggle { transform-box: view-box; transform-origin: center; animation: wiggle 1.1s ease-in-out 2; }
-@keyframes wiggle {
-  15% { transform: translate(-3%, 1%) rotate(-5deg); }
-  37% { transform: translate(1%, -8%) rotate(6deg); }
-  57% { transform: translate(5%, 1%) rotate(-4deg); }
-  78% { transform: translate(2%, -4%) rotate(4deg); }
-}
+.wiggle { transform-box: view-box; transform-origin: center; }
 
 .sky {
   display: grid;
@@ -155,4 +149,89 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wiggle, .burst { animation: none; }
+}
+
+.room {
+  --edge: #4e638c;
+  gap: 1.15rem;
+}
+
+.heading h1 {
+  color: #fef3c7;
+  letter-spacing: -.045em;
+  text-shadow: 0 2px #983567, 0 5px #422154;
+}
+
+.picker button {
+  position: relative;
+  min-height: 84px;
+  background: linear-gradient(145deg, #2f164c, #181c3c);
+  border-color: #754e91;
+  box-shadow: inset 0 -4px 0 #050a1d80;
+}
+.picker button:nth-child(2) { background: linear-gradient(145deg, #55233d, #271638); border-color: #a44f77; }
+.picker button:nth-child(3) { background: linear-gradient(145deg, #174832, #092433); border-color: #368d62; }
+.picker button[aria-pressed="true"] {
+  background: linear-gradient(145deg, #6a386d, #292252);
+  border-color: #f9a8d4;
+  box-shadow: inset 0 -4px #11122a, 0 0 0 1px #f9a8d46b;
+}
+.picker button:nth-child(2)[aria-pressed="true"] { background: linear-gradient(145deg, #79405c, #401c46); }
+.picker button:nth-child(3)[aria-pressed="true"] { background: linear-gradient(145deg, #256550, #123744); border-color: #86efac; }
+
+.toy { box-shadow: inset 0 1px #ffffff18, 0 12px 28px #0005; }
+.toy[aria-label="Wiggle Ink"] { --sky: #342453; --edge: #765899; }
+.toy[aria-label="Pattern Fireworks"] { --sky: #492044; --edge: #8e527a; }
+.toy[aria-label="DNA Snake Relay"] { --sky: #174536; --edge: #478673; }
+.toy h2 { color: #fef3c7; }
+.toy button.primary { background: #f9dc86; color: #281737; box-shadow: inset 0 -3px #a25e3f66; }
+.toy button.primary:hover:not(:disabled) { background: #fef3c7; }
+
+.ink {
+  background: radial-gradient(circle, #a554ba66 1px, transparent 1.5px),
+    radial-gradient(ellipse at 45% 88%, #572764, transparent 65%), #17152c;
+  background-size: 17px 17px, 100% 100%, 100% 100%;
+}
+.inkStage { background: linear-gradient(140deg, #241737, #14142d); }
+.inkSpark { opacity: .7; }
+.wiggle[data-move="scuttle"] { animation: scuttle 1.55s ease-in-out; }
+.wiggle[data-move="bounce"] { animation: moon-bounce 1.8s cubic-bezier(.36,.09,.45,.95); }
+.wiggle[data-move="spin"] { animation: ink-tornado 1.6s ease-in-out; }
+@keyframes scuttle {
+  17%, 42% { transform: translate(-9%, 3%) rotate(-9deg); }
+  28%, 55% { transform: translate(5%, -4%) rotate(8deg); }
+  70% { transform: translate(12%, 1%) rotate(-7deg); }
+}
+@keyframes moon-bounce {
+  18%, 77% { transform: scale(1.07, .86); }
+  48% { transform: translateY(-21%) scale(.91, 1.08); }
+  90% { transform: translateY(-5%); }
+}
+@keyframes ink-tornado {
+  18% { transform: scale(.73) rotate(-12deg); }
+  79% { transform: scale(.62) rotate(349deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(circle at 19% 18%, #fce5fc 1px, transparent 2px),
+    radial-gradient(circle at 65% 40%, #b19eda 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 105%, #6b316d, transparent 72%), #100d25;
+  background-size: 97px 78px, 123px 87px, 100% 100%;
+  min-height: clamp(12rem, 49vw, 19rem);
+}
+.skyGrid { width: min(100%, 34rem); }
+.finale { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; pointer-events: none; }
+.finale .burst { max-height: none; }
+.rocket button[aria-pressed="true"] { background: #693556; border-color: #f9a8d4; }
+.board { grid-template-columns: repeat(9, minmax(0, 1fr)); padding: .3rem; background: #061b19; border: 1px solid #478673; border-radius: .65rem; }
+.board > :is(button, span) { background: #133129; border-color: #255045; }
+.board > .rock { background: #3d2930; border-color: #895944; }
+.board > .piece { background: #193e4b; }
+.board > .head { background: #245244; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wiggle[data-move], .finale .burst { animation: none; }
 }

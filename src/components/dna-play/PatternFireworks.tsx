@@ -13,9 +13,9 @@ const SHAPES = [
 ] as const;
 const CAPACITY = 6;
 type Shape = typeof SHAPES[number];
-type Launch = { id: number; sequence: Shape[] };
+type Launch = { id: number; sequence: Shape[]; finale: boolean };
 
-function Burst({ shape, index }: { shape: Shape; index: number }) {
+function Burst({ shape, index, after = 0 }: { shape: Shape; index: number; after?: number }) {
   const sparks = Array.from({ length: 24 }, (_, spark) => {
     const angle = spark * Math.PI / 12;
     const color = MOSS_LEARNING_COLORS[patternDigit(spark, index)];
@@ -32,7 +32,7 @@ function Burst({ shape, index }: { shape: Shape; index: number }) {
 
   return (
     <svg className={styles.burst} viewBox="0 0 120 105" aria-hidden="true"
-      style={{ animationDelay: (index * 0.34) + "s" }}>
+      style={{ animationDelay: ((after + index) * 0.34) + "s" }}>
       {sparks.map(({ x, y, color }, spark) => (
         <g key={spark}>
           <path d={"M60 52L" + x + " " + y} stroke={color} strokeWidth="0.7" opacity=".38" />
@@ -47,6 +47,7 @@ export function PatternFireworks({ play }: { play: PlaySound }) {
   const [queue, setQueue] = useState<Shape[]>([]);
   const [selected, setSelected] = useState(0);
   const [show, setShow] = useState<Launch | null>(null);
+  const [finale, setFinale] = useState(true);
   const launchCount = useRef(0);
 
   function add(shape: Shape) {
@@ -69,8 +70,9 @@ export function PatternFireworks({ play }: { play: PlaySound }) {
 
   function launch() {
     launchCount.current += 1;
-    setShow({ id: launchCount.current, sequence: queue });
-    void play(queue.map((shape, index) => patternDigit(index + 4, SHAPES.indexOf(shape) % 3)), "triangle", 0.34);
+    setShow({ id: launchCount.current, sequence: queue, finale });
+    const notes = queue.map((shape, index) => patternDigit(index + 4, SHAPES.indexOf(shape) % 3));
+    void play(finale ? [...notes, ...notes.slice().reverse()] : notes, "triangle", 0.34);
   }
 
   return (
@@ -81,6 +83,13 @@ export function PatternFireworks({ play }: { play: PlaySound }) {
         {show ? (
           <div key={show.id} className={styles.skyGrid}>
             {show.sequence.map((shape, index) => <Burst key={index} shape={shape} index={index} />)}
+            {show.finale && (
+              <div className={styles.finale}>
+                <Burst shape={SHAPES[0]} index={0} after={show.sequence.length} />
+                <Burst shape={SHAPES[2]} index={1} after={show.sequence.length} />
+                <Burst shape={SHAPES[1]} index={2} after={show.sequence.length} />
+              </div>
+            )}
           </div>
         ) : <span className={styles.waiting}>✧　⋆　✦　⋆　✧</span>}
       </div>
@@ -104,13 +113,14 @@ export function PatternFireworks({ play }: { play: PlaySound }) {
         ))}
       </ol>
       <div className={styles.actions}>
-        <button type="button" className={styles.primary} disabled={!queue.length} onClick={launch}>Launch!</button>
+        <button type="button" className={styles.primary} disabled={!queue.length} onClick={launch}>🚀 Launch!</button>
+        <button type="button" aria-pressed={finale} onClick={() => setFinale(!finale)}>Big finale</button>
         <button type="button" disabled={selected === 0 || !queue.length} onClick={() => move(-1)}>Move earlier</button>
         <button type="button" disabled={selected >= queue.length - 1} onClick={() => move(1)}>Move later</button>
         <button type="button" disabled={!queue.length} onClick={remove}>Remove burst</button>
       </div>
       <p role="status" className={styles.status}>
-        {show ? "Show " + show.id + ": " + show.sequence.map(shape => shape.name).join(", ") + "."
+        {show ? "Show " + show.id + ": " + show.sequence.map(shape => shape.name).join(", ") + (show.finale ? ", then the big finale!" : ".")
           : queue.length + " of " + CAPACITY + " rocket slots filled."}
       </p>
     </section>
