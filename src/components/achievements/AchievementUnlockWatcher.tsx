@@ -36,6 +36,7 @@ export function AchievementUnlockWatcher() {
   useEffect(() => {
     let known: Set<string> | null = null;
     let unsubscribeStore: (() => void) | null = null;
+    let syncTimer: number | undefined;
 
     const syncLedger = () => {
       if (!known) return;
@@ -70,7 +71,10 @@ export function AchievementUnlockWatcher() {
           }
         }
       });
-      syncLedger();
+      // The registry reports "ready" a moment before the pet-record persistence
+      // subscribes to the store (PetRegistryBootstrap). Copy ledger unlocks on
+      // the next task so the persistence layer sees the change and saves it.
+      syncTimer = window.setTimeout(syncLedger, 0);
     };
 
     if (usePetRegistryStore.getState().status === "ready") start();
@@ -81,6 +85,7 @@ export function AchievementUnlockWatcher() {
     window.addEventListener("storage", syncLedger);
 
     return () => {
+      window.clearTimeout(syncTimer);
       unsubscribeRegistry();
       unsubscribeStore?.();
       window.removeEventListener(ACHIEVEMENT_LEDGER_EVENT, syncLedger);

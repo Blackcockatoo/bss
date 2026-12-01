@@ -83,12 +83,14 @@ describe('AchievementUnlockWatcher', () => {
     expect(getAchievementAnnouncements().map(entry => entry.id)).toEqual(['battle-first-win']);
   });
 
-  it('copies ledger unlocks into the pet once it is ready, without announcing them twice', () => {
+  it('copies ledger unlocks into the pet once it is ready, without announcing them twice', async () => {
     recordAchievementEvent({ type: 'expressions.sticker' }, 123);
     resetAchievementAnnouncements();
     render(<AchievementUnlockWatcher />);
     expect(useStore.getState().achievements).toEqual([]);
     act(() => usePetRegistryStore.setState({ status: 'ready' }));
+    // Deferred one task so the pet-record persistence is subscribed first.
+    await act(() => new Promise(resolve => setTimeout(resolve, 0)));
     expect(useStore.getState().achievements.map(entry => [entry.id, entry.earnedAt])).toEqual([['expressions-first-sticker', 123]]);
     expect(getAchievementAnnouncements()).toHaveLength(0);
   });
