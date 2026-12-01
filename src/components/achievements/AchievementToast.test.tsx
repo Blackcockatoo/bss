@@ -12,6 +12,7 @@ import {
   createDefaultMiniGameProgress,
   createDefaultVimanaState,
 } from '@/lib/progression/types';
+import { recordAchievementEvent } from '@/lib/achievements/events';
 import { usePetRegistryStore } from '@/lib/registry';
 import { useStore } from '@/lib/store';
 import { ACHIEVEMENT_TOAST_MS, AchievementToast } from './AchievementToast';
@@ -66,6 +67,7 @@ describe('AchievementUnlockWatcher', () => {
       systemState: 'active' as never,
     });
     usePetRegistryStore.setState({ status: 'loading', activeRecord: null });
+    window.localStorage.clear();
   });
 
   it('does not announce achievements restored from the save, only new ones', () => {
@@ -80,4 +82,24 @@ describe('AchievementUnlockWatcher', () => {
     act(() => useStore.getState().recordBattle('win', 'Aurora Fox'));
     expect(getAchievementAnnouncements().map(entry => entry.id)).toEqual(['battle-first-win']);
   });
+
+  it('copies ledger unlocks into the pet once it is ready, without announcing them twice', () => {
+    recordAchievementEvent({ type: 'expressions.sticker' }, 123);
+    resetAchievementAnnouncements();
+    render(<AchievementUnlockWatcher />);
+    expect(useStore.getState().achievements).toEqual([]);
+    act(() => usePetRegistryStore.setState({ status: 'ready' }));
+    expect(useStore.getState().achievements.map(entry => [entry.id, entry.earnedAt])).toEqual([['expressions-first-sticker', 123]]);
+    expect(getAchievementAnnouncements()).toHaveLength(0);
+  });
+
+  it('turns a real care action into a care achievement, announced once', () => {
+    usePetRegistryStore.setState({ status: 'ready' });
+    render(<AchievementUnlockWatcher />);
+    act(() => useStore.getState().feed());
+    act(() => useStore.getState().feed());
+    expect(useStore.getState().achievements.filter(entry => entry.id === 'care-first-feed')).toHaveLength(1);
+    expect(getAchievementAnnouncements().map(entry => entry.id)).toEqual(['care-first-feed']);
+  });
 });
+
