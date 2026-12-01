@@ -1,5 +1,6 @@
 "use client";
 
+import { CREEK_PATH } from "@/lib/moss60/living/habitat";
 import { PetPhysicsPlayground } from "@/components/PetPhysicsPlayground";
 import { PetMathRhythm } from "@/components/PetMathRhythm";
 import { MoodCheckIn } from "@/components/MoodCheckIn";
@@ -369,6 +370,7 @@ export default function PetPage() {
             </nav>
             <div className="mt-3 flex flex-wrap gap-2">
               {!IS_SCHOOLS_PROFILE && <Link href="/app/world-lab" className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}><Beaker aria-hidden="true" className="size-5 shrink-0 text-teal-200" /> Mathematical World Lab</Link>}
+              {!IS_SCHOOLS_PROFILE && <Link href={CREEK_PATH} className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}>Creek Crossing</Link>}
               <Link href="/pet#family" onClick={openFamily} className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}>{t.family}</Link>
               <CertificateButton variant="outline" onClick={() => setShowCertificate(true)} className={CONTROL_IDLE} />
             </div>

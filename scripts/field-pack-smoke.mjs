@@ -52,6 +52,7 @@ assert(
   "Field Pack does not contain seven printable fallbacks",
 );
 assert(manifest.routes?.includes("/schools/field/play/world-lab"), "Field Pack is missing the Mathematical World Lab");
+assert(manifest.routes?.includes("/schools/field/play/bridge-lab"), "Field Pack is missing the Bridge Lab");
 // Checked by route root, not by substring: a lesson slug may legitimately
 // contain a word like "identity" (Session 3 is about identity and
 // representation), but a cached route may never live under a consumer section.
