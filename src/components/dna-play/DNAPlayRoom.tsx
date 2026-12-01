@@ -9,7 +9,7 @@ import { SnakeRelay } from "./SnakeRelay";
 import styles from "./play.module.css";
 
 const TOYS = [
-  { id: "wiggle", name: "Wiggle Ink", icon: "🎨", action: "Draw a creature" },
+  { id: "wiggle", name: "Wiggle Ink", icon: "🎨", action: "Play Creature Jam" },
   { id: "fireworks", name: "Pattern Fireworks", icon: "🎆", action: "Build a sky show" },
   { id: "snake", name: "DNA Snake Relay", icon: "🐍", action: "Build a trail and drive" },
 ] as const;
@@ -25,7 +25,7 @@ export function DNAPlayRoom() {
       <div className={styles.heading}>
         <div>
           <h1>Play together</h1>
-          <p>Make something wild. Pass it on and see what your friend does with it.</p>
+          <p>Draw it, pass it, make it do something ridiculous.</p>
         </div>
         <button type="button" aria-label="Play sound" aria-pressed={enabled} onClick={toggle}>
           Sound {enabled ? "on" : "off"}
@@ -41,7 +41,7 @@ export function DNAPlayRoom() {
           </button>
         ))}
       </nav>
-      <div id={id + "wiggle"} hidden={toy !== "wiggle"}><WiggleInk play={play} active={toy === "wiggle"} /></div>
+      <div id={id + "wiggle"} hidden={toy !== "wiggle"}><WiggleInk play={play} stop={stop} active={toy === "wiggle"} /></div>
       <div id={id + "fireworks"} hidden={toy !== "fireworks"}><PatternFireworks play={play} /></div>
       <div id={id + "snake"} hidden={toy !== "snake"}><SnakeRelay play={play} /></div>
     </div>

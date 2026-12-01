@@ -235,3 +235,18 @@
 @media (prefers-reduced-motion: reduce) {
   .wiggle[data-move], .finale .burst { animation: none; }
 }
+
+.jamHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.jamCard {
+  border-radius: 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid #ba7bc2;
+  background: linear-gradient(105deg, #4e245c, #302054 75%);
+}
+.jamCard strong { color: #ffdb95; font-weight: 850; }
+.jamCard p { color: #fff4fc; font-size: clamp(1.08rem, 3vw, 1.4rem); font-weight: 750; margin: .3rem 0 0; line-height: 1.3; }
+.inkStage[data-drawing="false"] .ink { cursor: default; touch-action: pan-y; }
+.inkStage[data-show="true"] {
+  background: radial-gradient(ellipse at 85% 78%, #6a4086, transparent 61%), #1a142b;
+  box-shadow: 0 0 22px #d879dc3d;
+}

@@ -13,7 +13,26 @@ type Stroke = { digit: number; points: Point[] };
 const WIDTH = 440;
 const HEIGHT = 230;
 const MAX_STROKES = 32;
+const DARES = [
+  "Draw a crab who stole the moon.",
+  "Draw a dragon with socks for wings.",
+  "Draw a ghost trying to stay quiet in the library.",
+  "Draw a monster whose only job is eating homework.",
+  "Draw an alien who thinks a banana is a telephone.",
+  "Draw a jellyfish on its first day of dance class.",
+  "Draw a dinosaur sneaking into the fridge.",
+  "Draw a frog who just found roller skates.",
+];
+const REVIEWS = [
+  "The moon wants its hat back.",
+  "Your pet has requested an encore.",
+  "Three stars for the legs. Four stars for whatever that sound was.",
+  "The invisible front row is losing it.",
+  "The judges are checking whether that move has a name.",
+];
+type JamPhase = "draw" | "direct" | "reveal" | "shown";
 const STAMPS = [
+  { name: "Blob", paths: [[[155, 112], [169, 86], [206, 76], [251, 90], [278, 119], [259, 146], [218, 153], [175, 144], [155, 112]]] },
   { name: "Eyes", paths: [[[200, 90]], [[240, 90]]] },
   { name: "Leg", paths: [[[218, 120], [201, 151], [171, 169], [156, 167]]] },
   { name: "Wing", paths: [[[210, 118], [165, 79], [128, 62], [150, 109], [178, 136], [210, 118]]] },
@@ -30,7 +49,13 @@ const NOISES = [
 ] as const;
 const MIRRORS = [{ name: "Off", copies: 1 }, { name: "Two", copies: 2 }, { name: "Four", copies: 4 }];
 
-export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }) {
+export function WiggleInk({ play, stop, active }: { play: PlaySound; stop: () => void; active: boolean }) {
+  const [jam, setJam] = useState(true);
+  const [dare, setDare] = useState(0);
+  const [phase, setPhase] = useState<JamPhase>("draw");
+  const cueCard = useRef<HTMLDivElement>(null);
+  const canDraw = !jam || phase === "draw";
+  const canDirect = !jam || phase === "direct";
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [draft, setDraft] = useState<Stroke | null>(null);
   const [copies, setCopies] = useState(1);
@@ -51,7 +76,7 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
   }
 
   function start(event: PointerEvent<SVGSVGElement>) {
-    if (pointer.current !== null || event.button !== 0 || strokes.length >= MAX_STROKES) return;
+    if (!canDraw || pointer.current !== null || event.button !== 0 || strokes.length >= MAX_STROKES) return;
     pointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     const stroke = { digit: patternDigit(strokes.length, pen), points: [getPoint(event)] };
@@ -88,7 +113,41 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
     }))].slice(0, MAX_STROKES));
   }
 
+  function goToPhase(next: JamPhase) {
+    setPhase(next);
+    requestAnimationFrame(() => cueCard.current?.focus());
+  }
+
+  function nextDare() {
+    stop();
+    setDare(previous => (previous + 1) % DARES.length);
+    setStrokes([]);
+    setShow(0);
+    setCue(null);
+    setCopies(1);
+    goToPhase("draw");
+  }
+
+  function changeMode() {
+    stop();
+    setJam(!jam);
+    setPhase("draw");
+    setCue(null);
+    setShow(0);
+  }
+
+  function handOff() {
+    stop();
+    setShow(0);
+    setCue(null);
+    setMove(0);
+    setNoise(0);
+    goToPhase("direct");
+  }
+
   function release() {
+    if (!strokes.length) return;
+    if (jam && phase === "reveal") goToPhase("shown");
     setShow(previous => previous + 1);
     setCue({ expression: MOVES[move].expression, description: "Your pet joins the show!", intensity: 0.8 });
     const digit = strokes[0].digit;
@@ -100,9 +159,19 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
 
   return (
     <section className={styles.toy} aria-label="Wiggle Ink">
-      <h2>Wiggle Ink</h2>
-      <p>Draw a creature, add extra legs or wings, then let it loose.</p>
-      <div className={styles.inkStage}>
+      <div className={styles.jamHeader}>
+        <h2>Wiggle Ink</h2>
+        <button type="button" onClick={changeMode}>{jam ? "Switch to free draw" : "Play Creature Jam"}</button>
+      </div>
+      {jam ? (
+        <div className={styles.jamCard} ref={cueCard} tabIndex={-1} aria-live="polite">
+          {phase === "draw" && <><strong>🎨 The drawing dare</strong><p>{DARES[dare]}</p></>}
+          {phase === "direct" && <><strong>🤫 The secret director</strong><p>Pick a move and a noise. No peeking, artist.</p></>}
+          {phase === "reveal" && <><strong>🎭 Ready for the reveal?</strong><p>Hand it back to the artist. Everyone watch!</p></>}
+          {phase === "shown" && <><strong>🎉 {MOVES[move].name} + {NOISES[noise].name}!</strong><p>{REVIEWS[patternDigit(dare + move + noise, strokes.length) % REVIEWS.length]}</p></>}
+        </div>
+      ) : <p>Draw, stamp, mirror and make your creature dance.</p>}
+      <div className={styles.inkStage} data-show={show > 0} data-drawing={canDraw}>
         <svg aria-label="Drawing pad" className={styles.ink} viewBox="0 0 440 230" preserveAspectRatio="none"
           onPointerDown={start} onPointerMove={draw} onPointerUp={finish}
           onPointerCancel={finish} onLostPointerCapture={finish}>
@@ -127,7 +196,7 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
         </svg>
         <div className={styles.pet}>{active && <LivingCompanion cue={cue} />}</div>
       </div>
-      <div className={styles.controls}>
+      {canDraw && <div className={styles.controls}>
         <fieldset><legend>Stamps</legend><div>
           {STAMPS.map(({ name, paths }) => (
             <button key={name} type="button" disabled={strokes.length + paths.length > MAX_STROKES}
@@ -144,6 +213,8 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
             <button type="button" key={name} aria-pressed={pen === index} onClick={() => setPen(index)}>{name}</button>
           ))}
         </div></fieldset>
+      </div>}
+      {canDirect && <div className={styles.controls}>
         <fieldset><legend>How does it move?</legend><div>
           {MOVES.map(({ key, name }, index) => (
             <button type="button" key={key} aria-pressed={move === index} onClick={() => {
@@ -156,24 +227,37 @@ export function WiggleInk({ play, active }: { play: PlaySound; active: boolean }
           {NOISES.map(({ name, voice }, index) => (
             <button type="button" key={name} aria-pressed={noise === index} onClick={() => {
               setNoise(index);
-              void play([patternDigit(index + 3, index)], voice);
+              if (!jam) void play([patternDigit(index + 3, index)], voice);
             }}>{name}</button>
           ))}
         </div></fieldset>
-      </div>
+      </div>}
       <div className={styles.actions}>
-        <button type="button" className={styles.primary} disabled={!strokes.length} onClick={release}>Let it loose!</button>
-        <button type="button" onClick={() => {
+        {jam && phase === "draw" && <button type="button" className={styles.primary}
+          disabled={!strokes.length} onClick={handOff}>Pass to the director →</button>}
+        {jam && phase === "direct" && <>
+          <button type="button" className={styles.primary} onClick={() => goToPhase("reveal")}>Hide my picks →</button>
+          <button type="button" onClick={() => goToPhase("draw")}>Back to drawing</button>
+        </>}
+        {(!jam || phase === "reveal" || phase === "shown") && <button type="button" className={styles.primary}
+          disabled={!strokes.length} onClick={release}>{jam && phase === "shown" ? "Encore!" : "Let it loose!"}</button>}
+        {jam && phase === "shown" && <button type="button" onClick={handOff}>New director</button>}
+        {jam && (phase === "shown" || (phase === "draw" && !strokes.length)) && <button type="button" onClick={nextDare}>
+          {phase === "draw" ? "Different dare" : "Next dare"}
+        </button>}
+        {!jam && <button type="button" onClick={() => {
           setShow(0);
           setCopies(4);
           setNoise(0);
           setMove(2);
-          if (strokes.length <= MAX_STROKES - 3) stamp([...STAMPS[0].paths, ...STAMPS[2].paths]);
-        }}>🌀 Go weird</button>
-        <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes(previous => previous.slice(0, -1)); }}>Undo ink</button>
-        <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes([]); }}>Clear drawing</button>
+          if (strokes.length <= MAX_STROKES - 3) stamp([...STAMPS[1].paths, ...STAMPS[3].paths]);
+        }}>🌀 Go weird</button>}
+        {canDraw && <>
+          <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes(previous => previous.slice(0, -1)); }}>Undo ink</button>
+          <button type="button" disabled={!strokes.length} onClick={() => { setShow(0); setStrokes([]); }}>Clear drawing</button>
+        </>}
       </div>
-      <p role="status" className={styles.status}>{show ? "It’s doing the " + MOVES[move].name.toLowerCase() + "!" : ""}</p>
+      {!jam && show > 0 && <p role="status" className={styles.status}>It’s doing the {MOVES[move].name.toLowerCase()}!</p>}
     </section>
   );
 }
