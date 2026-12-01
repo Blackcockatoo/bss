@@ -77,7 +77,7 @@ export function PetRuntimeStage({
   function withPerformance(children: React.ReactNode) {
     if (!interactivePerformance || !record) return children;
     return <AliveProvider key={`${record.petId}:${petType}:${record.genomeHash?.redHash ?? ""}:${record.genomeHash?.blueHash ?? ""}:${record.genomeHash?.blackHash ?? ""}`} record={record} form={petType} editing={Boolean(addonEditMode)}
-      controls={<AliveControls petId={record.petId} />}>
+      resting={careAppearance === "cocoon"} controls={<AliveControls petId={record.petId} />}>
       <SceneCuePlayer cue={sceneCue} />
       {children}
     </AliveProvider>;

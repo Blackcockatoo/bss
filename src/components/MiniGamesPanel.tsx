@@ -1,5 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { LEGACY_MATH_GAMES, type LegacyMathGame } from "@/lib/moss60/living/arcade";
+import { usePetRegistryStore } from "@/lib/registry/runtime";
+import { LegacyMathArcade } from "./living-math/LegacyMathArcade";
+import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { WORLDS } from "@/lib/moss60/living/worlds";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -113,6 +120,8 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
   const recordMiniGameResult = useStore((state) => state.recordMiniGameResult);
   const genome = useStore((state) => state.genome);
 
+  const petId = usePetRegistryStore(state => state.activeRecord?.petId ?? null);
+  const [mathGame, setMathGame] = useState<LegacyMathGame | null>(null);
   const [companionGame, setCompanionGame] = useState<CompanionGame | null>(null);
   const [activeGame, setActiveGame] = useState<ActiveGame>(null);
   const [toasts, setToasts] = useState<UnlockToast[]>([]);
@@ -130,18 +139,7 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
     setSoundOn(isSfxEnabled());
   }, []);
 
-  const genomeSeed = useMemo(() => {
-    if (!genome) return undefined;
-    const slices = [
-      ...genome.red60.slice(0, 12),
-      ...genome.blue60.slice(0, 12),
-      ...genome.black60.slice(0, 12),
-    ];
-    return slices.reduce(
-      (total, value, index) => total + value * (index + 5),
-      0,
-    );
-  }, [genome]);
+  const genomeSeed = genome ? companionSignature(genome).seed : undefined;
 
   const baseDifficulty = useMemo(() => getGameDifficulty(evolution), [evolution]);
 
@@ -322,6 +320,22 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
         ))}
       </div>
 
+      {!IS_SCHOOLS_PROFILE && <div className="grid gap-2 sm:grid-cols-2">
+        {(Object.keys(LEGACY_MATH_GAMES) as LegacyMathGame[]).map(game => <button key={game} type="button" aria-haspopup="dialog"
+          onClick={() => setMathGame(game)} className="flex min-h-20 items-center gap-3 rounded-xl border border-cyan-400/45 bg-cyan-950/60 px-4 text-left hover:border-cyan-200">
+          <Gamepad2 className="size-6 shrink-0 text-cyan-200" aria-hidden="true" />
+          <span><strong className="block">{LEGACY_MATH_GAMES[game].title}</strong><span className="text-sm text-cyan-100">{LEGACY_MATH_GAMES[game].instruction}</span></span>
+        </button>)}
+      </div>}
+
+      {!IS_SCHOOLS_PROFILE && <div className="grid gap-2 sm:grid-cols-2">
+        {WORLDS.slice(10).map(game => <Link key={game.id} href={`/app/world-lab?world=${game.id}`}
+          className="flex min-h-20 items-center gap-3 rounded-xl border border-teal-400/45 bg-teal-950/60 px-4 text-left hover:border-teal-200">
+          <Shapes className="size-6 shrink-0 text-teal-200" aria-hidden="true" />
+          <span><strong className="block">{game.name}</strong><span className="text-sm text-teal-100">{game.instruction}</span></span>
+        </Link>)}
+      </div>}
+
       {/* Mastery constellation */}
       <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -471,6 +485,13 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
         wins help your companion grow.
       </p>
 
+      {mathGame && <ViewportDialog label={LEGACY_MATH_GAMES[mathGame].title} onClose={() => setMathGame(null)}>
+        <header className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-2">
+          <h3 className="font-semibold">{LEGACY_MATH_GAMES[mathGame].title}</h3>
+          <Button variant="ghost" className="min-h-11" onClick={() => setMathGame(null)}>Back to Games</Button>
+        </header>
+        <div className="min-h-0 overflow-y-auto"><LegacyMathArcade game={mathGame} seed={companionSignature(genome).seed} petId={petId} /></div>
+      </ViewportDialog>}
       {companionGame && (
         <ViewportDialog label={companionGame.label} onClose={() => setCompanionGame(null)}>
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-4 py-2">
@@ -480,7 +501,7 @@ export function MiniGamesPanel({ petName }: MiniGamesPanelProps) {
             </Button>
           </header>
           <div className="min-h-0 overflow-y-auto p-4">
-            <companionGame.Game onWin={(score) => recordMiniGameResult({
+            <companionGame.Game seed={genomeSeed} onWin={(score) => recordMiniGameResult({
               game: "companion",
               detail: companionGame.id,
               score,

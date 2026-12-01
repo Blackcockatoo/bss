@@ -1,5 +1,7 @@
+import { anatomicalContour, companionAnatomy } from "@/lib/moss60/living/anatomy";
+import { AnatomyPlate } from "../living-math/AnatomyPlate";
 import type { CareAppearance } from "@/pet/careAppearance";
-import { useAliveFrame, weightedFrame } from "@/pet/alive/AliveContext";
+import { useAlive, useAliveFrame, weightedFrame } from "@/pet/alive/AliveContext";
 import { expressionEyes } from "@/pet/alive/presentation";
 import type { DerivedTraits } from "@/lib/genome";
 import type { EvolutionState } from "@/evolution/types";
@@ -191,6 +193,13 @@ export function AuraliaCreature({
 }: AuraliaCreatureProps) {
   const currentForm = AURALIA_FORMS[activeForm];
   const sample = useAliveFrame();
+  const signature = useAlive()?.signature;
+  const anatomy = signature ? companionAnatomy(signature) : undefined;
+  const torso = transformationMode === "squished" ? [50, 50] : transformationMode === "stretched" ? [30, 70] : transformationMode === "grumpy" ? [35, 55] : [40, 60];
+  const bodyProps = {
+    fill: transformationMode === "grumpy" ? "#8B5A3C" : currentForm.baseColor,
+    opacity: transformationMode === "grumpy" ? 0.95 : 0.9,
+  };
   const resting = careAppearance === "cocoon";
   const performed = nativePerformance && sample && !resting ? weightedFrame(sample) : null;
   const showMotion = live && !reducedMotion && !resting;
@@ -260,6 +269,14 @@ export function AuraliaCreature({
             : "transform 0.3s ease-out",
         }}
       >
+        {anatomy ? <g className={showMotion && !performed ? "breathe-anim" : undefined} style={{
+          transformOrigin: "200px 210px",
+          transform: `scale(${1 - orbDeformation.intensity * 0.1})${bodyScale ? ` ${bodyScale}` : ""}`,
+          transition: reducedMotion ? "none" : "transform 0.2s ease-out",
+        }}>
+          <path d={anatomicalContour(anatomy, 200, 210, torso[0], torso[1])} {...bodyProps} />
+          {!resting && <AnatomyPlate anatomy={anatomy} x={200} y={216} radius={23} colour={currentForm.secondaryGold} form="auralia" />}
+        </g> : (
         <ellipse
           cx="200"
           cy="210"
@@ -294,6 +311,7 @@ export function AuraliaCreature({
             transition: "all 0.2s ease-out",
           }}
         />
+        )}
         <ellipse
           cx="200"
           cy="145"

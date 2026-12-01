@@ -1,5 +1,6 @@
 'use client';
 
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { VisualCue } from "@/components/VisualCue";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -56,11 +57,13 @@ export function VimanaFlightSequence({
   toLabel,
   onComplete,
 }: VimanaFlightSequenceProps) {
+  const reducedMotion = useReducedMotion();
   const stateRef = useRef<FlightState | null>(null);
   const [flight, setFlight] = useState<FlightState | null>(null);
   const frameRef = useRef<number | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startLane: number } | null>(null);
   const completedRef = useRef(false);
+  const hiddenAt = useRef<number | null>(null);
   const gateFlashRef = useRef<Set<number>>(new Set());
 
   const particles = useMemo(() => driftParticles(seed, 14, accentHue), [seed, accentHue]);
@@ -70,7 +73,7 @@ export function VimanaFlightSequence({
   // has populated stateRef.
   useEffect(() => {
     const initFrame = requestAnimationFrame(() => {
-      const initial = createFlight(seed, performance.now());
+      const initial = createFlight(seed, performance.now(), 4800);
       stateRef.current = initial;
       setFlight(initial);
     });
@@ -78,9 +81,19 @@ export function VimanaFlightSequence({
   }, [seed]);
 
   useEffect(() => {
+    function trackVisibility() {
+      const now = performance.now();
+      if (document.hidden) hiddenAt.current = now;
+      else if (hiddenAt.current !== null) {
+        const current = stateRef.current;
+        if (current && !current.complete) stateRef.current = { ...current, startedAt: current.startedAt + now - hiddenAt.current };
+        hiddenAt.current = null;
+      }
+    }
+    document.addEventListener("visibilitychange", trackVisibility);
     const step = (timestamp: number) => {
       const current = stateRef.current;
-      if (current && !completedRef.current) {
+      if (current && !completedRef.current && hiddenAt.current === null) {
         const next = tickFlight(current, timestamp);
         if (next !== current) {
           for (const gate of next.gates) {
@@ -94,7 +107,8 @@ export function VimanaFlightSequence({
           if (next.complete) {
             completedRef.current = true;
             triggerHaptic('medium');
-            window.setTimeout(() => onComplete(next.gatesHit), 260);
+            onComplete(next.gatesHit);
+            return;
           }
         }
       }
@@ -102,6 +116,7 @@ export function VimanaFlightSequence({
     };
     frameRef.current = requestAnimationFrame(step);
     return () => {
+      document.removeEventListener("visibilitychange", trackVisibility);
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
   }, [onComplete]);
@@ -137,7 +152,7 @@ export function VimanaFlightSequence({
   return (
     <div
       className="vimana-map-fx absolute inset-0 z-30 flex flex-col overflow-hidden rounded-2xl bg-slate-950"
-      style={{ animation: 'vimana-sheet-up 160ms ease-out' }}
+      style={reducedMotion ? undefined : { animation: 'vimana-sheet-up 160ms ease-out' }}
     >
       <div className="flex items-center justify-between px-4 pt-3 text-xs text-slate-400">
         <span>{fromLabel}</span>
@@ -157,7 +172,7 @@ export function VimanaFlightSequence({
         }}
       >
         {/* Signal particles drifting past for a sense of speed. */}
-        {particles.map((particle, index) => (
+        {!reducedMotion && particles.map((particle, index) => (
           <span
             key={index}
             className="vimana-map-fx absolute h-1 w-1 rounded-full"
@@ -197,7 +212,7 @@ export function VimanaFlightSequence({
         {/* Craft, with the pet riding along. */}
         <div
           className="vimana-map-fx absolute flex -translate-x-1/2 flex-col items-center"
-          style={{ left: `${craftLeft}%`, top: '82%', animation: 'vimana-craft-bob 1.6s ease-in-out infinite' }}
+          style={{ left: `${craftLeft}%`, top: '82%', animation: reducedMotion ? undefined : 'vimana-craft-bob 1.6s ease-in-out infinite' }}
         >
           <span className="text-[10px] text-slate-300"><VisualCue symbol="🐾" /> {petName}</span>
           <span className="text-2xl"><VisualCue symbol="🛸" /></span>
@@ -215,9 +230,17 @@ export function VimanaFlightSequence({
         </div>
       </div>
 
-      <p className="px-4 py-2 text-center text-[11px] text-slate-500">
-        Drag to steer through the gates — arrival is never in doubt, only the bonus.
-      </p>
+      <div className="flex justify-center gap-2 px-4 pt-2" aria-label="Steer craft">
+        {FLIGHT_LANES.map((lane, i) => <button key={lane} type="button" aria-pressed={Math.round(flight.lane) === lane}
+          className="min-h-11 rounded-lg border border-cyan-500/50 px-3 text-sm text-cyan-100"
+          onClick={() => {
+            if (!stateRef.current) return;
+            const next = steerFlight(stateRef.current, lane);
+            stateRef.current = next;
+            setFlight(next);
+          }}>{["Left lane", "Centre lane", "Right lane"][i]}</button>)}
+      </div>
+      <p className="px-4 py-2 text-center text-xs text-slate-300">Steer through the gates to improve your scan.</p>
     </div>
   );
 }

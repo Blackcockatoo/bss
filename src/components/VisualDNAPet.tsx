@@ -1,5 +1,7 @@
 "use client";
 
+import { companionAnatomy } from "@/lib/moss60/living/anatomy";
+
 import {
   useCallback,
   useEffect,
@@ -170,6 +172,7 @@ export function VisualDNAPet({
   const essence = useStore((state) => state.essence);
   const vimanaNodes = useStore((state) => state.vimana?.nodes);
   const alive = useAlive();
+  const anatomy = alive?.signature ? companionAnatomy(alive.signature) : undefined;
   const osReduceMotion = useReducedMotion();
   const motionPaused = useAlivePaused();
   const reducedMotion = Boolean(osReduceMotion) || motionPaused || careAppearance === "cocoon";
@@ -806,6 +809,7 @@ export function VisualDNAPet({
             <PetBodyRenderer
               ref={bodyStageRef}
               spec={resolvedBody}
+                  anatomy={anatomy}
               animate={!reducedMotion}
               className="h-auto w-full max-w-xl overflow-visible"
               showForgeAura
@@ -963,6 +967,7 @@ export function VisualDNAPet({
                 <PetBodyRenderer
                   ref={bodyStageRef}
                   spec={resolvedBody}
+                  anatomy={anatomy}
                   animate={!reducedMotion}
                   className="overflow-visible"
                   performance={performanceFrame}

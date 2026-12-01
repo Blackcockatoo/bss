@@ -1,0 +1,63 @@
+.lab {
+  --surface: #0b1422;
+  --edge: #28394d;
+  min-height: 100dvh;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 2.5vw, 2rem);
+  color: #f1f5f9;
+  background: #08111d;
+}
+.header { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.header h1 { font-size: clamp(1.18rem, 3vw, 2.2rem); font-weight: 750; line-height: 1.12; }
+.header > :last-child { margin-left: auto; }
+.overline { display: flex; align-items: center; gap: .3rem; color: #8ce9d4; font-size: .7rem; font-weight: 700; letter-spacing: .065em; }
+.back { display: inline-grid; place-items: center; flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; border: 1px solid var(--edge); border-radius: .7rem; background: var(--surface); }
+.back:hover, .back:focus-visible { border-color: #5eead4; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.dock { min-width: 0; }
+.picker { position: relative; display: block; }
+.picker select { appearance: none; width: 100%; min-height: 2.75rem; padding: .5rem 2.5rem .5rem .75rem; color: #e9f9f6; background: var(--surface); border: 1px solid var(--edge); border-radius: .65rem; font-weight: 650; }
+.picker svg { position: absolute; right: .75rem; top: .85rem; pointer-events: none; }
+.worldList { display: none; }
+.experiment, .record { position: relative; min-width: 0; padding: clamp(.75rem, 1.75vw, 1.25rem); border: 1px solid var(--edge); border-radius: 1rem; background: var(--surface); }
+.record { display: grid; align-content: start; justify-items: start; gap: .75rem; max-height: 74dvh; overflow: auto; }
+.experimentHead { display: flex; align-items: start; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; }
+.experimentHead h2 { font-weight: 750; font-size: clamp(1.05rem, 2.2vw, 1.5rem); }
+.experimentHead p { margin-top: .15rem; color: #c0d0dd; font-size: .875rem; }
+.canvas {
+  position: relative; height: clamp(11rem, 39dvh, 33rem); overflow: hidden;
+  border: 1px solid #33465e; border-radius: .8rem; padding: .25rem .25rem 1.65rem;
+  background-color: #080f1a;
+  background-image: radial-gradient(ellipse at center, #14394780, transparent 72%), radial-gradient(#607a9444 1px, transparent 1px);
+  background-size: auto, 16px 16px;
+}
+.caption { position: absolute; bottom: .4rem; left: .6rem; right: .6rem; display: flex; gap: .45rem; font-size: .8rem; color: #d4e6ed; }
+.caption span { margin-left: auto; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .7rem; }
+.stepper { display: inline-flex; align-items: center; gap: .375rem; font-size: .83rem; white-space: nowrap; }
+.stepper button { min-width: 2.75rem; }
+.feedback { display: flex; align-items: start; justify-content: space-between; gap: .5rem; }
+.feedback p { padding-block: .6rem; color: #d1ece5; font-size: .83rem; min-block-size: 2.75rem; }
+.explanation { position: absolute; left: .75rem; right: .75rem; bottom: 3rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-height: 45dvh; overflow: auto; padding: .85rem; background: #101e2e; border: 1px solid #426277; border-radius: .8rem; box-shadow: 0 10px 25px #0009; }
+.explanation p { flex: 1 0 13rem; font-size: .875rem; }
+@media (min-width: 60rem) {
+  .workspace { grid-template-columns: 13.4rem minmax(0, 1fr); }
+  .picker { display: none; }
+  .worldList { display: grid; gap: .23rem; max-height: 82dvh; overflow: auto; border: 1px solid var(--edge); border-radius: 1rem; padding: .45rem; background: var(--surface); }
+  .worldList button { min-height: 2.65rem; padding: .4rem .6rem; text-align: left; font-size: .82rem; font-weight: 630; border-radius: .55rem; }
+  .worldList button:hover { background: #18293b; }
+  .worldList button[aria-pressed="true"] { background: #163a3f; color: #a7f3e3; }
+  .canvas { height: clamp(16rem, 54dvh, 37rem); }
+}
+@media (max-height: 45rem) and (min-width: 45rem) {
+  .canvas { height: min(42dvh, 18rem); }
+}
+
+.gamesPicker select { width: 100%; min-height: 2.75rem; padding: .3rem; background: #172b3b; border: 1px solid #3d596a; border-radius: .55rem; }
+@media print {
+  .lab, .record { min-height: 0; max-height: none; overflow: visible; color: black; background: white; }
+  .workspace { display: block; }
+  .dock, .back { display: none; }
+  .record h3, .record p, .overline { color: black; }
+}

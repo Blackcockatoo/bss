@@ -11,10 +11,11 @@ import {
 } from "@/lib/childSafeBaseline";
 
 export function GET(request: NextRequest) {
-  const response = NextResponse.redirect(
-    new URL(FIELD_MODE_LESSONS_PATH, request.url),
-    307,
-  );
+  // Resolve against the browser's origin, including behind a reverse proxy.
+  const response = new NextResponse(null, {
+    status: 307,
+    headers: { Location: FIELD_MODE_LESSONS_PATH },
+  });
 
   const isPrefetch =
     request.headers.get("next-router-prefetch") === "1" ||

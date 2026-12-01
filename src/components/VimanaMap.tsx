@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Compass, MapPin, Radar, Sparkles } from 'lucide-react';
 
 import { useStore } from '@/lib/store';
 import type { VimanaDiscoveryStage, VimanaFieldType, VimanaNode } from '@/lib/vimana';
 import { discoveryStageRank, isVimanaNodeDiscovered } from '@/lib/vimana';
 
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { seedForMath } from "@/lib/moss60/living/core";
+import { rememberMath } from "@/lib/moss60/living/memory";
+import { usePetRegistryStore } from "@/lib/registry/runtime";
+import { VimanaFlightSequence } from "./VimanaFlightSequence";
+import { ViewportDialog } from "./ui/viewport-dialog";
 import { SilentRelay } from './SilentRelay';
 import { Button } from './ui/button';
 
@@ -148,6 +154,10 @@ function stageProgress(stage: VimanaDiscoveryStage): number {
 }
 
 export function VimanaMap() {
+  const pet = usePetRegistryStore(state => state.activeRecord);
+  const genome = useStore(state => state.genome);
+  const [flight, setFlight] = useState<{ seed: number; to: string; from: string; node: string; petId: string | null } | null>(null);
+  const [flightResult, setFlightResult] = useState("");
   const [scanner, setScanner] = useState(false);
   const [departing, setDeparting] = useState(false);
   const departureTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -169,6 +179,16 @@ export function VimanaMap() {
     () => vimana.nodes.find((node) => node.id === selectedId) ?? vimana.nodes[0],
     [selectedId, vimana.nodes],
   );
+
+  const completeFlight = useCallback((gates: number) => {
+    if (!flight) return;
+    if ((usePetRegistryStore.getState().activeRecord?.petId ?? null) === flight.petId) {
+      exploreCell(flight.node, { scanQuality: 59 + gates * 12 });
+      if (gates > 0) rememberMath(flight.petId, { activity: "Vimana", skill: "geometry", outcome: "explored", observation: `Steered through ${gates} of 3 flight gates` });
+    }
+    setFlight(null);
+    setFlightResult(`Passed ${gates} of 3 gates. Flight complete.`);
+  }, [exploreCell, flight]);
 
   if (!selectedNode) {
     return <p className="py-10 text-center text-sm text-zinc-400">No Vimana signals are available yet.</p>;
@@ -234,6 +254,14 @@ export function VimanaMap() {
         </div>
       </div>
 
+      {flight && <ViewportDialog label="Vimana flight" onClose={() => setFlight(null)}>
+        <div className="flex items-center justify-between p-3"><h3 className="font-semibold">Vimana flight</h3><Button variant="ghost" onClick={() => setFlight(null)}>Cancel flight</Button></div>
+        <div className="relative h-[min(65dvh,27rem)] min-h-0">
+          <VimanaFlightSequence seed={flight.seed} fromLabel={flight.from} toLabel={flight.to}
+            accentHue={193} petName={pet?.name ?? "Companion"} onComplete={completeFlight} />
+        </div>
+      </ViewportDialog>}
+      <p role="status" className="sr-only">{flightResult}</p>
       <SilentRelay scanner={scanner} setScanner={setScanner} />
       <p role="status" className="sr-only">{departing ? 'Field response received' : ''}</p>
       <label className="block text-sm text-cyan-100">Destination
@@ -406,9 +434,19 @@ export function VimanaMap() {
             </div>
 
             <div className="flex flex-col gap-2">
-              {selectedNode.discoveryStage !== 'mastered' && (
+              {selectedNode.discoveryStage !== 'mastered' && (<>
                 <Button onClick={handleScan} className="min-h-[46px] w-full gap-2"><Radar className="h-4 w-4" />{STAGE_ACTION[selectedNode.discoveryStage]}</Button>
-              )}
+                <Button variant="outline" className="mt-2 w-full" onClick={() => {
+                  const active = vimana.nodes.find(node => node.id === vimana.activeNodeId);
+                  const route = `${active?.id ?? "launch"}|${selectedNode.id}`;
+                  setFlightResult("");
+                  setFlight({
+                    seed: seedForMath(`${companionSignature(genome).seed}|${route}`),
+                    to: nodeDisplayName(selectedNode), from: active ? nodeDisplayName(active) : "Launch",
+                    node: selectedNode.id, petId: pet?.petId ?? null,
+                  });
+                }}>Fly the route</Button>
+              </>)}
               {selectedNode.anomaly?.state === 'active' && (
                 <Button onClick={handleResolve} variant="outline" className="min-h-[46px] w-full gap-2 border-amber-400/60 text-amber-300 hover:bg-amber-500/10"><AlertTriangle className="h-4 w-4" />Resolve Anomaly</Button>
               )}

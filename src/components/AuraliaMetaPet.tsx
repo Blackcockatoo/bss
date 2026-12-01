@@ -61,7 +61,7 @@ import {
 import {
   AURALIA_FORMS, AuraliaCreature, AuraliaCreatureDefs, resolveAuraliaForm, resolveAuraliaMarkings, auraliaStrandMarkings, type FormKey,
 } from "./auralia/AuraliaCreature";
-import { MechanicsShowcase } from "./auralia/MechanicsShowcase";
+import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
 import { SubAtomicParticleField } from "./auralia/SubAtomicParticleField";
 import { TemporalEchoTrail } from "./auralia/TemporalEchoTrail";
 import { YantraMorphBackdrop } from "./auralia/YantraMorphBackdrop";
@@ -2805,13 +2805,10 @@ const AuraliaMetaPet: React.FC<AuraliaMetaPetProps> = ({
                 </div>
               </div>
 
-              <MechanicsShowcase
-                seedName={seedName}
-                energy={energy}
-                curiosity={curiosity}
-                bond={bond}
-                field={field}
-              />
+              {!IS_SCHOOLS_PROFILE && <Link href="/app/world-lab"
+                className="inline-flex min-h-11 items-center rounded-xl border border-teal-400/50 px-4 py-2 font-semibold text-teal-100 hover:bg-teal-950">
+                Open Mathematical World Lab
+              </Link>}
 
               <div className="bg-gray-900/80 rounded-2xl p-6 border border-yellow-600/20">
                 <h3 className="text-xl font-semibold text-yellow-400 mb-4">

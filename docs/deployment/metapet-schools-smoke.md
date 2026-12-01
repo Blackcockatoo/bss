@@ -49,6 +49,8 @@ This runbook must be completed **manually** before triggering the MetaPet School
 - [ ] With Field Mode active, direct visits to `/shop`, `/wallet`, `/marketplace`, `/breeding`, `/identity`, `/digital-dna`, `/alchemist`, `/social`, `/share`, and `/teachers` redirect to `/schools/field`
 - [ ] With Field Mode active, a blocked `/api/...` request returns opaque `404 {"error":"not_found"}`
 - [ ] Consumer pet-update buttons and `/pet` links do not appear inside Field lessons
+- [ ] Open Activities → Mathematical World Lab. Save a Geometry Garden pattern and complete a Fraction Forge order. Both appear in the classroom session record and its export without a name or companion identifier.
+- [ ] Refresh the lab. Its previous session observations are gone. Open the MOSS60 Observatory explanation and confirm the classroom version has no link into the companion application.
 - [ ] `Exit Field Mode` clears the Field boundary and returns to `/schools`; normal core routes remain available outside Field Mode
 
 ### 3B. Pass 4 Offline and Emergency Pack (`/schools/field/offline`)
@@ -56,7 +58,7 @@ This runbook must be completed **manually** before triggering the MetaPet School
 - [ ] While online, `Download complete Field Pack` finishes successfully and reports a verified file count
 - [ ] All seven lessons show a `Print / save PDF fallback` link
 - [ ] Each `/schools/field/print/[slug]` route contains the teacher script, five guided steps, support/extension options and alias-only notes warning
-- [ ] In browser DevTools, switch Network to Offline and hard-reload `/schools/field`, `/schools/field/lessons`, each lesson, Classroom, Passport, Review, Teacher Guide, Safety & Privacy and one printable route
+- [ ] In browser DevTools, switch Network to Offline and hard-reload `/schools/field`, `/schools/field/lessons`, each lesson, Classroom, Passport, Review, Teacher Guide, Safety & Privacy, Mathematical World Lab and one printable route
 - [ ] Close and reopen the browser while still offline; the last installed Field Pack remains usable
 - [ ] Offline guided lessons show static demonstration-pet visuals and remain fully operable
 - [ ] A deliberately interrupted `Check and repair pack` leaves the existing installed version active

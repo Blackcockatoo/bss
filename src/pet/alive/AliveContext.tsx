@@ -10,6 +10,9 @@ import { useStore } from "@/lib/store";
 import type { PetRecordV2 } from "@/lib/registry";
 import { usePetRegistryStore } from "@/lib/registry/runtime";
 import type { PetForm } from "@/lib/petForms";
+import { CreatureMath } from "@/components/living-math/CreatureMath";
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { chooseWeighted, sampleMath } from "@/lib/moss60/living/core";
 import { deriveMoss60Embodiment } from "@/lib/moss60/embodiment";
 import { seedFor } from "@/lib/expressions/studio";
 import { getGenomeVisualFingerprint } from "@/visual-dna/bodyForgeAdapter";
@@ -89,6 +92,7 @@ export function ScenePerformance({ form, cue, children }: {
   const director = useMemo(() => personality ? createDirector({
     form,
     personality,
+    signature: companionSignature(genome),
     embodiment: genome ? deriveMoss60Embodiment(genome) : undefined,
     seed: seedFor(genome ? getGenomeVisualFingerprint(genome) : form),
     blocked: () => document.hidden || useStore.getState().systemState === "sealed",
@@ -102,8 +106,8 @@ export function ScenePerformance({ form, cue, children }: {
 }
 
 
-export function AliveProvider({ record, form, editing, children, controls }: {
-  record: PetRecordV2; form: PetForm; editing: boolean; children: ReactNode; controls: ReactNode;
+export function AliveProvider({ record, form, editing, children, controls, resting = false }: {
+  record: PetRecordV2; form: PetForm; editing: boolean; children: ReactNode; controls: ReactNode; resting?: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const habit = useRef<number | null>(null);
@@ -128,7 +132,9 @@ export function AliveProvider({ record, form, editing, children, controls }: {
     return writeGreetingHabit(record.petId, habit.current);
   }
   const clock = useRef({ stage: record.evolution.state, ceremonyUntil: 0, editing });
+  const signature = companionSignature(record.genome);
   const [director] = useState(() => createDirector({
+    signature,
     form, personality: record.traits.personality, embodiment: deriveMoss60Embodiment(record.genome), seed: seedFor(getGenomeVisualFingerprint(record.genome)),
     blocked: () => {
       const state = useStore.getState();
@@ -212,7 +218,8 @@ export function AliveProvider({ record, form, editing, children, controls }: {
       if (!visible.current || document.hidden || reduced || director.isPaused()) return;
       timeout = window.setTimeout(() => {
         const { vitals } = useStore.getState();
-        const id = idleExpression(director.seed, index, director.getMode(), vitals.energy < 33, director.personality.curiosity);
+        const variation = chooseWeighted(signature.behaviourWeights, sampleMath(signature.seed, index));
+        const id = idleExpression(director.seed, 4 * index + variation, director.getMode(), vitals.energy < 33, director.personality.curiosity);
         if (director.play(id, { source: "ambient", intensity: .65 + director.personality.energy / 380 })) index++;
         schedule();
       }, idleDelayMs(director.seed, index, director.getMode()) * (director.embodiment?.idleRest ?? 1));
@@ -247,7 +254,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
       document.removeEventListener("visibilitychange", onVisibility);
       director.stop();
     };
-  }, [director, reduced, welcome]);
+  }, [director, reduced, signature, welcome]);
   return <Context.Provider value={director}>
     <MotionContext.Provider value={{ guardianReduced, setGuardianReduced }}>
     <SceneContext.Provider value={{ garden, toggleGarden: () => setGarden(open => !open), setRhythmStatus: setStageStatus }}>
@@ -286,7 +293,7 @@ export function AliveProvider({ record, form, editing, children, controls }: {
               onPointerUpCapture={trace.end}
               onPointerCancel={trace.cancel}
               onLostPointerCapture={trace.cancel}>
-              {children}
+              <CreatureMath signature={signature} form={form} petId={record.petId} inert={editing} resting={resting} reduced={reduced || !stageVisible || drawing}>{children}</CreatureMath>
               {garden && stageVisible && <MoonlitGarden director={director} />}
             </div>
             {physicsOpen && !editing && <PhysicsEnvironments director={director} />}

@@ -178,6 +178,15 @@
         let bossRewardPending = null;
 
         let aliens = [];
+        let formationClock = 0;
+        const waveParam = new URLSearchParams(location.search).get('wave');
+        const waveSeed = waveParam !== null && /^\d{1,10}$/.test(waveParam) ? Number(waveParam) >>> 0 : 0;
+        function formationSample(index) {
+            let value = (waveSeed + Math.imul(index + 1, 0x9e3779b9)) >>> 0;
+            value = Math.imul(value ^ (value >>> 16), 0x21f0aaad);
+            value = Math.imul(value ^ (value >>> 15), 0x735a2d97);
+            return ((value ^ (value >>> 15)) >>> 0) / 4294967296;
+        }
         let bananas = [];
         let groundBananas = [];
         let particles = [];
@@ -2387,6 +2396,7 @@
 
         function createAliens() {
             aliens = [];
+            formationClock = 0;
             if (isBossLevel(level)) {
                 createBoss(level);
                 return;
@@ -2412,7 +2422,9 @@
                         cryTimer: 0,
                         fallSpeed: 0,
                         rotation: 0,
-                        bobOffset: Math.random() * Math.PI * 2,
+                        bobOffset: (formationSample(level * 41 + row) + col / cols) * Math.PI * 2,
+                        bobDisplacement: 0,
+                        bobPeriod: 310 + 160 * formationSample(level * 73 + row),
                         slipping: false,
                         slipDir: 0,
                         isMinion: false,
@@ -3293,6 +3305,7 @@
                 return;
             }
 
+            formationClock += dt;
             alienMoveTimer += dt;
             if (alienMoveTimer > 16) {
                 alienMoveTimer = 0;
@@ -3302,7 +3315,9 @@
                     if (!alien.alive) return;
                     if (!alien.crying && !alien.slipping) {
                         alien.x += alienDirection * alienSpeed;
-                        alien.y += Math.sin(Date.now() / 300 + alien.bobOffset) * 0.3;
+                        const bob = 5 * Math.sin(formationClock / alien.bobPeriod + alien.bobOffset);
+                        alien.y += bob - alien.bobDisplacement;
+                        alien.bobDisplacement = bob;
                         if (alien.x <= 10 || alien.x >= canvas.width - alien.width - 10) hitEdge = true;
                         lowestY = Math.max(lowestY, alien.y);
                     }

@@ -2,6 +2,8 @@
 
 import { VisualCue } from "@/components/VisualCue";
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { sampleMath, seedForMath } from "@/lib/moss60/living/core";
 import { useStore } from '@/lib/store';
 import { GeometryArcadeLauncher } from './living-genome/GeometryArcadeLauncher';
 import { LivingCompanion } from './living-genome/LivingScene';
@@ -91,6 +93,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
   const vitals  = useStore(s => s.vitals);
   const recordBattle = useStore(s => s.recordBattle);
 
+  const battleSeed = useRef<number | null>(null);
   const [phase, setPhase]           = useState<Phase>('idle');
   const [opponent, setOpponent]     = useState('');
   const [playerHp, setPlayerHp]     = useState(0);
@@ -137,6 +140,8 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
   }, [battleLog]);
 
   function startBattle(opponentName: string) {
+    const genome = useStore.getState().genome;
+    battleSeed.current = genome ? seedForMath(`${companionSignature(genome).seed}|${opponentName}|${battle.wins + battle.losses}`) : null;
     const pType = relay ? 'Echo' : derivePlayerType(battle.energyShield);
     const pStats = relay ? { maxHp: 80, attack: 15, defense: 20, speed: 10 } : derivePlayerStats(vitals, battle.energyShield, battle.streak);
     const oStats = relay ? { maxHp: 115, attack: 12, defense: 16, speed: 12, type: "Prism" as const } : getOpponentStats(opponentName, battle.wins);
@@ -195,10 +200,13 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
       setPlayerMoves(updatedMoves);
     }
 
+    const seed = battleSeed.current;
+    let draw = turn * 12;
+    const random = seed === null ? Math.random : () => sampleMath(seed, draw++);
     // Opponent picks a random move with PP > 0
     const availableOpp = opponentMoves.filter(m => m.pp > 0);
     const oppMove = incoming ?? (availableOpp.length > 0
-      ? availableOpp[Math.floor(Math.random() * availableOpp.length)]
+      ? availableOpp[Math.floor(random() * availableOpp.length)]
       : opponentMoves[0]); // fallback (struggle)
 
     // Decrement opponent PP
@@ -210,6 +218,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
     if (relayAction) setCue({ ...battleExpressions[relayAction] });
 
     const outcome = executeTurn({
+      random,
       playerName: companionName,
       playerHp,
       playerAtk,
@@ -279,7 +288,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
     };
     if (reduceMotion) completeTurn();
     else turnTimer.current = setTimeout(completeTurn, 650);
-  }, [phase, reduceMotion, companionName, playerMoves, opponentMoves, playerHp, playerAtk, playerDef, playerSpd, playerType, playerStatus, opponent, opponentHp, opponentAtk, opponentDef, opponentSpd, opponentType, opponentStatus, recordBattle, onWin, relay, syncReady, incoming, selectedMove]);
+  }, [phase, reduceMotion, companionName, playerMoves, opponentMoves, playerHp, playerAtk, playerDef, playerSpd, playerType, playerStatus, opponent, opponentHp, opponentAtk, opponentDef, opponentSpd, opponentType, opponentStatus, recordBattle, onWin, relay, syncReady, incoming, selectedMove, turn]);
 
   if (relay && phase === 'idle') {
     return <div className="living-world space-y-3">

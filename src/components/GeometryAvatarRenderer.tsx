@@ -1,5 +1,8 @@
 "use client";
 
+import { AnatomyPlate } from "@/components/living-math/AnatomyPlate";
+import { companionAnatomy } from "@/lib/moss60/living/anatomy";
+
 import { useMemo, useRef } from "react";
 import { useStore } from "@/lib/store";
 import type { CareAppearance } from "@/pet/careAppearance";
@@ -186,7 +189,8 @@ export function GeometryAvatarRenderer({
 
 
   const spriteMovement = reduceMotion || performing ? "idle" : movement ?? behavior.movement;
-  const artwork = <>
+  const anatomy = alive?.signature ? companionAnatomy(alive.signature) : undefined;
+  const layers = <>
       <SriYantraPetDisplay
         red={petProfile.strands.red}
         blue={petProfile.strands.blue}
@@ -201,9 +205,14 @@ export function GeometryAvatarRenderer({
         aria-hidden
         data-testid="geometry-evolution-stage"
       >
+        {anatomy && !resting && <AnatomyPlate anatomy={anatomy} x={200} y={248}
+          radius={32} colour="#79f7e4" form="geometry" />}
         <GeometryEvolutionAdornment evolutionState={evolutionState} traits={traits} stageEmphasis={stageEmphasis} />
       </svg>
   </>;
+  const artwork = anatomy && !resting
+    ? <div className="relative w-full" style={{ transform: `scaleX(${anatomy.proportion})` }}>{layers}</div>
+    : layers;
   const creature = alive
     ? <AliveGeometryMotion gaze={touch.gaze} resting={resting}>{artwork}</AliveGeometryMotion>
     : artwork;
