@@ -1,5 +1,6 @@
 'use client';
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Compass, MapPin, Radar, Sparkles } from 'lucide-react';
 
@@ -15,6 +16,7 @@ import { VimanaFlightSequence } from "./VimanaFlightSequence";
 import { ViewportDialog } from "./ui/viewport-dialog";
 import { SilentRelay } from './SilentRelay';
 import { Button } from './ui/button';
+import "./VimanaMap.css";
 
 const VIEWBOX = { width: 900, height: 560, paddingX: 120, paddingY: 88 };
 
@@ -262,33 +264,32 @@ export function VimanaMap() {
         </div>
       </ViewportDialog>}
       <p role="status" className="sr-only">{flightResult}</p>
-      <SilentRelay scanner={scanner} setScanner={setScanner} />
       <p role="status" className="sr-only">{departing ? 'Field response received' : ''}</p>
-      <label className="block text-sm text-cyan-100">Destination
-        <select className="mt-2 min-h-11 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-sm text-white" value={selectedNode.id} onChange={event => setSelectedId(event.target.value)}>
-          {vimana.nodes.map(node => <option key={node.id} value={node.id}>{nodeDisplayName(node)} · {STAGE_LABEL[node.discoveryStage]}</option>)}
-        </select>
-      </label>
-      <div className="vimana-workspace grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(250px,0.85fr)]">
-        <section className="vimana-atlas relative min-h-[390px] overflow-hidden rounded-[1.75rem] border border-cyan-500/20 bg-[#030711] shadow-[inset_0_1px_0_rgba(103,232,249,0.12),0_30px_90px_rgba(0,0,0,0.34)]">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between px-4 py-3 text-xs uppercase tracking-[0.2em] text-cyan-200/55">
-            <span>Route lattice // {routeSegments.length} links</span>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="block min-w-0 flex-1 text-sm text-cyan-100">Destination
+          <select className="mt-2 min-h-11 w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-sm text-white" value={selectedNode.id} onChange={event => setSelectedId(event.target.value)}>
+            {vimana.nodes.map(node => <option key={node.id} value={node.id}>{nodeDisplayName(node)} · {STAGE_LABEL[node.discoveryStage]}</option>)}
+          </select>
+        </label>
+        <a href="#silent-relay" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/30 bg-slate-900 px-3 text-sm font-medium text-cyan-100 hover:border-cyan-200">
+          <Radar aria-hidden="true" className="size-4 shrink-0" /> Silent Relay
+        </a>
+      </div>
+      <div className="vimana-workspace grid items-start gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(250px,0.85fr)]">
+        <section className="vimana-atlas relative isolate overflow-hidden rounded-[1.75rem] border border-cyan-300/30 shadow-[inset_0_1px_0_rgba(103,232,249,0.12),0_30px_90px_rgba(0,0,0,0.34)]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between gap-2 bg-gradient-to-b from-slate-950/85 to-transparent px-4 pb-4 pt-3 text-[10px] uppercase tracking-[0.12em] text-cyan-100">
+            <span>Routes · {routeSegments.length} links</span>
             <span>Projection x·y·z</span>
           </div>
           <svg
             aria-label="Interactive Vimana field atlas"
-            className="h-full min-h-[390px] w-full"
+            className="block aspect-[900/560] min-h-[310px] w-full"
             data-testid="vimana-field-atlas"
             preserveAspectRatio="xMidYMid meet"
             role="group"
             viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`}
           >
             <defs>
-              <radialGradient id="vimana-space" cx="50%" cy="43%" r="72%">
-                <stop offset="0%" stopColor="#10233d" stopOpacity="0.72" />
-                <stop offset="48%" stopColor="#07111f" stopOpacity="0.88" />
-                <stop offset="100%" stopColor="#02040a" />
-              </radialGradient>
               <pattern id="vimana-grid" width="44" height="44" patternUnits="userSpaceOnUse">
                 <path d="M44 0H0V44" fill="none" stroke="#22d3ee" strokeOpacity="0.055" />
               </pattern>
@@ -297,7 +298,6 @@ export function VimanaMap() {
                 <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
               </filter>
             </defs>
-            <rect width={VIEWBOX.width} height={VIEWBOX.height} fill="url(#vimana-space)" />
             <rect width={VIEWBOX.width} height={VIEWBOX.height} fill="url(#vimana-grid)" />
             <g aria-hidden="true" fill="none" opacity="0.42">
               <ellipse cx="450" cy="286" rx="355" ry="176" stroke="#38bdf8" strokeDasharray="4 15" strokeOpacity="0.28" />
@@ -324,7 +324,7 @@ export function VimanaMap() {
                     stroke={highlighted ? '#67e8f9' : charted ? '#38bdf8' : '#64748b'}
                     strokeDasharray={charted ? undefined : '5 10'}
                     strokeLinecap="round"
-                    strokeOpacity={highlighted ? 0.9 : charted ? 0.42 : 0.24}
+                    strokeOpacity={highlighted ? 1 : charted ? 0.66 : 0.58}
                     strokeWidth={highlighted ? 3.5 : charted ? 2 : 1.4}
                     vectorEffect="non-scaling-stroke"
                   />
@@ -381,25 +381,36 @@ export function VimanaMap() {
               })}
             </g>
           </svg>
-          <div className="pointer-events-none absolute inset-x-4 bottom-3 flex justify-between text-xs text-zinc-500">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap justify-between gap-x-3 gap-y-1 bg-slate-950/85 px-4 py-2 text-xs text-slate-200">
             <span>Mood <strong className="text-emerald-300">{Math.round(vitals.mood)}%</strong></span>
             <span>Scans <strong className="text-cyan-200">{vimana.scansPerformed}</strong> · Resolved <strong className="text-emerald-200">{vimana.anomaliesResolved}</strong></span>
           </div>
         </section>
 
         <aside className="vimana-inspector overflow-hidden rounded-[1.75rem] border border-slate-700/70 bg-slate-950/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-          <div className="h-1.5" style={{ background: `linear-gradient(90deg, ${selectedVisual.colour}, ${selectedVisual.glow})`, boxShadow: `0 0 20px ${selectedVisual.glow}66` }} />
-          <div className="space-y-4 p-4 sm:p-5">
-            <div>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Selected field</p>
-                  <h3 className="mt-1 text-xl font-black text-white" data-testid="vimana-inspector-title">{nodeDisplayName(selectedNode)}</h3>
-                </div>
-                <span className={`rounded-full border px-2.5 py-1 text-xs font-bold uppercase ${selectedVisual.pillClass}`}>{selectedVisual.label}</span>
+          <div className="relative isolate flex aspect-[16/9] min-h-32 items-end overflow-hidden bg-[#071224]">
+            {selectedDiscovered ? (
+              <Image
+                unoptimized
+                src={`/metapet-scenes/vimana/${selectedNode.fieldType}.webp`}
+                width={768}
+                height={432}
+                alt=""
+                className="absolute inset-0 -z-20 size-full object-cover"
+              />
+            ) : (
+              <div aria-hidden="true" className="vimana-unknown-field absolute inset-0 -z-20 grid place-items-center pb-7 text-slate-300">
+                <Radar className="size-12" strokeWidth={1.2} />
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-400">{STAGE_HINT[selectedNode.discoveryStage]}</p>
+            )}
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
+            <div className="flex w-full flex-wrap items-end justify-between gap-2 px-4 pb-3 pt-8">
+              <h3 className="min-w-0 break-words text-xl font-black text-white" data-testid="vimana-inspector-title">{nodeDisplayName(selectedNode)}</h3>
+              <span className={`rounded-full border bg-slate-950 px-2.5 py-1 text-xs font-bold uppercase ${selectedVisual.textClass}`} style={{ borderColor: selectedVisual.colour }}>{selectedVisual.label}</span>
             </div>
+          </div>
+          <div className="space-y-4 p-4 sm:p-5">
+            <p className="text-xs leading-relaxed text-slate-300">{STAGE_HINT[selectedNode.discoveryStage]}</p>
 
             <div>
               <div className="mb-1.5 flex justify-between text-xs uppercase tracking-wide text-zinc-500">
@@ -462,6 +473,7 @@ export function VimanaMap() {
           return <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${visual.pillClass}`} key={field}><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: visual.colour, boxShadow: `0 0 8px ${visual.glow}` }} />{visual.label}</span>;
         })}
       </div>
+      <SilentRelay scanner={scanner} setScanner={setScanner} />
     </div>
   );
 }
