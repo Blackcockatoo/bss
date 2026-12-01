@@ -173,7 +173,9 @@ function discoverAssets(text, baseUrl) {
         if (url.origin !== self.location.origin) continue;
         const pathname = url.pathname;
         const assetExtension = /\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|webp|gif|svg|mp3|wav|ogg)$/i;
-        if (pathname.startsWith("/_next/static/") || assetExtension.test(pathname)) {
+        // Bundler runtime prefixes such as /_next/static/chunks/e are
+        // fragments, so cache only complete asset filenames.
+        if (assetExtension.test(pathname)) {
           url.hash = "";
           found.add(url.pathname + url.search);
         }

@@ -136,7 +136,7 @@ const viewports = [
     await page.setViewportSize(viewports[2]);await go('/app/battle');
     await page.locator('[data-geometry-sprite]>svg').first().waitFor();
     await page.getByRole('button',{name:'Play geometry in Monkey Invaders',exact:true}).click();
-    await page.waitForURL('**/monkey-invaders.html');
+    await page.waitForURL(url => url.pathname === '/monkey-invaders.html' && /^\d{1,10}$/.test(url.searchParams.get('wave') ?? ''));
     await page.getByRole('button',{name:'Pilot: Geometry',exact:true}).waitFor();report.capture=true;
     await page.getByRole('button',{name:'Pilot: Geometry',exact:true}).click();
     await page.getByRole('button',{name:'Pilot: Monkey',exact:true}).click();

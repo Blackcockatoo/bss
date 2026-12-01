@@ -76,7 +76,7 @@ describe("generated service worker", () => {
       const pathname = new URL(request.url, "https://example.com").pathname;
       if (pathname === failingPath) throw new Error("network interrupted");
       if (pathname.endsWith(".js")) {
-        return new Response("self.__fieldChunk = true;", {
+        return new Response('self.__fieldChunk = true; const prefix = "/_next/static/chunks/e";', {
           status: 200,
           headers: { "Content-Type": "application/javascript" },
         });
@@ -159,6 +159,7 @@ describe("generated service worker", () => {
     });
     expect(first.ok).toBe(true);
     expect(first.result?.active?.version).toBe("field-pass-4-one");
+    expect(fetchMock.mock.calls.some(([request]) => request.url.endsWith("/_next/static/chunks/e"))).toBe(false);
 
     const outsidePack = await message({
       type: "FIELD_PACK_INSTALL",
