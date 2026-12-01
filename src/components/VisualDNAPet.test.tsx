@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EvolutionData } from '@/evolution/types';
@@ -111,6 +111,41 @@ describe('VisualDNAPet renderer', () => {
       expect(container.querySelectorAll('svg[aria-label$="body"]')).toHaveLength(1);
     });
     expect(container.querySelectorAll('.opacity-0')).toHaveLength(0);
+  });
+
+  it('closes both eyes and folds its wings for a cocoon, then reopens them', async () => {
+    const VisualDNAPet = await loadVisualDNAPet();
+    const { container, rerender } = render(<VisualDNAPet careAppearance="cocoon" />);
+    const eyelids = () => Array.from(container.querySelectorAll('ellipse[fill="#fffdf4"]'));
+    const foldedWings = () => container.querySelectorAll('g[transform*=" rotate(30) "], g[transform*=" rotate(-30) "]');
+
+    expect(eyelids().map(eye => Number(eye.getAttribute('ry')))).toEqual([1.1, 1.1]);
+    expect(foldedWings()).toHaveLength(2);
+
+    rerender(<VisualDNAPet careAppearance="steady" />);
+    expect(eyelids().every(eye => Number(eye.getAttribute('ry')) > 2)).toBe(true);
+    expect(foldedWings()).toHaveLength(0);
+  });
+
+  it('follows a held touch with its pupils and tilts toward it', async () => {
+    const VisualDNAPet = await loadVisualDNAPet();
+    const { container } = render(<VisualDNAPet />);
+    const stage = container.querySelector<HTMLElement>('[data-interaction-state]')!;
+    vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 360));
+    const eye = container.querySelector('ellipse[fill="#fffdf4"]')!;
+    const pupilX = () => Number(eye.parentElement?.querySelector('circle')?.getAttribute('cx'));
+    const bodyRotation = () => {
+      const pose = eye.closest('g[transform$="translate(-140 -112)"]')?.getAttribute('transform');
+      return Number(pose?.match(/rotate\(([^)]+)\)/)?.[1]);
+    };
+    const startPupil = pupilX();
+    const startRotation = bodyRotation();
+    fireEvent.pointerDown(stage, { pointerType: 'touch', pointerId: 1, isPrimary: true, clientX: 300, clientY: 160 });
+    await waitFor(() => {
+      expect(pupilX()).toBeGreaterThan(startPupil + 1);
+      expect(bodyRotation()).toBeGreaterThan(startRotation + 2);
+    });
+    fireEvent.pointerCancel(stage, { pointerType: 'touch', pointerId: 1, clientX: 300, clientY: 160 });
   });
 
   it('shows the pure DNA body source until a forged body is saved, then reflects the forge', async () => {
