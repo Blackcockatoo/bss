@@ -19,6 +19,8 @@ const NEW_IDS = [
   "expressions-first-sticker", "expressions-first-animation", "expressions-first-meme",
   "expressions-first-comic", "expressions-first-scene", "expressions-first-export",
 ];
+// ACHIEVEMENTS_ENFORCE_CSP=1 keeps the site's real CSP on (axe cannot be injected then, so axe checks are skipped).
+const enforceCsp = process.env.ACHIEVEMENTS_ENFORCE_CSP === "1";
 const browser = await chromium.launch({ executablePath: process.env.EXPRESSIONS_CHROMIUM || undefined });
 const errors = [];
 const offsite = [];
@@ -56,6 +58,7 @@ async function dismissTutorial(page) {
   if (await skip.isVisible().catch(() => false)) await skip.click();
 }
 async function axe(page, label, selector = "main") {
+  if (enforceCsp) { console.log(`SKIP axe (CSP enforced): ${label}`); return; }
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async sel => {
     const res = await window.axe.run(document.querySelector(sel), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
@@ -66,7 +69,7 @@ async function axe(page, label, selector = "main") {
 }
 
 try {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, bypassCSP: true, acceptDownloads: true, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, bypassCSP: !enforceCsp, acceptDownloads: true, reducedMotion: "reduce" });
   context.on("request", request => {
     const url = new URL(request.url());
     if (!["localhost", "127.0.0.1"].includes(url.hostname) && !url.protocol.startsWith("data") && !url.protocol.startsWith("blob")) offsite.push(request.url());
@@ -211,7 +214,7 @@ try {
   pass("pet record alone restores them after the ledger is cleared");
 
   // Phone size.
-  const phoneContext = await browser.newContext({ viewport: { width: 360, height: 780 }, bypassCSP: true, isMobile: true, hasTouch: true, acceptDownloads: true });
+  const phoneContext = await browser.newContext({ viewport: { width: 360, height: 780 }, bypassCSP: !enforceCsp, isMobile: true, hasTouch: true, acceptDownloads: true });
   const phone = await phoneContext.newPage();
   phone.on("pageerror", error => errors.push(error.message));
   phone.setDefaultTimeout(25_000);
