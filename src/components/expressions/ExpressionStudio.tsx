@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } 
 import { createPortal } from "react-dom";
 import type { PetForm } from "@/lib/petForms";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { recordAchievementEvent, type AchievementEvent } from "@/lib/achievements/events";
 import { clearTake, saveTake, type PerformanceTake, type PerformanceCue } from "@/lib/expressions/take";
 import type { CreatureSnapshot } from "@/lib/expressions/snapshot";
 import {
@@ -33,6 +34,39 @@ const starterTemplates = [
   ["Expectation:", "Reality:"], ["Before:", "After:"], ["Processing…", ""],
   ["Task failed successfully.", ""], ["Meanwhile, in another dimension…", ""],
 ] as const;
+
+type MadeKind = "sticker" | "animation" | "meme" | "comic" | "scene" | null;
+const MADE_EVENTS: Record<Exclude<MadeKind, null>, AchievementEvent> = {
+  sticker: { type: "expressions.sticker" },
+  animation: { type: "expressions.animation" },
+  meme: { type: "expressions.meme" },
+  comic: { type: "expressions.comic" },
+  scene: { type: "expressions.scene" },
+};
+
+/** What a finished export in this mode made. Animated files from the Animation Lab or a recorded take are animations. */
+function madeKindFor(mode: Mode, filename: string): MadeKind {
+  const animated = /\.(gif|webp)$/.test(filename);
+  switch (mode) {
+    case "Stickers": return "sticker";
+    case "Export Vault": return "sticker";
+    case "Animation Lab": return animated ? "animation" : "sticker";
+    case "Recording": return "animation";
+    case "Meme Machine": return "meme";
+    case "Comics": return "comic";
+    case "Director": return "scene";
+    default: return null;
+  }
+}
+
+/**
+ * Report a finished creation to achievements. Only counters are recorded:
+ * never captions, images, recipes or anything from the creative workspace.
+ */
+function reportMade(made: MadeKind, saved: boolean) {
+  if (made) recordAchievementEvent(MADE_EVENTS[made]);
+  if (saved) recordAchievementEvent({ type: "expressions.export" });
+}
 
 function selectedStyle(isSelected: boolean) {
   return isSelected ? " border-amber-300 bg-amber-300/10 text-amber-200" : "";
@@ -228,11 +262,12 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
     filename: string,
     generate: (signal: AbortSignal, update: Progress) => Promise<Blob>,
     output?: (blob: Blob) => void | Promise<void>,
+    made: MadeKind = madeKindFor(mode, filename),
   ) {
     if (job.current) return;
     const controller = new AbortController();
     job.current = controller;
-    lastExport.current = () => runExport(filename, generate, output);
+    lastExport.current = () => runExport(filename, generate, output, made);
     const limit = window.setTimeout(() => controller.abort(new ExportTimeoutError()), EXPORT_TIME_LIMIT_MS);
     setBusy(true);
     setPrintUrl(undefined);
@@ -245,6 +280,9 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
       if (output) await output(blob);
       else downloadBlob(blob, filename);
       setMessage(output ? "Export ready." : "Download ready.");
+      // Achievements count only finished creations: what was made, and (for a
+      // download, not a share sheet or print preview) that a file was saved.
+      reportMade(made, output === undefined);
       lastExport.current = null;
     } catch (failure) {
       const reason = controller.signal.aborted ? controller.signal.reason : failure;
@@ -368,7 +406,7 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
               })}
             </ol>
             <button type="button" className={button} onClick={() => {
-              try { saveTake(id, { ...take, form }); setMessage("Performance edits saved on this device."); }
+              try { saveTake(id, { ...take, form }); setMessage("Performance edits saved on this device."); reportMade("animation", false); }
               catch { setError("This browser could not save the performance."); }
             }}>Save performance edits</button>
           </>}
@@ -444,7 +482,7 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
               </details>
             </div>}
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={button} onClick={() => { persist({ ...creative, recipe }); setMessage("Recipe saved on this device."); }}>Save recipe</button>
+              <button type="button" className={button} onClick={() => { persist({ ...creative, recipe }); setMessage("Recipe saved on this device."); reportMade("animation", false); }}>Save recipe</button>
               <button type="button" className={button} disabled={!creative.recipe} onClick={() => { if (creative.recipe) openRecipe(creative.recipe); }}>Open saved recipe</button>
               <button type="button" className={button} onClick={() => downloadBlob(new Blob([JSON.stringify(recipe)], { type: "application/json" }), "metapet-recipe.json")}>Export recipe</button>
               <label className="block w-full text-sm">Import recipe<input className={input + " py-2"} type="file" accept=".json,application/json" onChange={event => void importRecipe(event)} /></label>
@@ -477,7 +515,7 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
             <Toggle checked={meme.outline} onChange={value => setMeme({ ...meme, outline: value })}>Text outline</Toggle>
             {captionLayout(meme, ASPECTS[aspect][0], ASPECTS[aspect][1]).truncated &&
               <p className="text-sm text-amber-200" data-caption-notice="">Some text is shortened to fit. Try fewer words or a smaller font size.</p>}
-            <button type="button" className={button} onClick={() => { persist({ ...creative, meme }); setMessage("Meme template saved on this device."); }}>Save template</button>
+            <button type="button" className={button} onClick={() => { persist({ ...creative, meme }); setMessage("Meme template saved on this device."); reportMade("meme", false); }}>Save template</button>
           </>}
           {mode === "Director" && <>
             <Select label="Environment" value={scene.background} onChange={value => setScene({ ...scene, background: value as Scene["background"] })}><BackgroundOptions /></Select>
@@ -512,7 +550,7 @@ export function ExpressionStudio({ id, pet, initialForm, initialTake = null }: {
             <div className="flex flex-wrap gap-2">
               <button type="button" className={button} disabled={activePanel === 0} onClick={() => movePanel(-1)}>Move earlier</button>
               <button type="button" className={button} disabled={activePanel === panels.length - 1} onClick={() => movePanel(1)}>Move later</button>
-              <button type="button" className={button} onClick={() => { persist({ ...creative, comic: panels }); setMessage("Comic saved on this device."); }}>Save comic</button>
+              <button type="button" className={button} onClick={() => { persist({ ...creative, comic: panels }); setMessage("Comic saved on this device."); reportMade("comic", false); }}>Save comic</button>
               <button type="button" className={button} disabled={!creative.comic.length} onClick={() => { setPanels(creative.comic); setActivePanel(0); setMessage("Comic opened."); }}>Open saved comic</button>
               <button type="button" className={primary} disabled={busy}
                 onClick={() => void runExport("metapet-comic.png", (signal, update) => exportSheet(makeComic(), signal, update, "comic"))}>Download comic</button>

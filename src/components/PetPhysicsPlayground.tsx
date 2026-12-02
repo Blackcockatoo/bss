@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { loadGuardianState } from "@/auralia/persistence";
+import { recordAchievementEvent } from "@/lib/achievements/events";
 import { advanceOrb, beginOrb, field, habitats, physicsStep, type Habitat, type Launch, type Orb } from "@/lib/petPhysics/playground";
 import type { SceneCue } from "@/pet/alive/sceneCue";
 import { LivingCompanion } from "./living-genome/LivingScene";
@@ -46,6 +47,8 @@ function Playground() {
 
   const finish = useCallback((completed: Orb, settings: Launch) => {
     setTrials(previous => [...previous.slice(-2), { habitat, launch: settings, orb: completed }]);
+    // One finished shot that reached the pad is one goal (counters only).
+    if (completed.hitTarget || completed.stoppedOnTarget) recordAchievementEvent({ type: "playground.goal" });
     setCue(completed.stoppedOnTarget
       ? { expression: "high-five", description: "Your pet cheers. The orb rolled onto the gold pad and stopped there!" }
       : completed.hitTarget

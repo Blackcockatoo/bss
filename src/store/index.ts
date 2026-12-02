@@ -21,6 +21,7 @@ import type {
 import {
   ACHIEVEMENT_CATALOG,
   ACHIEVEMENT_TARGETS,
+  EVENT_ACHIEVEMENT_IDS,
   EVOLUTION_STAGE_ACHIEVEMENTS,
   MINIGAME_ACHIEVEMENT_CHECKS,
   isVimanaNodeDiscovered,
@@ -155,6 +156,13 @@ export interface MetaPetState {
   ) => void;
   resolveAnomaly: (cellId: string) => void;
   recordBreeding: () => void;
+  /**
+   * Copy event-counted achievements (care, playground, Expressions) that the
+   * achievement ledger has already reached into this pet's achievements, so
+   * they share the pet record's persistence and the one panel. Only ids in
+   * EVENT_ACHIEVEMENT_IDS are accepted; nothing else in the pet changes.
+   */
+  recordEarnedAchievements: (entries: ReadonlyArray<{ id: string; earnedAt: number }>) => void;
   recordReward: (payload: RewardPayloadInput) => void;
   addRitualRewards: (payload: {
     resonanceDelta: number;
@@ -963,6 +971,30 @@ export function createMetaPetWebStore(
         return update;
       });
 
+      rewardPayloads.forEach(payload => get().recordReward(payload));
+    },
+
+    recordEarnedAchievements(entries) {
+      if (get().systemState === 'sealed') return;
+      const rewardPayloads: RewardPayloadInput[] = [];
+      set(state => {
+        let achievements = state.achievements;
+        for (const entry of entries) {
+          if (!EVENT_ACHIEVEMENT_IDS.has(entry.id)) continue;
+          if (achievements.some(existing => existing.id === entry.id)) continue;
+          const definition = achievementDefinitions.get(entry.id);
+          if (!definition) continue;
+          const earnedAt = Number.isFinite(entry.earnedAt) && entry.earnedAt > 0 ? entry.earnedAt : Date.now();
+          achievements = [...achievements, { ...definition, earnedAt }];
+          rewardPayloads.push({
+            source: 'achievement',
+            title: 'Achievement Unlocked',
+            description: `${definition.title} achieved.`,
+            reward: { type: 'achievement', value: definition.title },
+          });
+        }
+        return achievements === state.achievements ? {} : { achievements };
+      });
       rewardPayloads.forEach(payload => get().recordReward(payload));
     },
 

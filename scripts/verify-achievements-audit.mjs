@@ -11,6 +11,8 @@ const origin = process.env.ACHIEVEMENTS_TEST_URL ?? "http://localhost:3461";
 const shots = process.env.ACHIEVEMENTS_SHOTS ?? "/workspace/achievements-shots";
 await mkdir(shots, { recursive: true });
 const axeSource = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+// ACHIEVEMENTS_ENFORCE_CSP=1 keeps the site's real CSP on (axe cannot be injected then, so axe checks are skipped).
+const enforceCsp = process.env.ACHIEVEMENTS_ENFORCE_CSP === "1";
 const browser = await chromium.launch({ executablePath: process.env.EXPRESSIONS_CHROMIUM || undefined });
 const results = [];
 const errors = [];
@@ -44,6 +46,7 @@ async function openTab(page, tab) {
 }
 const card = (page, id) => page.locator(`[data-achievement-id="${id}"]`);
 async function axe(page, label) {
+  if (enforceCsp) { console.log(`SKIP axe (CSP enforced): ${label}`); return; }
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => {
     const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -56,7 +59,7 @@ async function axe(page, label) {
 }
 
 try {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, bypassCSP: true, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, bypassCSP: !enforceCsp, reducedMotion: "reduce" });
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   page.on("pageerror", error => errors.push(error.message));
@@ -133,7 +136,7 @@ try {
   pass("unlocks persist across reload, no re-announce, no duplicates", saved.join(", "));
   await page.screenshot({ path: `${shots}/audit-panel-after-reload.png`, fullPage: true });
 
-  const mobile = await browser.newContext({ viewport: { width: 360, height: 780 }, bypassCSP: true, isMobile: true, hasTouch: true });
+  const mobile = await browser.newContext({ viewport: { width: 360, height: 780 }, bypassCSP: !enforceCsp, isMobile: true, hasTouch: true });
   const phone = await mobile.newPage();
   phone.on("pageerror", error => errors.push(error.message));
   await phone.goto(`${origin}/app/activities?tab=achievements`);

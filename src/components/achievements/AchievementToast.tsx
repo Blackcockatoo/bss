@@ -48,6 +48,7 @@ export function AchievementToast() {
   return (
     <div
       ref={region}
+      data-achievement-region=""
       role="status"
       aria-live="polite"
       aria-atomic="true"
