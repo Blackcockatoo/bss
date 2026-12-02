@@ -48,7 +48,7 @@ describe("classroom vitals sandbox", () => {
   });
 
   it("describes the real effect for teacher explanations", () => {
-    expect(describeRealEffect("feed")).toContain("Real Meta-Pet effect");
+    expect(describeRealEffect("feed")).toContain("Real MetaPet effect");
     expect(describeRealEffect("comfort")).toContain("classroom care action");
     expect(getActionMeta("play").label).toBe("Play");
   });

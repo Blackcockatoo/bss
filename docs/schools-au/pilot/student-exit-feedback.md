@@ -1,4 +1,4 @@
-# MetaPet Schools Student Exit Feedback
+# MetaPet School Student Exit Feedback
 
 Do not ask students to put names or other identifying details on this sheet.
 

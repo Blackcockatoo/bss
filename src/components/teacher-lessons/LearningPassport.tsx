@@ -246,10 +246,10 @@ export function LearningPassport({
             <PetBodyRenderer spec={petSpec} animate={false} className="h-full w-full" />
           </div>
           <p className="text-xs uppercase tracking-[0.35em] text-amber-300">
-            Meta-Pet Learning Passport
+            MetaPet Learning Passport
           </p>
           <h1 className="text-2xl font-semibold text-white">
-            {passport.alias.trim() ? passport.alias : "My Meta-Pet"}
+            {passport.alias.trim() ? passport.alias : "My MetaPet"}
           </h1>
           <p className="text-sm text-slate-300">
             {passport.completedLessons} of {passport.totalLessons} lessons
@@ -273,7 +273,7 @@ export function LearningPassport({
             <p className="text-xs text-slate-400">
               {fieldMode
                 ? "Classroom demonstration pet — no student account or consumer pet is required."
-                : "No Meta-Pet yet — this passport shows a classroom example."}
+                : "No MetaPet yet — this passport shows a classroom example."}
             </p>
           ) : null}
         </header>
@@ -292,7 +292,7 @@ export function LearningPassport({
         {passport.appliedChanges.length > 0 ? (
           <section className="passport-section mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4">
             <h2 className="mb-2 text-sm font-semibold text-white">
-              Changes applied to the Meta-Pet
+              Changes applied to the MetaPet
             </h2>
             <ul className="space-y-1 text-sm text-slate-200">
               {passport.appliedChanges.map((change) => (
@@ -318,7 +318,7 @@ export function LearningPassport({
           </h2>
           <p className="text-sm text-slate-300">
             This passport records a student&apos;s journey across seven guided
-            Meta-Pet lessons: meeting a companion, building a body, exploring
+            MetaPet lessons: meeting a companion, building a body, exploring
             DNA and difference, caring for needs, reading feelings, finding
             patterns, and becoming a responsible creator.
           </p>
@@ -326,11 +326,11 @@ export function LearningPassport({
             <span className="font-medium text-slate-100">For teachers:</span>{" "}
             each section shows the student&apos;s own words and choices as
             classroom evidence — observations, predictions and reflections
-            {fieldMode ? "." : ", including any changes they chose to apply to their Meta-Pet."} It is a record of thinking, not a graded test.
+            {fieldMode ? "." : ", including any changes they chose to apply to their MetaPet."} It is a record of thinking, not a graded test.
           </p>}
           <p className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-100">
             <span className="font-medium">Well done, creator!</span> You met,
-            built, cared for and understood your Meta-Pet — and thought about how
+            built, cared for and understood your MetaPet — and thought about how
             to be responsible with your creations. That is real science and real
             kindness.
           </p>
@@ -341,7 +341,7 @@ export function LearningPassport({
           <p className="text-xs text-slate-500">
             Privacy: this passport uses a safe alias only and is generated on
             this device from local lesson evidence. No real student name is
-            required. {fieldMode ? "Deleting lesson evidence clears only this local classroom record." : "Deleting lesson evidence does not delete the Meta-Pet."}
+            required. {fieldMode ? "Deleting lesson evidence clears only this local classroom record." : "Deleting lesson evidence does not delete the MetaPet."}
           </p>
         </section>
 

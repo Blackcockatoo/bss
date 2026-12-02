@@ -76,7 +76,7 @@ function makeHeader(subtitle) {
         border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: TEAL, space: 6 } },
         spacing: { after: 0 },
         children: [
-          new TextRun({ text: "MetaPet Schools", font: "Calibri", size: 18, bold: true, color: NAVY }),
+          new TextRun({ text: "MetaPet School", font: "Calibri", size: 18, bold: true, color: NAVY }),
           new TextRun({ text: `  |  ${subtitle}`, font: "Calibri", size: 18, color: MID_GRAY }),
         ],
       }),
@@ -94,7 +94,7 @@ function makeFooter() {
         children: [
           new TextRun({ text: "Page ", font: "Calibri", size: 16, color: MID_GRAY }),
           new TextRun({ children: [PageNumber.CURRENT], font: "Calibri", size: 16, color: MID_GRAY }),
-          new TextRun({ text: "  |  MetaPet Schools  |  Confidential", font: "Calibri", size: 16, color: MID_GRAY }),
+          new TextRun({ text: "  |  MetaPet School  |  Confidential", font: "Calibri", size: 16, color: MID_GRAY }),
         ],
       }),
     ],
@@ -160,7 +160,7 @@ function titleBlock(title, subtitle) {
   return [
     new Paragraph({
       spacing: { before: 600, after: 60 },
-      children: [new TextRun({ text: "METAPET SCHOOLS", font: "Calibri", size: 20, bold: true, color: TEAL, allCaps: true })],
+      children: [new TextRun({ text: "METAPET SCHOOL", font: "Calibri", size: 20, bold: true, color: TEAL, allCaps: true })],
     }),
     new Paragraph({
       spacing: { after: 120 },
@@ -268,7 +268,7 @@ function makeParentNote() {
       children: [
         ...titleBlock("Parent/Carer Note", "Information for families about classroom use"),
         h2("What Is This?"),
-        p("MetaPet Schools is a short teacher-led classroom activity for Years 3\u20136. Students use a digital companion to notice patterns, practise simple online safety habits, and talk about systems and regulation in age-appropriate language."),
+        p("MetaPet School is a short teacher-led classroom activity for Years 3\u20136. Students use a digital companion to notice patterns, practise simple online safety habits, and talk about systems and regulation in age-appropriate language."),
         spacer(),
         h2("What It Does Not Require"),
         bullet(SCHOOL_PRIVACY_TRUTH.commitments.accounts),

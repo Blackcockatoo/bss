@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — feature availability (Pass 2).
+ * MetaPet Teacher Lesson System — feature availability (Pass 2).
  *
  * Lessons declare `requiredFeatureFlags`. Before mounting a real system the
  * Runner checks availability so an unsupported device (e.g. no canvas for the

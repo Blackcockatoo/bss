@@ -216,7 +216,7 @@ export default function ClientBody({
       <div className="flex min-h-screen items-center justify-center px-4 text-center text-foreground">
         <div className="max-w-md space-y-3">
           <p className="text-sm font-semibold text-primary">
-            MetaPet Schools is active.
+            MetaPet School is active.
           </p>
           <p className="text-sm text-muted-foreground">
             This route is outside the school-safe deployment and is redirecting
@@ -242,7 +242,7 @@ export default function ClientBody({
             {fieldSurfaceActive
               ? isFieldStudentPath(pathname ?? "/") ? "MetaPet" : "MetaPet School"
               : effectiveSchoolsMode
-                ? "MetaPet Schools"
+                ? "MetaPet School"
                 : "Meta-Pet"}
           </div>
           <button

@@ -4,9 +4,9 @@ import { enforceChildSafeServerRoute } from "@/lib/childSafeRoute.server";
 import { TeacherReview } from "@/components/teacher-lessons/TeacherReview";
 
 export const metadata: Metadata = {
-  title: "Evidence Review — Meta-Pet Teacher Hub",
+  title: "Evidence Review — MetaPet Teacher Hub",
   description:
-    "Review the lesson evidence stored on this device across the seven-lesson Meta-Pet journey. Local-first, removable, no student accounts.",
+    "Review the lesson evidence stored on this device across the seven-lesson MetaPet journey. Local-first, removable, no student accounts.",
 };
 
 export default function TeacherReviewPage() {

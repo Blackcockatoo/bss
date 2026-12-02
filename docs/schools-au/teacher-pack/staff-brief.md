@@ -1,4 +1,4 @@
-# MetaPet Schools Staff Brief
+# MetaPet School Staff Brief
 
 ## One-slide briefing script
 

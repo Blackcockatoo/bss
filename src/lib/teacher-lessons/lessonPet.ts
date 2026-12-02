@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — lesson pet context (Pass 2).
+ * MetaPet Teacher Lesson System — lesson pet context (Pass 2).
  *
  * A small, pure, component-free description of the pet the lessons manipulate
  * (`LessonPetConfig`) plus deterministic demonstration data and controlled

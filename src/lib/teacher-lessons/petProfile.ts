@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * Meta-Pet Teacher Lesson System — pet profile overlay (Pass 3).
+ * MetaPet Teacher Lesson System — pet profile overlay (Pass 3).
  *
  * A small, local-first preference overlay that holds ONLY display/preference
  * fields the lessons may set on the student's real pet — a safe alias and a
  * preferred DNA visualisation mode. It deliberately holds no genome, vitals or
  * body data, so it is a preference layer, NOT a competing pet store. The
- * authoritative pet lives in the main Meta-Pet store and the Body Forge.
+ * authoritative pet lives in the main MetaPet store and the Body Forge.
  */
 
 import { useSyncExternalStore } from "react";

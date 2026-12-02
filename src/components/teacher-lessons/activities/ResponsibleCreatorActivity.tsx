@@ -42,7 +42,7 @@ const SCENARIOS: Record<"setA" | "setB", Scenario[]> = {
           label: "Type my full name",
           responsible: false,
           feedback:
-            "It is safer to use an alias. You never need your real name to enjoy a Meta-Pet.",
+            "It is safer to use an alias. You never need your real name to enjoy a MetaPet.",
         },
         {
           id: "use-alias",

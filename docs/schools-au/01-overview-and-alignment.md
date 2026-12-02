@@ -1,4 +1,4 @@
-# MetaPet for Schools
+# MetaPet School
 ## Overview and Australian Curriculum Alignment
 
 **Audience:** classroom teachers, curriculum leaders, assistant principals, principals  

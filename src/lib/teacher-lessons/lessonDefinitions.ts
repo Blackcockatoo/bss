@@ -636,7 +636,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
 };
 
 /**
- * Which Meta-Pet surface each activity type opens. Derived from the activity
+ * Which MetaPet surface each activity type opens. Derived from the activity
  * rather than restated per lesson so the two can never disagree.
  */
 const ACTIVITY_DESTINATION = {

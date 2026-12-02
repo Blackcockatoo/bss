@@ -1,9 +1,9 @@
-# MetaPet Schools Smoke Runbook
+# MetaPet School Smoke Runbook
 
 > Referenced by: `.github/workflows/production-smoke-gate.yml`
 > Last updated: 2026-07-22
 
-This runbook must be completed **manually** before triggering the MetaPet Schools smoke gate workflow with `smoke_confirmation: confirmed`.
+This runbook must be completed **manually** before triggering the MetaPet School smoke gate workflow with `smoke_confirmation: confirmed`.
 
 ---
 
@@ -20,7 +20,7 @@ This runbook must be completed **manually** before triggering the MetaPet School
 ### 1. Entry route and first impression (`/`)
 
 - [ ] Visiting `/` redirects to `/schools`
-- [ ] The first meaningful screen presents `MetaPet Schools`, not `Blue Snake Studios` or consumer product language
+- [ ] The first meaningful screen presents `MetaPet School`, not `Blue Snake Studios` or consumer product language
 - [ ] No install button or install marketing cue appears in the shared shell
 - [ ] No school-visible loading state uses lore-heavy copy such as DNA, PrimeTail, HeptaCode, celestial, or astral phrasing
 
@@ -71,8 +71,8 @@ This runbook must be completed **manually** before triggering the MetaPet School
 
 ### 4. Metadata, manifest, and install posture
 
-- [ ] Browser tab title uses `MetaPet Schools`
-- [ ] Open Graph / preview metadata uses `MetaPet Schools`
+- [ ] Browser tab title uses `MetaPet School`
+- [ ] Open Graph / preview metadata uses `MetaPet School`
 - [ ] Manifest loads from `/manifest.webmanifest`
 - [ ] Manifest name, short name, description, and start URL are school-safe and start from `/schools`
 - [ ] No school-visible affordance encourages app installation

@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — lesson timing modes (Pass 2).
+ * MetaPet Teacher Lesson System — lesson timing modes (Pass 2).
  *
  * A simple lesson-level option (not a scheduler). Timing modes let a teacher
  * pick a 10-minute demo, a 20-minute standard lesson or a 40-minute extended

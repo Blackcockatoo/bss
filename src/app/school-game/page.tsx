@@ -38,7 +38,7 @@ export default function SchoolGamePage() {
         <header className="rounded-3xl border border-amber-300/20 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 shadow-[0_0_0_1px_rgba(251,191,36,0.05)] md:p-8">
           <div className="space-y-4">
             <p className="text-xs uppercase tracking-[0.35em] text-amber-300">
-              MetaPet Schools
+              MetaPet School
             </p>
             <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-white md:text-5xl">
               Teacher-led classroom runtime

@@ -72,7 +72,7 @@ describe("safe pet update — guards", () => {
   it("rejects when no real pet exists", () => {
     const result = applyDnaVariation(REAL_CTX);
     expect(result.ok).toBe(false);
-    expect(result.message).toMatch(/create a meta-pet/i);
+    expect(result.message).toMatch(/create a metapet/i);
   });
 });
 

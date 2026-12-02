@@ -51,7 +51,7 @@ const MOVEMENT_OBSERVATIONS = [
 ];
 
 /**
- * Lesson 1 — Meet Your Meta-Pet. A guided introduction (not the full pet
+ * Lesson 1 — Meet Your MetaPet. A guided introduction (not the full pet
  * dashboard): a visible demonstration pet, three highlighted observable
  * features, a safe alias field and an observation card.
  */
@@ -127,7 +127,7 @@ export function MeetActivity({
       return (
         <StepShell
           kindLabel={STEP_KIND_LABEL.introduce}
-          instruction="Look closely at the Meta-Pet before touching anything. What do you notice first?"
+          instruction="Look closely at the MetaPet before touching anything. What do you notice first?"
         >
           <div className="flex justify-center">
             <PetStage config={DEMO_PET_CONFIG} reducedMotion={reducedMotion} size="lg" />
@@ -188,7 +188,7 @@ export function MeetActivity({
       return (
         <StepShell
           kindLabel={STEP_KIND_LABEL.interact}
-          instruction="Give your Meta-Pet a safe nickname (an alias). Do not use your real name."
+          instruction="Give your MetaPet a safe nickname (an alias). Do not use your real name."
         >
           <div className="mx-auto flex max-w-md flex-col items-center gap-4">
             <PetStage config={{ ...DEMO_PET_CONFIG, alias: alias || DEMO_PET_CONFIG.alias }} reducedMotion={reducedMotion} />
@@ -211,7 +211,7 @@ export function MeetActivity({
               </p>
             </div>
 
-            {/* Optional: save the alias to the real Meta-Pet (explicit + safe). */}
+            {/* Optional: save the alias to the real MetaPet (explicit + safe). */}
             {allowPetUpdates ? (hasRealPet ? (
               <div className="w-full space-y-2">
                 <Button
@@ -220,7 +220,7 @@ export function MeetActivity({
                   disabled={isPreview || getAliasError(alias) !== null}
                   className="w-full bg-amber-300 text-slate-950 hover:bg-amber-200 disabled:opacity-50"
                 >
-                  Save Alias to My Meta-Pet
+                  Save Alias to My MetaPet
                 </Button>
                 <p className="text-xs text-slate-500">
                   This is optional. Your previous alias can be restored.
@@ -241,11 +241,11 @@ export function MeetActivity({
       return (
         <StepShell
           kindLabel={STEP_KIND_LABEL.discuss}
-          instruction="Think of one question you have about your Meta-Pet. Type or say it."
+          instruction="Think of one question you have about your MetaPet. Type or say it."
         >
           <div className="mx-auto max-w-md space-y-3">
             <EvidenceText
-              label="My question about the Meta-Pet"
+              label="My question about the MetaPet"
               value={question}
               onChange={setQuestion}
               onBlur={() => persist()}

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Meta-Pet Teacher Lesson System — pilot readiness + feedback (Pass 4).
+ * MetaPet Teacher Lesson System — pilot readiness + feedback (Pass 4).
  *
  * A lightweight, local-first pilot layer — NOT an analytics platform. It stores
  * a teacher-facing readiness checklist and optional post-lesson feedback on the

@@ -1,4 +1,4 @@
-# MetaPet for Schools
+# MetaPet School
 ## Assessment and Reflection
 
 ## No Marking Required

@@ -1,8 +1,8 @@
-# MetaPet Schools Privacy Policy
+# MetaPet School Privacy Policy
 
 ## Purpose
 
-This policy explains how the `MetaPet Schools` deployment handles information during a school pilot. It is written for school leaders, ICT teams, and families.
+This policy explains how the `MetaPet School` deployment handles information during a school pilot. It is written for school leaders, ICT teams, and families.
 
 ## Core position
 
@@ -12,7 +12,7 @@ This policy explains how the `MetaPet Schools` deployment handles information du
 - Routine classroom use does not submit classroom-record contents to Blue Snake Studios; the hosting provider still receives ordinary page requests.
 - Classroom routes do not load advertising or behavioural tracking.
 - Teachers decide if any pilot evidence is exported.
-- Adult-only or experimental Meta-Pet surfaces sit outside the school deployment.
+- Adult-only or experimental MetaPet surfaces sit outside the school deployment.
 
 ## What the school deployment stores locally
 

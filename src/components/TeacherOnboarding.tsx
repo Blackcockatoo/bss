@@ -22,7 +22,7 @@ import { useState } from "react";
 const STEPS = [
   {
     icon: GraduationCap,
-    title: "What is MetaPet Schools?",
+    title: "What is MetaPet School?",
     lines: [
       "A digital companion for Years 3-6 classrooms.",
       "Students explore systems thinking, digital responsibility, and emotional regulation.",

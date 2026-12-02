@@ -1,4 +1,4 @@
-# MetaPet for Schools
+# MetaPet School
 ## Privacy and Implementation Note
 
 **Audience:** ICT coordinators, digital learning leaders, assistant principals, principals

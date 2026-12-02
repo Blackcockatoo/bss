@@ -20,7 +20,7 @@ const CORE_STAGE_MESSAGES: { threshold: number; label: string }[] = [
   { threshold: 45, label: "Keeping accounts and ads out…" },
   { threshold: 65, label: "Opening guided learning activities…" },
   { threshold: 85, label: "Preparing school and family review path…" },
-  { threshold: 100, label: "Ready to try Meta-Pet." },
+  { threshold: 100, label: "Ready to try MetaPet." },
 ];
 
 const SCHOOL_STAGE_MESSAGES: { threshold: number; label: string }[] = [
@@ -228,8 +228,8 @@ export function MetaPetLoadingScreen(props: MetaPetLoadingScreenProps) {
                   src={getCockatooDataUri("flying")}
                   alt={
                     IS_SCHOOLS_PROFILE
-                      ? "MetaPet Schools companion"
-                      : "Meta-Pet companion"
+                      ? "MetaPet School companion"
+                      : "MetaPet companion"
                   }
                   width={56}
                   height={56}
@@ -243,8 +243,8 @@ export function MetaPetLoadingScreen(props: MetaPetLoadingScreenProps) {
               <div>
                 <p className="text-xs tracking-[0.25em] uppercase text-cyan-300/70 mb-2">
                   {IS_SCHOOLS_PROFILE
-                    ? "MetaPet Schools"
-                    : "Meta-Pet // school-safe preview"}
+                    ? "MetaPet School"
+                    : "MetaPet // school-safe preview"}
                 </p>
                 <h1 className="text-2xl md:text-3xl font-semibold text-slate-50">
                   {IS_SCHOOLS_PROFILE
@@ -254,7 +254,7 @@ export function MetaPetLoadingScreen(props: MetaPetLoadingScreenProps) {
                 <p className="mt-2 text-sm text-slate-300/80">
                   {IS_SCHOOLS_PROFILE
                     ? "Teacher-led setup, privacy materials, and classroom runtime are kept together so staff can review it without extra noise."
-                    : "Meta-Pet is a browser-first learning companion for classrooms and families. No ads or required student account; local state can be exported or cleared by the user. Product analytics loads only on the adult-facing Pricing and Studio pages, and never on classroom routes."}
+                    : "MetaPet is a browser-first learning companion for classrooms and families. No ads or required student account; local state can be exported or cleared by the user. Product analytics loads only on the adult-facing Pricing and Studio pages, and never on classroom routes."}
                 </p>
               </div>
 

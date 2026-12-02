@@ -111,7 +111,7 @@ describe("lesson activity registry", () => {
     )!;
     render(<ActivityHost {...makeProps(meet)} />);
     expect(
-      screen.getByText(/Look closely at the Meta-Pet/i),
+      screen.getByText(/Look closely at the MetaPet/i),
     ).toBeTruthy();
   });
 
@@ -131,10 +131,10 @@ describe("lesson activity registry", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: /Save Alias to My Meta-Pet/i }),
+      screen.queryByRole("button", { name: /Save Alias to My MetaPet/i }),
     ).toBeNull();
     expect(
-      screen.queryByRole("link", { name: /Create a Meta-Pet/i }),
+      screen.queryByRole("link", { name: /Create a MetaPet/i }),
     ).toBeNull();
   });
 });

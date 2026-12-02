@@ -117,7 +117,7 @@ export function BuildBodyActivity({
         : {}),
   });
 
-  // Apply the approved design to the REAL Meta-Pet via the safe update API.
+  // Apply the approved design to the REAL MetaPet via the safe update API.
   const applyToPet = () => {
     const result = applyBodyDesign(
       configToBodySpec(working),
@@ -310,8 +310,8 @@ export function BuildBodyActivity({
             disabled={isPreview}
           />
           <p className="rounded-2xl border border-slate-700/60 bg-slate-800/30 px-3 py-2 text-xs text-slate-400">
-            Trying designs here is temporary. Nothing changes your real Meta-Pet
-            until you press <strong>Apply Design to My Meta-Pet</strong>.
+            Trying designs here is temporary. Nothing changes your real MetaPet
+            until you press <strong>Apply Design to My MetaPet</strong>.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button
@@ -333,7 +333,7 @@ export function BuildBodyActivity({
                 disabled={isPreview}
                 className="bg-amber-300 text-slate-950 hover:bg-amber-200"
               >
-                Apply Design to My Meta-Pet
+                Apply Design to My MetaPet
               </Button>
             ) : null}
           </div>
@@ -344,7 +344,7 @@ export function BuildBodyActivity({
               showViewPet
             />
           ) : (
-            <MissingPetNotice message="You can still finish this lesson with a classroom example. Create a Meta-Pet to apply your design to your own pet." />
+            <MissingPetNotice message="You can still finish this lesson with a classroom example. Create a MetaPet to apply your design to your own pet." />
           )) : null}
           <div className="flex justify-center">
             <SaveButton

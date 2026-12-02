@@ -46,22 +46,22 @@ afterEach(() => {
 });
 
 describe("layout metadata", () => {
-  it("uses MetaPet Schools metadata in the schools profile", async () => {
+  it("uses MetaPet School metadata in the schools profile", async () => {
     const { metadata } = await loadLayout(true);
     const appleWebApp =
       metadata.appleWebApp && typeof metadata.appleWebApp !== "boolean"
         ? metadata.appleWebApp
         : null;
 
-    expect(metadata.title).toBe("MetaPet Schools");
+    expect(metadata.title).toBe("MetaPet School");
     expect(metadata.description).toMatch(/teacher-led, time-bounded sessions/i);
     expect(metadata.manifest).toBe("/manifest.webmanifest");
     expect(metadata.icons).toMatchObject({
       icon: FIELD_MODE_ICON_192_PATH,
       apple: FIELD_MODE_APPLE_TOUCH_ICON_PATH,
     });
-    expect(appleWebApp?.title).toBe("MetaPet Schools");
-    expect(metadata.openGraph?.siteName).toBe("MetaPet Schools");
+    expect(appleWebApp?.title).toBe("MetaPet School");
+    expect(metadata.openGraph?.siteName).toBe("MetaPet School");
     expect(metadata.openGraph?.images).toBeUndefined();
   });
 

@@ -1,8 +1,8 @@
 /**
- * Meta-Pet Teacher Lesson System — shared types (Pass 1 foundation).
+ * MetaPet Teacher Lesson System — shared types (Pass 1 foundation).
  *
  * These types describe the reusable, configuration-driven lesson architecture
- * that later passes will wire into the real Meta-Pet systems (Body Forge, DNA
+ * that later passes will wire into the real MetaPet systems (Body Forge, DNA
  * Lab, vitals, emotions, advanced visualisations).
  *
  * Design goals for Pass 1:
@@ -12,7 +12,7 @@
  *   cleanly separated so future passes can add real activities without
  *   rewriting the Runner.
  * - Everything is local-first and account-free, matching the existing
- *   Meta-Pet / MetaPet Schools privacy contract.
+ *   MetaPet School privacy contract.
  */
 
 // Type-only import (no runtime cycle) so a progress record can hold typed
@@ -44,7 +44,7 @@ export type LessonCardStatus =
 export type LessonViewMode = "teacher" | "student";
 
 /**
- * The kind of Meta-Pet system a lesson eventually opens. In Pass 1 these are
+ * The kind of MetaPet system a lesson eventually opens. In Pass 1 these are
  * used only for labelling and preview copy; later passes map them to the real
  * routes/components. Kept as string-literal union so it is extendable.
  */
@@ -167,7 +167,7 @@ export interface LessonDefinition {
   studentInstructions: string;
   /** Whole-class discussion prompts. */
   discussionPrompts: string[];
-  /** Which Meta-Pet system the lesson opens (placeholder in Pass 1). */
+  /** Which MetaPet system the lesson opens (placeholder in Pass 1). */
   appDestination: LessonAppDestination;
   activityType: LessonActivityType;
   /** Ordered step list (five for every Pass 1 lesson). */

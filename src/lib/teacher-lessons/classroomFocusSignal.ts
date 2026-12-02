@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Meta-Pet Teacher Lesson System — Classroom Focus signal (Pass 4).
+ * MetaPet Teacher Lesson System — Classroom Focus signal (Pass 4).
  *
  * A tiny ephemeral (non-persisted) signal that tells the rest of the app when
  * a lesson is running in Classroom Focus Mode. Classroom Focus Mode owns the
- * bottom of the screen (via the lesson guide bar), so the global Meta-Pet
+ * bottom of the screen (via the lesson guide bar), so the global MetaPet
  * bottom navigation must step aside while it is active — and reappear the
  * instant focus mode ends, a route changes, or the lesson unmounts.
  *

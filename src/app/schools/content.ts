@@ -258,7 +258,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
   },
   {
     slug: "what-metapet-schools-is-is-not",
-    title: "What MetaPet Schools Is / Is Not",
+    title: "What MetaPet School Is / Is Not",
     description:
       "Boundary statement covering therapy, surveillance, social, and AI expectations.",
     audience: "Leadership, teachers, and families",
