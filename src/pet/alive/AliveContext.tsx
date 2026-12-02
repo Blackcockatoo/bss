@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
+import { SoftSounds } from "./SoftSounds";
 import { PhysicsEnvironments } from "./PhysicsEnvironments";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
@@ -280,6 +281,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
             </button>
             <span role="status" data-stage-gesture-status>{stageStatus}</span>
           </div>
+          {!editing && <SoftSounds director={director} />}
           <div className={physicsOpen && !editing ? "grid items-start gap-3 px-3 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]" : undefined}>
             <div ref={stage} className="relative min-w-0" style={drawing && !editing ? { touchAction: "none" } : undefined}
               onPointerDownCapture={event => {
