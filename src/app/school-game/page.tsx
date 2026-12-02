@@ -102,7 +102,7 @@ export default function SchoolGamePage() {
                   key={step}
                   className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"
                 >
-                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                  <p className="text-xs uppercase tracking-wide text-slate-400">
                     Step {index + 1}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">{step}</p>
