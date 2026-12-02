@@ -880,7 +880,7 @@ export function ClassroomManager() {
             Local class summary
           </h3>
           <p className="text-xs text-zinc-400">
-            Use the summary for teacher reflection and pilot evidence. It stays
+            Use the summary for teacher reflection and light classroom evidence. It stays
             local on this device unless you deliberately export it.
           </p>
           <div className="grid grid-cols-2 gap-3 text-sm">
@@ -932,7 +932,7 @@ export function ClassroomManager() {
             Reset controls
           </h3>
           <p className="text-xs text-zinc-400">
-            Use these controls when sharing a device, ending a pilot cycle, or
+            Use these controls when sharing a device, handing the device to another class, or
             responding to a family deletion request.
           </p>
           <div className="space-y-2">

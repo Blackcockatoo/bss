@@ -28,7 +28,7 @@ export const TEACHER_HUB_MENU_ACTIONS: TeacherHubMenuAction[] = [
     id: "parent-note",
     label: "Parent Note",
     description:
-      "Download the printable parent/carer note used before a classroom pilot begins.",
+      "Download the printable parent/carer note used before classroom use begins.",
     href: "/docs/schools-au/teacher-pack/parent-note.docx",
     status: "live",
   },
@@ -58,9 +58,9 @@ export const TEACHER_HUB_MENU_ACTIONS: TeacherHubMenuAction[] = [
   },
   {
     id: "pilot-prospectus",
-    label: "Pilot Prospectus",
+    label: "Evaluation Prospectus",
     description:
-      "Share the printable pilot prospectus with school leadership before outreach.",
+      "Share the printable evaluation prospectus with school leadership before outreach.",
     href: "/docs/schools-au/pilot/pilot-prospectus.docx",
     status: "live",
   },
@@ -68,7 +68,7 @@ export const TEACHER_HUB_MENU_ACTIONS: TeacherHubMenuAction[] = [
     id: "minister-brief",
     label: "Minister Brief",
     description:
-      "Coming soon after pilot evidence exists. This stays out of pre-pilot school conversations.",
+      "Planned for once there is classroom evidence to report. It stays out of school conversations until then.",
     status: "coming-soon",
   },
 ];

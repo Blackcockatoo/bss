@@ -39,7 +39,7 @@ describe("MetaPetLoadingScreen", () => {
     expect(screen.getByText(/MetaPet School/i)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Local classroom state stays on this device unless a teacher deliberately exports pilot evidence/i,
+        /Local classroom state stays on this device unless a teacher deliberately exports classroom evidence/i,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Blue Snake Studios/i)).not.toBeInTheDocument();

@@ -166,7 +166,7 @@
     },
     "worksheet": {
       "title": "Lesson 1 worksheet — Decode the mystery creature",
-      "instructions": "Colour each square using the key. Then answer the questions. Do not write your full name; use your first name or class alias.",
+      "instructions": "Colour each square using the key. Then answer the questions. Do not write your name; use your class alias only.",
       "tasks": [
         {
           "kind": "pixel-grid",
@@ -702,7 +702,7 @@
         "id": "create",
         "minutes": 12,
         "title": "Create an original sticker",
-        "teacherDoes": "Students design a sticker of their own creature and give it a title. They sign it with a first name or class alias.",
+        "teacherDoes": "Students design a sticker of their own creature and give it a title. They sign it with a class alias only.",
         "studentsDo": "Draw the sticker, give it a title and decide one rule for how others may remix it."
       },
       {
@@ -799,7 +799,7 @@
     },
     "worksheet": {
       "title": "Lesson 4 worksheet — Credit and remix",
-      "instructions": "Sign your work with your first name or class alias only.",
+      "instructions": "Sign your work with your class alias only.",
       "tasks": [
         {
           "kind": "box",
@@ -855,7 +855,7 @@
       }
     ],
     "stoppingPoint": "We stop after the in-class gallery walk and exit ticket. Nothing is uploaded, posted or shared outside the classroom.",
-    "safetyNote": "Students sign work with a first name or class alias only. Stickers stay in the classroom."
+    "safetyNote": "Students sign work with a class alias only. Stickers stay in the classroom."
   },
   {
     "number": 5,

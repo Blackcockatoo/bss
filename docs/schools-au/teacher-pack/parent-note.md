@@ -24,6 +24,10 @@
 - If your school uses a different approved local process, it should explain that clearly before classroom use.
 - Students who are not the primary device user can still take part through observation, discussion, or teacher-provided alternatives.
 
+## Is there a cost?
+
+No. MetaPet School is free for every school, permanently. It is not a trial and it does not expire.
+
 ## How long is it kept?
 
 Classroom record contents stay in the browser during routine use. The hosting provider still receives ordinary page requests, and a deliberate teacher export leaves the browser. After 35 days without use, expired records are removed when a school route next opens; a website cannot erase browser storage while it is closed. Teachers can clear local classroom data at any time.

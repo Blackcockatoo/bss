@@ -28,7 +28,7 @@ describe("Behind the Picture print pack", () => {
     expect(screen.getAllByRole("heading", { name: "Teacher script" })).toHaveLength(5);
     expect(screen.getAllByRole("heading", { name: "Differentiation" })).toHaveLength(5);
     expect(screen.getAllByRole("heading", { name: "Discussion questions" })).toHaveLength(5);
-    expect(screen.getAllByText(/First name or class alias/)).toHaveLength(5);
+    expect(screen.getAllByText(/Class alias only/)).toHaveLength(5);
     expect(
       screen.getByRole("button", { name: /Print \/ Save as PDF/i }),
     ).toBeInTheDocument();

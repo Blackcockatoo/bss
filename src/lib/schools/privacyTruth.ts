@@ -55,7 +55,7 @@ export const SCHOOL_PRIVACY_SUMMARY_ITEMS = [
 
 export const SCHOOL_DELETION_EXPLANATION = [
   SCHOOL_PRIVACY_COMMITMENTS.retention,
-  `${SCHOOL_PRIVACY_COMMITMENTS.deletion} Schools should still clear site data when a device or pilot is retired.`,
+  `${SCHOOL_PRIVACY_COMMITMENTS.deletion} Schools should still clear site data when a device is retired or changes hands.`,
 ] as const;
 
 export const SCHOOL_DATA_LIFECYCLE: readonly {

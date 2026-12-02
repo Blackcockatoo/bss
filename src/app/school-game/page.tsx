@@ -25,7 +25,7 @@ const WORKFLOW_STEPS = [
   "Review the teacher guide, parent note, and staff briefing before any classroom use.",
   "Set up an alias-only roster and a short lesson queue on the current device.",
   "Run the sequence as a teacher-led classroom activity, not an always-on companion.",
-  "Delete or export local evidence at the end of the pilot window according to the governance pack.",
+  "Delete or export local evidence when the class has finished according to the governance pack.",
 ];
 
 export default function SchoolGamePage() {
@@ -141,7 +141,7 @@ export default function SchoolGamePage() {
             </div>
             <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
               <p className="text-sm font-semibold text-slate-100">
-                Planned after pilot
+                Planned
               </p>
               {PLANNED_TEACHER_HUB_MENU_ACTIONS.map((action) => (
                 <p key={action.id} className="mt-2 text-sm leading-6 text-slate-300">
@@ -175,10 +175,10 @@ export default function SchoolGamePage() {
 
         <section className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6 md:p-8">
           <p className="text-xs uppercase tracking-[0.35em] text-violet-300">
-            Pilot Evidence
+            School Evaluation
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            Collect only the evidence needed for a school pilot
+            Collect only the evidence needed to evaluate the lessons
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {PILOT_EVIDENCE_ITEMS.map((item) => (

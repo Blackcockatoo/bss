@@ -116,7 +116,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "parent-note",
     title: "Parent Note",
     description:
-      "Plain-language parent/carer note for pilot communication and family questions.",
+      "Plain-language parent/carer note for family communication and questions.",
     audience: "Parents and carers",
     href: "/docs/schools-au/teacher-pack/parent-note.md",
     category: "Teacher Pack",
@@ -125,7 +125,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "staff-brief",
     title: "Staff Briefing",
     description:
-      "One-slide briefing for leadership, staff meetings, and internal pilot sign-off.",
+      "One-slide briefing for leadership, staff meetings, and internal sign-off.",
     audience: "Leadership and staff",
     href: "/docs/schools-au/teacher-pack/staff-brief.md",
     category: "Teacher Pack",
@@ -170,7 +170,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "data-inventory",
     title: "Data Inventory",
     description:
-      "Inventory of alias roster data, lesson queue data, local progress, and pilot summaries.",
+      "Inventory of alias roster data, lesson queue data, local progress, and class summaries.",
     audience: "ICT and privacy reviewers",
     href: "/docs/schools-au/governance/data-inventory.md",
     category: "Governance Pack",
@@ -206,7 +206,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "privacy-impact-assessment",
     title: "Privacy Impact Assessment",
     description:
-      "Pilot-stage privacy impact assessment with risks, mitigations, and residual review points.",
+      "Privacy impact assessment with risks, mitigations, and residual review points.",
     audience: "Leadership and ICT",
     href: "/docs/schools-au/governance/privacy-impact-assessment.md",
     category: "Governance Pack",
@@ -251,7 +251,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "accessibility-and-inclusion-review",
     title: "Accessibility and Inclusion Review",
     description:
-      "Pilot-stage review of readability, participation options, and classroom inclusion risks.",
+      "Review of readability, participation options, and classroom inclusion risks.",
     audience: "Teachers and inclusion teams",
     href: "/docs/schools-au/governance/accessibility-and-inclusion-review.md",
     category: "Governance Pack",

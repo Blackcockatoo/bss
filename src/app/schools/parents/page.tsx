@@ -39,7 +39,7 @@ export default function SchoolsParentPage() {
           a guided activity. Students observe a digital companion on a shared or
           individual device, discuss what they notice with classmates, and
           reflect on patterns, feelings and system behaviour. There are seven
-          sessions in the pilot sequence.
+          sessions in the core sequence.
         </p>
       </section>
 
@@ -66,7 +66,7 @@ export default function SchoolsParentPage() {
             (not the student&rsquo;s real name)
           </li>
           <li>Lesson progress on the classroom device</li>
-          <li>A local class summary for pilot evidence</li>
+          <li>A local class summary for the teacher’s light evidence</li>
         </ul>
         <p className="text-sm leading-6 text-slate-300">
           {SCHOOL_PRIVACY_COMMITMENTS.localRecords}{" "}
@@ -86,7 +86,7 @@ export default function SchoolsParentPage() {
         </h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-300">
           <li>
-            The default pilot pack assumes parent/carer opt-in before direct
+            The default school pack assumes parent/carer opt-in before direct
             student use.
           </li>
           <li>
@@ -106,7 +106,7 @@ export default function SchoolsParentPage() {
         </h2>
         <p className="text-sm leading-6 text-slate-300">
           Please contact the school if you have questions about classroom use,
-          privacy, or whether your child participates in the pilot.
+          privacy, or whether your child takes part in MetaPet School lessons.
         </p>
       </section>
 

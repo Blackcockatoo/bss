@@ -275,8 +275,8 @@ export function MetaPetLoadingScreen(props: MetaPetLoadingScreenProps) {
 
               <div className="text-[0.7rem] text-slate-400 leading-relaxed">
                 {IS_SCHOOLS_PROFILE
-                  ? "Local classroom state stays on this device unless a teacher deliberately exports pilot evidence."
-                  : "Local-first means the companion can run on this device without a login. Adults can review the classroom runtime, privacy summary, and pilot pathway before using it with children."}
+                  ? "Local classroom state stays on this device unless a teacher deliberately exports classroom evidence."
+                  : "Local-first means the companion can run on this device without a login. Adults can review the classroom runtime, privacy summary, and school documents before using it with children."}
               </div>
             </div>
           </div>

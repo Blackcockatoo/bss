@@ -43,7 +43,7 @@ export default function SafeguardingPage() {
                   A way to teach systems thinking, digital responsibility, and
                   online safety habits
                 </li>
-                <li>A low-data pilot surface with alias-based local records</li>
+                <li>A low-data classroom surface with alias-based local records</li>
               </ul>
             </div>
             <div>
@@ -63,7 +63,7 @@ export default function SafeguardingPage() {
           <p className="mt-4 text-sm text-slate-400">
             The school deployment is intentionally narrower than the broader
             MetaPet product. School decisions should be based on the school
-            deployment, the governance pack, and pilot evidence only.
+            deployment, the governance pack, and classroom evidence only.
           </p>
         </section>
 
@@ -103,7 +103,7 @@ export default function SafeguardingPage() {
                 <li>Contact family according to school policy when required.</li>
                 <li>
                   Review whether the class or individual should continue with the
-                  pilot.
+                  lessons.
                 </li>
               </ol>
             </div>
@@ -141,7 +141,7 @@ export default function SafeguardingPage() {
             </li>
             <li>
               <span className="font-semibold text-slate-100">Deletion:</span>{" "}
-              Teacher clears local data at the end of the pilot using the
+              Teacher clears local data when the class has finished using the
               built-in controls.
             </li>
           </ul>

@@ -218,7 +218,7 @@ export const BEHIND_THE_PICTURE_EXPRESSIONS_CASE_STUDY =
   "MetaPet’s Expressions studio saves pictures that contain only what is needed to draw them. Its makers check that saved PNG pictures carry no hidden text, time or camera details. It needs no account, and it has no public upload or server storage for pictures. You can use this as a real-world example of a design choice that protects children’s privacy.";
 
 export const BEHIND_THE_PICTURE_CONDITIONS =
-  "Unplugged. No student accounts, no devices required, no real photos of students, and no uploading or posting. Students sign work with a first name or class alias.";
+  "Unplugged. No student accounts, no devices required, no real photos of students, and no uploading or posting. Students sign work with a class alias only. No real names, first names or initials.";
 
 export const BEHIND_THE_PICTURE_SEQUENCE_NOTE =
   "Teach the lessons in order, or pick one. Lesson 1 sets up the idea of pixels and hidden details, which Lessons 2 and 3 build on. Each lesson lists the core Years 3–6 MetaPet School session it extends.";

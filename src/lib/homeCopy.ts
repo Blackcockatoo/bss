@@ -139,7 +139,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "For teachers and schools",
     teachersBody:
       "Seven guided classroom lessons to start. The full MetaPet toolkit when you are ready.",
-    teachersPilot: "Start the classroom pilot",
+    teachersPilot: "Open MetaPet School for classrooms",
     teachersWorkspace: "Teacher workspace",
     footerPortal: "Blue Snake Studios · Studio portal",
     footerLine: "MetaPet · Play, explore and teach with one living system.",
@@ -227,7 +227,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "先生と学校のみなさまへ",
     teachersBody:
       "まずは先生が進める7つの授業から。準備ができたら、MetaPet のすべてのツールをどうぞ。",
-    teachersPilot: "授業での試験導入をはじめる（英語）",
+    teachersPilot: "教室向け MetaPet School を開く（英語）",
     teachersWorkspace: "先生用ワークスペース（英語）",
     footerPortal: "Blue Snake Studios · スタジオポータル",
     footerLine: "MetaPet · ひとつの「生きた」システムで、遊び、探検し、教える。",
@@ -315,7 +315,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "शिक्षकों और स्कूलों के लिए",
     teachersBody:
       "शुरुआत के लिए सात निर्देशित कक्षा-पाठ। तैयार हों तो MetaPet के सारे टूल।",
-    teachersPilot: "कक्षा पायलट शुरू करें (अंग्रेज़ी)",
+    teachersPilot: "कक्षा के लिए MetaPet School खोलें (अंग्रेज़ी)",
     teachersWorkspace: "शिक्षक वर्कस्पेस (अंग्रेज़ी)",
     footerPortal: "Blue Snake Studios · स्टूडियो पोर्टल",
     footerLine: "MetaPet · एक ही जीवंत सिस्टम से खेलिए, खोजिए और पढ़ाइए।",
