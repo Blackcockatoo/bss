@@ -30,6 +30,20 @@ const WardrobeUnlockCeremony = dynamic(
     ),
   { ssr: false },
 );
+const AchievementToast = dynamic(
+  () =>
+    import("@/components/achievements/AchievementToast").then(
+      (mod) => mod.AchievementToast,
+    ),
+  { ssr: false },
+);
+const AchievementUnlockWatcher = dynamic(
+  () =>
+    import("@/components/achievements/AchievementUnlockWatcher").then(
+      (mod) => mod.AchievementUnlockWatcher,
+    ),
+  { ssr: false },
+);
 const WardrobeProgressBridge = dynamic(
   () =>
     import("@/lib/wardrobe/WardrobeProgressBridge").then(
@@ -275,8 +289,12 @@ export default function ClientBody({
         <>
           <WardrobeProgressBridge />
           <WardrobeUnlockCeremony />
+          <AchievementUnlockWatcher />
         </>
       ) : null}
+      {/* Achievement unlocks: a still, polite toast. Consumer surfaces only;
+          school and Field Mode surfaces never mount it. */}
+      {!effectiveSchoolsMode ? <AchievementToast /> : null}
       <footer className="app-shell-footer px-4 pb-24 pt-4 text-center sm:pb-6">
         {(effectiveSchoolsMode || teacherWorkspace) && !fieldSurfaceActive ? (
           <a

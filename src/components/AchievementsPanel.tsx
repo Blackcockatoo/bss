@@ -7,15 +7,18 @@ import {
   Gamepad2,
   Lock,
   Map,
+  Sparkles,
   Swords,
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
 
+import { EVOLUTION_ORDER, type EvolutionData } from '@/evolution/types';
 import { useStore } from '@/lib/store';
 import {
   ACHIEVEMENT_CATALOG,
   ACHIEVEMENT_TARGETS,
+  EVOLUTION_STAGE_ACHIEVEMENTS,
   getTotalMasteryStars,
   isVimanaNodeDiscovered,
   type Achievement,
@@ -25,7 +28,7 @@ import {
 } from '@/lib/progression/types';
 
 type AchievementId = keyof typeof ACHIEVEMENT_TARGETS;
-type AchievementCategory = 'exploration' | 'battle' | 'minigame' | 'breeding';
+type AchievementCategory = 'exploration' | 'battle' | 'minigame' | 'evolution' | 'breeding';
 
 interface AchievementView extends Achievement {
   unlocked: boolean;
@@ -39,12 +42,14 @@ interface AchievementProgressSource {
   battle: BattleStats;
   miniGames: MiniGameProgress;
   vimana: VimanaState;
+  evolution: Pick<EvolutionData, 'state'>;
 }
 
 const CATEGORY_ICONS: Record<AchievementCategory, LucideIcon> = {
   exploration: Map,
   battle: Swords,
   minigame: Gamepad2,
+  evolution: Sparkles,
   breeding: Baby,
 };
 
@@ -52,6 +57,7 @@ const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   exploration: 'Exploration',
   battle: 'Battle',
   minigame: 'Mini-Games',
+  evolution: 'Growing Up',
   breeding: 'Breeding',
 };
 
@@ -104,6 +110,13 @@ function getAchievementProgress(
       return getTotalMasteryStars(source.miniGames);
     case 'breeding-first':
       return unlocked ? 1 : 0;
+    case 'evolve-neuro':
+    case 'evolve-quantum':
+    case 'evolve-speciation':
+      return EVOLUTION_ORDER.indexOf(source.evolution.state) >=
+        EVOLUTION_ORDER.indexOf(EVOLUTION_STAGE_ACHIEVEMENTS[id])
+        ? 1
+        : 0;
     default:
       return 0;
   }
@@ -116,7 +129,9 @@ function buildAchievementView(
   const unlockedEntry = source.achievements.find((entry) => entry.id === definition.id);
   const unlocked = Boolean(unlockedEntry);
   const id = definition.id as AchievementId;
-  const maxProgress = ACHIEVEMENT_TARGETS[id];
+  // Every catalog entry has a target; the fallback only guards against a
+  // future entry added without one (it would otherwise render "NaN / NaN").
+  const maxProgress: number = ACHIEVEMENT_TARGETS[id] ?? 1;
   const rawProgress = getAchievementProgress(id, source, unlocked);
 
   return {
@@ -135,6 +150,7 @@ export function AchievementsPanel() {
   const battle = useStore((state) => state.battle);
   const miniGames = useStore((state) => state.miniGames);
   const vimana = useStore((state) => state.vimana);
+  const evolutionState = useStore((state) => state.evolution.state);
 
   const achievementViews = useMemo(
     () =>
@@ -144,9 +160,10 @@ export function AchievementsPanel() {
           battle,
           miniGames,
           vimana,
+          evolution: { state: evolutionState },
         }),
       ),
-    [achievements, battle, miniGames, vimana],
+    [achievements, battle, miniGames, vimana, evolutionState],
   );
 
   const filteredAchievements =
@@ -161,6 +178,7 @@ export function AchievementsPanel() {
     'exploration',
     'battle',
     'minigame',
+    'evolution',
     'breeding',
   ];
 
@@ -172,11 +190,11 @@ export function AchievementsPanel() {
             <Trophy className="h-5 w-5 text-yellow-400" />
             Achievements
           </h2>
-          <p className="text-xs text-zinc-500">Progress is calculated from the live pet state.</p>
+          <p className="text-xs text-zinc-400">Every badge here comes from something you and your pet really did.</p>
         </div>
         <div className="text-right">
           <p className="text-2xl font-bold text-yellow-400">{unlockedCount}</p>
-          <p className="text-xs text-zinc-500">Unlocked</p>
+          <p className="text-xs text-zinc-400">Unlocked</p>
         </div>
       </div>
 
@@ -190,10 +208,17 @@ export function AchievementsPanel() {
           </div>
           <div className="text-right">
             <p className="text-lg font-semibold text-emerald-400">{completion}%</p>
-            <p className="text-xs text-zinc-500">Catalog cleared</p>
+            <p className="text-xs text-zinc-400">Collected</p>
           </div>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-900">
+        <div
+          className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-900"
+          role="progressbar"
+          aria-label="Achievements unlocked"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={completion}
+        >
           <div
             className="h-full bg-gradient-to-r from-yellow-500 to-amber-500 transition-all duration-500"
             style={{ width: `${completion}%` }}
@@ -201,7 +226,7 @@ export function AchievementsPanel() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show achievements by type">
         {categories.map((category) => {
           const Icon =
             category === 'all'
@@ -213,6 +238,7 @@ export function AchievementsPanel() {
             <button
               key={category}
               type="button"
+              aria-pressed={selectedCategory === category}
               onClick={() => setSelectedCategory(category)}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                 selectedCategory === category
@@ -241,6 +267,8 @@ export function AchievementsPanel() {
           return (
             <div
               key={achievement.id}
+              data-achievement-id={achievement.id}
+              data-achievement-state={achievement.unlocked ? 'unlocked' : 'locked'}
               className={`rounded-lg border-2 p-4 transition-all ${
                 achievement.unlocked
                   ? 'border-emerald-500/40 bg-zinc-800/80'
@@ -263,7 +291,7 @@ export function AchievementsPanel() {
                     </>
                   ) : (
                     <>
-                      <Lock className="h-3.5 w-3.5 text-zinc-500" />
+                      <Lock className="h-3.5 w-3.5 text-zinc-400" />
                       Locked
                     </>
                   )}
@@ -280,12 +308,19 @@ export function AchievementsPanel() {
               ) : (
                 <div className="mt-3 space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-500">
+                    <span className="text-zinc-400">
                       {achievement.progress} / {achievement.maxProgress}
                     </span>
                     <span className="font-medium text-zinc-400">{Math.floor(progressPercent)}%</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                  <div
+                    className="h-1.5 overflow-hidden rounded-full bg-zinc-800"
+                    role="progressbar"
+                    aria-label={`${achievement.title} progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={achievement.maxProgress}
+                    aria-valuenow={achievement.progress}
+                  >
                     <div
                       className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500"
                       style={{ width: `${progressPercent}%` }}
@@ -299,7 +334,7 @@ export function AchievementsPanel() {
       </div>
 
       {filteredAchievements.length === 0 && (
-        <div className="py-12 text-center text-zinc-500">
+        <div className="py-12 text-center text-zinc-400">
           <Trophy className="mx-auto mb-3 h-12 w-12 opacity-30" />
           <p>No achievements in this category.</p>
         </div>
