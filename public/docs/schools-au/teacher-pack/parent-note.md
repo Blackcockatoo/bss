@@ -16,13 +16,17 @@
 
 - A teacher-chosen alias
 - Lesson progress on the classroom device
-- A local class summary for pilot evidence
+- A local class summary (counts and completion totals) for the teacher's light evidence
 
 ## How participation works
 
-- The default pilot pack assumes parent/carer opt-in before direct student use.
+- The default school pack assumes parent/carer opt-in before direct student use.
 - If your school uses a different approved local process, it should explain that clearly before classroom use.
 - Students who are not the primary device user can still take part through observation, discussion, or teacher-provided alternatives.
+
+## Is there a cost?
+
+No. MetaPet School is free for every school, permanently. It is not a trial and it does not expire.
 
 ## How long is it kept?
 
@@ -30,4 +34,4 @@ Classroom record contents stay in the browser during routine use. The hosting pr
 
 ## Who should I contact?
 
-Please contact the school if you have questions about classroom use, privacy, or whether your child participates in the pilot.
+Please contact the school if you have questions about classroom use, privacy, or whether your child takes part in MetaPet School lessons.

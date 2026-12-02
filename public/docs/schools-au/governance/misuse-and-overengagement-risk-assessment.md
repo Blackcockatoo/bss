@@ -10,8 +10,8 @@
 | --- | --- |
 | Students seek extra time beyond the lesson | Sessions stay teacher-led and time-bounded |
 | Teachers interpret activity labels as behaviour scores | Use descriptive categories only and avoid surveillance framing |
-| Device-sharing creates repeated casual use | Keep the runtime inside the school profile and clear local data after pilot use |
-| Pilot materials drift back toward lore or identity framing | Keep school copy separate from broader MetaPet product language |
+| Device-sharing creates repeated casual use | Keep the runtime inside the school profile and clear local data after classroom use |
+| School materials drift back toward lore or identity framing | Keep school copy separate from broader MetaPet product language |
 
 ## Runtime controls
 
@@ -23,9 +23,9 @@
 - No open-ended chat
 - No public sharing without adult initiation
 
-## Pilot controls
+## Controls
 
 - Cap normal classroom use to a short planned lesson window
 - Use the teacher guide and staff briefing before rollout
 - Record any signs of over-engagement in the incident log
-- Stop or narrow the pilot if the classroom boundary is not holding
+- Stop or narrow classroom use if the classroom boundary is not holding

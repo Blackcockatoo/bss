@@ -11,9 +11,9 @@
 - Teachers can clear the local class summary.
 - Teachers can delete all local school data from the runtime.
 
-## End-of-pilot expectation
+## End-of-use expectation
 
-- Delete local classroom data when the pilot closes unless the school has a documented reason to keep exported evidence separately.
+- Delete local classroom data when the class has finished with it unless the school has a documented reason to keep exported evidence separately.
 - Review any exported evidence before sharing it more widely.
 
 ## Items covered

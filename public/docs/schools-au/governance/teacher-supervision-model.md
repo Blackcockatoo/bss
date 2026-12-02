@@ -11,7 +11,7 @@ All classroom use is teacher-led. Students should not use `MetaPet School` indep
 - Explain the classroom purpose in plain language
 - Watch for confusion, distress, or misuse
 - Review local summaries before any export
-- Delete local classroom data when the pilot cycle ends
+- Delete local classroom data when the class has finished with it
 
 ## Recommended format
 

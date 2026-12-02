@@ -5,7 +5,7 @@
 - A teacher-led classroom tool
 - A short sequence for Years 3-6
 - A way to teach systems thinking, digital responsibility, and online safety habits
-- A low-data pilot surface with alias-based local records
+- A low-data classroom surface with alias-based local records
 
 ## What it is not
 
@@ -20,4 +20,4 @@
 
 ## Operating principle
 
-The school deployment is intentionally narrower than broader MetaPet product work. School decisions should be based on the school deployment, the governance pack, and pilot evidence only.
+The school deployment is intentionally narrower than broader MetaPet product work. School decisions should be based on the school deployment, the governance pack, and classroom evidence only.

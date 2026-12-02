@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This policy explains how the `MetaPet School` deployment handles information during a school pilot. It is written for school leaders, ICT teams, and families.
+This policy explains how the `MetaPet School` deployment handles information in schools. It is written for school leaders, ICT teams, and families.
 
 ## Core position
 
@@ -11,7 +11,7 @@ This policy explains how the `MetaPet School` deployment handles information dur
 - Routine classroom use keeps records on the current device.
 - Routine classroom use does not submit classroom-record contents to Blue Snake Studios; the hosting provider still receives ordinary page requests.
 - Classroom routes do not load advertising or behavioural tracking.
-- Teachers decide if any pilot evidence is exported.
+- Teachers decide if any classroom evidence is exported.
 - Adult-only or experimental MetaPet surfaces sit outside the school deployment.
 
 ## What the school deployment stores locally
@@ -19,7 +19,7 @@ This policy explains how the `MetaPet School` deployment handles information dur
 - Learner aliases chosen by the teacher
 - Lesson queue and classroom setup
 - Local progress status such as `not started`, `in progress`, and `complete`
-- Local class summary counts for pilot evidence
+- Local class summary counts for classroom evidence
 
 ## What the school deployment does not require
 
@@ -32,14 +32,14 @@ This policy explains how the `MetaPet School` deployment handles information dur
 ## How information is used
 
 - To let a teacher prepare and run a short classroom sequence
-- To let a teacher review local lesson progress and local pilot evidence
+- To let a teacher review local lesson progress and local classroom evidence
 - To support deletion, reset, and short retention expectations
 
 ## Disclosure and exports
 
 - Routine classroom use does not submit classroom-record contents to Blue Snake Studios.
 - The hosting provider still receives ordinary page requests and request metadata.
-- Any pilot evidence export should be teacher-initiated and reviewed before it leaves the device.
+- Any classroom evidence export should be teacher-initiated and reviewed before it leaves the device.
 - Exports should remain alias-based or aggregated unless the school has its own lawful basis and process for identifiable handling.
 
 ## Security controls
@@ -53,9 +53,9 @@ This policy explains how the `MetaPet School` deployment handles information dur
 ## Retention
 
 - Local school data is intended to be short-lived.
-- The current pilot configuration removes expired records when a school route next opens after 35 days without use; the site cannot erase browser storage while it is closed.
+- The current configuration removes expired records when a school route next opens after 35 days without use; the site cannot erase browser storage while it is closed.
 - Teachers can delete local data earlier at any time.
 
 ## Contact and review
 
-- Schools should review this policy together with the child and parent notices, data inventory, retention schedule, and risk assessments before pilot approval.
+- Schools should review this policy together with the child and parent notices, data inventory, retention schedule, and risk assessments before approving classroom use.
