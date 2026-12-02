@@ -303,7 +303,7 @@ export default function SchoolsPage() {
         <section>
           <SectionHeading
             title="Curriculum alignment with explicit classroom fit"
-            description="Mapped to Digital Technologies, Health and Physical Education wellbeing learning, and Personal and Social capability. This is our own alignment work, not a government endorsement."
+            description="Mapped to Digital Technologies and Health and Physical Education wellbeing learning, with lesson-specific links to English, Mathematics and Design and Technologies. This is our own alignment work, not a government endorsement."
           />
           <ul className="mt-8 space-y-5">
             {learningOutcomes.map((outcome) => (

@@ -68,7 +68,7 @@ export const TEACHER_HUB_MENU_ACTIONS: TeacherHubMenuAction[] = [
     id: "minister-brief",
     label: "Minister Brief",
     description:
-      "Planned for once there is classroom evidence to report. It stays out of school conversations until then.",
+      "Coming soon, once there is classroom evidence to report. It stays out of school conversations until then.",
     status: "coming-soon",
   },
 ];

@@ -110,7 +110,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
     activityType: "observe",
     evidenceType: "pet-observation-card",
     requiredFeatureFlags: [],
-    learningAreas: ["Digital Technologies", "Oral language"],
+    learningAreas: ["Digital Technologies", "English"],
     successCriteria: [
       "I can name one thing the system shows me.",
       "I can give the system one input.",
@@ -184,11 +184,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
     activityType: "interpret",
     evidenceType: "emotion-reflection",
     requiredFeatureFlags: ["emotions"],
-    learningAreas: [
-      "Digital Technologies",
-      "Health and Physical Education",
-      "Personal and Social capability",
-    ],
+    learningAreas: ["Digital Technologies", "Health and Physical Education"],
     successCriteria: [
       "I can name one signal the system is showing.",
       "I can say what that signal might mean.",
@@ -335,7 +331,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
     activityType: "care",
     evidenceType: "cause-effect-chain",
     requiredFeatureFlags: ["vitals"],
-    learningAreas: ["Digital Technologies", "Personal and Social capability"],
+    learningAreas: ["Digital Technologies"],
     successCriteria: [
       "I can say an if–then rule out loud.",
       "I can predict what one action will do.",
@@ -409,11 +405,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
     activityType: "create",
     evidenceType: "responsible-creator-promise",
     requiredFeatureFlags: [],
-    learningAreas: [
-      "Digital Technologies",
-      "Personal and Social capability",
-      "Health and Physical Education",
-    ],
+    learningAreas: ["Digital Technologies", "Health and Physical Education"],
     successCriteria: [
       "I can name something a system should never keep.",
       "I can name something it should ask about first.",
@@ -560,11 +552,7 @@ const LESSON_RUNTIME: Record<CanonicalSessionId, LessonRuntimeSpec> = {
     activityType: "predict",
     evidenceType: "visualisation-selection",
     requiredFeatureFlags: ["advanced-visualisation"],
-    learningAreas: [
-      "Digital Technologies",
-      "Mathematics",
-      "Personal and Social capability",
-    ],
+    learningAreas: ["Digital Technologies", "Mathematics"],
     successCriteria: [
       "I can test one idea.",
       "I can name a pattern I saw more than once.",

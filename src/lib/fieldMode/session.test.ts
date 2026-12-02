@@ -10,6 +10,12 @@ import {
 } from "@/lib/fieldMode/session";
 
 describe("Field lesson session contract", () => {
+  it("defaults to Years 3–6 and still accepts the narrower bands", () => {
+    expect(parseFieldSession({}).yearBand).toBe("years-3-6");
+    expect(parseFieldSession({ years: "years-3-4" }).yearBand).toBe("years-3-4");
+    expect(parseFieldSession({ years: "bogus" }).yearBand).toBe("years-3-6");
+  });
+
   it("parses approved classroom choices", () => {
     const config = parseFieldSession({
       years: "years-5-6",
