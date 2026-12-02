@@ -39,11 +39,11 @@ export function careArtStyle(appearance?: CareAppearance) {
     case "cocoon":
       return "scale-[.78] opacity-55 saturate-75";
     case "sated":
-      return "scale-x-110 scale-y-[.94] brightness-110";
+      return "brightness-110";
     case "lively":
       return "saturate-150 brightness-110";
     case "hungry":
-      return "scale-x-95 saturate-50 brightness-90";
+      return "saturate-50 brightness-90";
     default:
       return "";
   }

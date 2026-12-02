@@ -31,10 +31,15 @@ export function createPetProgressPersistence({
     if (!record || !dirty) return pending;
     const state = store.getState();
     const snapshot = structuredClone({ vitals: state.vitals, evolution: state.evolution, progress: snapshotPetProgress(state) });
+    // No live action after boot: retain the original deadline on subsequent ticks.
+    const carePose = state.lastAction === null ? record.carePose
+      : state.lastAction === 'feed' || state.lastAction === 'sleep'
+        ? { action: state.lastAction, at: state.lastActionAt }
+        : undefined;
     dirty = false;
     pending = pending.then(async () => {
       const canonical = await repository.getRecord(record.petId) ?? record;
-      const next = { ...canonical, ...snapshot };
+      const next = { ...canonical, ...snapshot, carePose };
       await repository.saveRecord(next, { activate: false });
       if (getRecord()?.petId === next.petId) onSaved(next);
     }).catch(error => {
@@ -45,7 +50,7 @@ export function createPetProgressPersistence({
   };
 
   const unsubscribe = store.subscribe((state, previous) => {
-    if (state.vitals === previous.vitals && state.evolution === previous.evolution &&
+    if (state.lastActionAt === previous.lastActionAt && state.vitals === previous.vitals && state.evolution === previous.evolution &&
         PET_PROGRESS_KEYS.every(key => state[key] === previous[key])) return;
     dirty = true;
     if (state.evolution.state !== previous.evolution.state) {
