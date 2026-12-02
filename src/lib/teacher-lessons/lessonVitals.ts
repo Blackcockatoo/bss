@@ -1,8 +1,8 @@
 /**
- * Meta-Pet Teacher Lesson System — classroom vitals sandbox (Pass 2, Lesson 4).
+ * MetaPet Teacher Lesson System — classroom vitals sandbox (Pass 2, Lesson 4).
  *
  * The four core vitals (hunger, hygiene, mood, energy) are driven by the REAL
- * Meta-Pet interaction model (`INTERACTION_EFFECTS` / `applyInteraction` from
+ * MetaPet interaction model (`INTERACTION_EFFECTS` / `applyInteraction` from
  * `@/vitals`) so the classroom demonstration matches the real system's truth.
  * Three extra classroom-only vitals (trust, curiosity, stress) are layered on
  * with simple, transparent relationships to make the "one action affects
@@ -201,5 +201,5 @@ export function describeRealEffect(action: LessonAction): string {
   const parts = Object.entries(effects).map(
     ([key, value]) => `${key} ${value > 0 ? "+" : ""}${value}`,
   );
-  return `Real Meta-Pet effect: ${parts.join(", ")}.`;
+  return `Real MetaPet effect: ${parts.join(", ")}.`;
 }

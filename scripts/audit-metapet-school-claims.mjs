@@ -193,6 +193,14 @@ const brandForbidden = [
     why: 'do not describe MetaPet School as a "pilot": it is free permanently, not a trial',
   },
   {
+    pattern: /\bMetaPet Schools\b(?! (?:Smoke|smoke))|\bMetaPet for Schools\b|\bMeta-Pet School\b/,
+    why: 'the product name is "MetaPet School" (singular, no hyphen)',
+  },
+  {
+    pattern: /\b(?:free trial|trial period|pilot (?:period|programme|program) pricing)\b/i,
+    why: "MetaPet School is free for every school, permanently; it is not a trial",
+  },
+  {
     pattern: /trackers out/i,
     why: "consumer pages /pricing and /studio do run product analytics; do not claim trackers are out",
   },

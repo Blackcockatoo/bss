@@ -1,4 +1,6 @@
-# MetaPet Schools School Partner Checklist
+# MetaPet School Partner Checklist
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 Use this checklist with principals, assistant principals, or pilot leads before confirming a pilot.
 
@@ -8,7 +10,7 @@ Use this checklist with principals, assistant principals, or pilot leads before 
 - Review the overview and alignment document
 - Review the staff briefing
 - Review the pilot prospectus
-- Review `What MetaPet Schools Is / Is Not`
+- Review `What MetaPet School Is / Is Not`
 - Review the acceptance runbook
 
 ## Delivery Setup

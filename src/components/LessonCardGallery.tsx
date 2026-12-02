@@ -30,7 +30,7 @@ export function LessonCardGallery() {
           <BookOpen className="h-4 w-4 text-slate-400" />
           Optional activity cards
         </h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Extra 15-20 minute classroom activities that support the seven-session
           sequence. Optional — the sequence stands on its own.
         </p>

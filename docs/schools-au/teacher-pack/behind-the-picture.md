@@ -22,7 +22,7 @@ The lessons are modelled on MetaPet's Expressions studio (stickers, memes, comic
 
 - No student accounts and no devices required.
 - No real photos of students. All examples are fictional.
-- Students sign work with a first name or class alias.
+- Students sign work with a class alias only. No real names, first names or initials.
 - Nothing is uploaded, posted or shared outside the classroom.
 - If a student discloses harm, follow your school's child-safety and wellbeing procedures.
 
@@ -70,7 +70,7 @@ Students make a meme panel and a three-panel comic from the same creature pictur
 
 ### 4. Credit and Remix (`credit-and-remix`)
 
-Students design a sticker, ask permission to remix a classmate’s sticker, and write a credit line that names the original creator.
+Students design a sticker, ask permission to remix a classmate’s sticker, and write a credit line that names the original creator by class alias.
 
 - Learning intention: I can explain that creators have rights over what they make, ask permission before remixing someone’s work, and give credit when I use it.
 - Extends core session: `design-a-better-feature`

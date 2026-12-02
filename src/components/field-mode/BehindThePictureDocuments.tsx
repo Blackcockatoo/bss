@@ -796,7 +796,7 @@ export function BehindThePictureWorksheet({
       aria-labelledby={`${session.slug}-worksheet-heading`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-300 pb-2 text-sm">
-        <span>First name or class alias: ____________________</span>
+        <span>Class alias only: ____________________</span>
         <span>Date: ____________</span>
       </div>
       <h2

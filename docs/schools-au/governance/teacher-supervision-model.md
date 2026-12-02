@@ -1,8 +1,8 @@
-# MetaPet Schools Teacher Supervision Model
+# MetaPet School Teacher Supervision Model
 
 ## Default supervision expectation
 
-All classroom use is teacher-led. Students should not use `MetaPet Schools` independently, unsupervised, or as an always-on background tool.
+All classroom use is teacher-led. Students should not use `MetaPet School` independently, unsupervised, or as an always-on background tool.
 
 ## Teacher responsibilities
 
@@ -11,7 +11,7 @@ All classroom use is teacher-led. Students should not use `MetaPet Schools` inde
 - Explain the classroom purpose in plain language
 - Watch for confusion, distress, or misuse
 - Review local summaries before any export
-- Delete local classroom data when the pilot cycle ends
+- Delete local classroom data when the class has finished with it
 
 ## Recommended format
 

@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — routing helpers (Pass 1).
+ * MetaPet Teacher Lesson System — routing helpers (Pass 1).
  *
  * Pure functions for building and parsing lesson deep links. Keeping these
  * side-effect free makes them easy to unit test and reuse from both the

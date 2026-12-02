@@ -381,7 +381,7 @@ export function PatternsActivity({
             <ApplyResultBanner result={viewResult} onUndo={undoPreferredView} />
           </div>
         ) : (
-          <MissingPetNotice message="You can still record your choice. Create a Meta-Pet to save a preferred DNA view." />
+          <MissingPetNotice message="You can still record your choice. Create a MetaPet to save a preferred DNA view." />
         )) : null}
         <div className="flex justify-center">
           <SaveButton

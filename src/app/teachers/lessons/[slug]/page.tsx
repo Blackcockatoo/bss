@@ -26,10 +26,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const lesson = getLessonBySlug(slug);
   if (!lesson) {
-    return { title: "Lesson — Meta-Pet Teacher Hub" };
+    return { title: "Lesson — MetaPet Teacher Hub" };
   }
   return {
-    title: `${lesson.title} — Meta-Pet Teacher Hub`,
+    title: `${lesson.title} — MetaPet Teacher Hub`,
     description: lesson.shortDescription,
   };
 }

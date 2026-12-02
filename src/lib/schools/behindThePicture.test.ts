@@ -180,9 +180,10 @@ describe("Behind the Picture lesson data", () => {
     for (const code of codes) expect(counts[code]).toBeGreaterThan(0);
   });
 
-  it("asks for a first name or class alias, never a full name or a real photo", () => {
+  it("asks for a class alias only, never a name or a real photo", () => {
     const text = JSON.stringify(BEHIND_THE_PICTURE_SESSIONS);
     expect(text).toMatch(/class alias/);
+    expect(text).not.toMatch(/first name/i);
     expect(text).not.toMatch(/full name:/i);
     expect(text).not.toMatch(/\b(?:log|sign) in to\b/i);
     expect(text).not.toMatch(/\bupload (?:your|a|the)\b/i);

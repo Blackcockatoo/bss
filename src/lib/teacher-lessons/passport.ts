@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — Learning Passport model (Pass 3).
+ * MetaPet Teacher Lesson System — Learning Passport model (Pass 3).
  *
  * A derived, versioned view aggregating typed evidence from all seven lessons
  * plus the current pet's safe display data. It is DERIVED, never stored as a
@@ -110,7 +110,7 @@ export function deriveLearningPassport(inputs: PassportInputs): LearningPassport
         appliedChanges.push({
           lessonId: lesson.id,
           updateType: applied.updateType,
-          summary: applied.appliedSummary ?? "Change applied to Meta-Pet.",
+          summary: applied.appliedSummary ?? "Change applied to MetaPet.",
           appliedAt: applied.appliedAt ?? null,
         });
       }

@@ -81,7 +81,7 @@ function VitalBar({ id, value, delta }: { id: keyof ClassroomVitals; value: numb
 
 /**
  * Lesson 4 — Needs, Actions and Consequences. A temporary vitals sandbox with a
- * deterministic starting state. The four core vitals use the REAL Meta-Pet
+ * deterministic starting state. The four core vitals use the REAL MetaPet
  * interaction model; three classroom vitals are layered on. Nothing here
  * touches or harms the real pet.
  */

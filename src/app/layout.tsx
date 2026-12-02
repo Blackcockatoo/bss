@@ -42,7 +42,7 @@ const socialThumbnail = {
 
 export const metadata: Metadata = {
   metadataBase: siteUrlObject,
-  title: IS_SCHOOLS_PROFILE ? "MetaPet Schools" : "MetaPet",
+  title: IS_SCHOOLS_PROFILE ? "MetaPet School" : "MetaPet",
   description: siteDescription,
   manifest: "/manifest.webmanifest",
   icons: {
@@ -54,20 +54,20 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: IS_SCHOOLS_PROFILE ? "MetaPet Schools" : "MetaPet",
+    title: IS_SCHOOLS_PROFILE ? "MetaPet School" : "MetaPet",
   },
   openGraph: {
-    title: IS_SCHOOLS_PROFILE ? "MetaPet Schools" : "MetaPet",
+    title: IS_SCHOOLS_PROFILE ? "MetaPet School" : "MetaPet",
     description: siteDescription,
     ...(siteUrl ? { url: siteUrl } : {}),
-    siteName: IS_SCHOOLS_PROFILE ? "MetaPet Schools" : "MetaPet",
+    siteName: IS_SCHOOLS_PROFILE ? "MetaPet School" : "MetaPet",
     type: "website",
     ...(!IS_SCHOOLS_PROFILE ? { images: [socialThumbnail] } : {}),
   },
   twitter: {
     card: "summary",
     ...(!IS_SCHOOLS_PROFILE ? { images: [socialThumbnail] } : {}),
-    title: IS_SCHOOLS_PROFILE ? "MetaPet Schools" : "MetaPet",
+    title: IS_SCHOOLS_PROFILE ? "MetaPet School" : "MetaPet",
     description: siteDescription,
   },
 };

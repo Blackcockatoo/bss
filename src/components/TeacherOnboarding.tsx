@@ -22,7 +22,7 @@ import { useState } from "react";
 const STEPS = [
   {
     icon: GraduationCap,
-    title: "What is MetaPet Schools?",
+    title: "What is MetaPet School?",
     lines: [
       "A digital companion for Years 3-6 classrooms.",
       "Students explore systems thinking, digital responsibility, and emotional regulation.",
@@ -126,9 +126,10 @@ export function TeacherOnboarding() {
           <button
             type="button"
             onClick={handleDismiss}
-            className="absolute right-3 top-3 rounded-lg p-1 text-slate-500 hover:text-slate-300 transition"
+            aria-label="Close introduction"
+            className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 hover:text-slate-200 transition"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
           {/* Step indicator */}
@@ -172,14 +173,14 @@ export function TeacherOnboarding() {
             <button
               type="button"
               onClick={handleDismiss}
-              className="text-xs text-slate-500 hover:text-slate-300 transition"
+              className="text-xs text-slate-400 hover:text-slate-200 transition"
             >
               Skip intro
             </button>
             <button
               type="button"
               onClick={handleNext}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition"
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition"
             >
               {isLast ? "Get started" : "Next"}
             </button>

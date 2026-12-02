@@ -11,7 +11,7 @@ import type {
   PetUpdateResult,
 } from "@/lib/teacher-lessons";
 
-/** Reactive: does the student have a real Meta-Pet (a genome) yet? */
+/** Reactive: does the student have a real MetaPet (a genome) yet? */
 export function useHasRealPet(): boolean {
   return useStore((state) => state.genome !== null);
 }
@@ -95,7 +95,7 @@ export function ApplyResultBanner({
 
 /** Explains that no real pet exists, with a route to create one. */
 export function MissingPetNotice({
-  message = "This activity is using a classroom example. Create a Meta-Pet before saving this to your own pet.",
+  message = "This activity is using a classroom example. Create a MetaPet before saving this to your own pet.",
 }: {
   message?: string;
 }) {
@@ -111,7 +111,7 @@ export function MissingPetNotice({
         size="sm"
         className="border-slate-600 bg-slate-800/40 text-slate-200 hover:bg-slate-800"
       >
-        <Link href="/pet">Create a Meta-Pet</Link>
+        <Link href="/pet">Create a MetaPet</Link>
       </Button>
     </div>
   );

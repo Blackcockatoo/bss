@@ -7,7 +7,7 @@ import type {
 export const FIELD_MODE_SESSION_STORAGE_KEY =
   "metapet-schools-field-session";
 
-export const FIELD_YEAR_BANDS = ["years-3-4", "years-5-6"] as const;
+export const FIELD_YEAR_BANDS = ["years-3-6", "years-3-4", "years-5-6"] as const;
 export const FIELD_DURATIONS = [10, 15, 20] as const;
 export const FIELD_DELIVERY_MODES = [
   "projector",
@@ -30,7 +30,7 @@ export interface FieldSessionConfig {
 }
 
 export const DEFAULT_FIELD_SESSION: FieldSessionConfig = {
-  yearBand: "years-3-4",
+  yearBand: "years-3-6",
   durationMinutes: 15,
   deliveryMode: "projector",
   supportMode: "standard",
@@ -39,6 +39,7 @@ export const DEFAULT_FIELD_SESSION: FieldSessionConfig = {
 
 export const FIELD_SESSION_LABELS = {
   yearBand: {
+    "years-3-6": "Years 3–6",
     "years-3-4": "Years 3–4",
     "years-5-6": "Years 5–6",
   },

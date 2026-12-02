@@ -29,7 +29,7 @@ export default function SafeguardingPage() {
 
         <section className="rounded-2xl border border-emerald-400/20 bg-slate-900/60 p-6">
           <h2 className="text-xl font-semibold text-white">
-            What MetaPet Schools is / is not
+            What MetaPet School is / is not
           </h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
@@ -43,7 +43,7 @@ export default function SafeguardingPage() {
                   A way to teach systems thinking, digital responsibility, and
                   online safety habits
                 </li>
-                <li>A low-data pilot surface with alias-based local records</li>
+                <li>A low-data classroom surface with alias-based local records</li>
               </ul>
             </div>
             <div>
@@ -63,7 +63,7 @@ export default function SafeguardingPage() {
           <p className="mt-4 text-sm text-slate-400">
             The school deployment is intentionally narrower than the broader
             MetaPet product. School decisions should be based on the school
-            deployment, the governance pack, and pilot evidence only.
+            deployment, the governance pack, and classroom evidence only.
           </p>
         </section>
 
@@ -103,13 +103,13 @@ export default function SafeguardingPage() {
                 <li>Contact family according to school policy when required.</li>
                 <li>
                   Review whether the class or individual should continue with the
-                  pilot.
+                  lessons.
                 </li>
               </ol>
             </div>
           </div>
           <p className="mt-4 rounded-lg border border-rose-400/20 bg-rose-500/5 p-3 text-sm text-rose-200">
-            MetaPet Schools must never be used as the primary response to a
+            MetaPet School must never be used as the primary response to a
             wellbeing issue. It is a classroom learning tool, not a support
             service.
           </p>
@@ -121,7 +121,7 @@ export default function SafeguardingPage() {
           </h2>
           <p className="mt-2 text-sm text-slate-300">
             The teacher is present and leading throughout every session. Students
-            do not use MetaPet Schools unsupervised.
+            do not use MetaPet School unsupervised.
           </p>
           <ul className="mt-3 space-y-2 text-sm text-slate-300">
             <li>
@@ -141,7 +141,7 @@ export default function SafeguardingPage() {
             </li>
             <li>
               <span className="font-semibold text-slate-100">Deletion:</span>{" "}
-              Teacher clears local data at the end of the pilot using the
+              Teacher clears local data when the class has finished using the
               built-in controls.
             </li>
           </ul>

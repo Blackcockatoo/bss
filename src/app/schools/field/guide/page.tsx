@@ -15,6 +15,10 @@ import {
 } from "@/lib/childSafeBaseline";
 import { FIELD_MODE_PRINT_RELIEF_PATH } from "@/lib/schools/classroomPack";
 import { enforceChildSafeServerRoute } from "@/lib/childSafeRoute.server";
+import {
+  BEHIND_THE_PICTURE_PRINT_PATH,
+  BEHIND_THE_PICTURE_TITLE,
+} from "@/lib/schools/behindThePicturePack";
 
 export const metadata: Metadata = {
   title: "Teacher Guide",
@@ -34,6 +38,30 @@ const RUN_STEPS = [
   {
     title: "After the lesson",
     body: "Review only the light evidence you need, back up local classroom records if required by your school, and use the existing deletion controls when the records are no longer needed.",
+  },
+] as const;
+
+/** Kept in step with docs/schools-au/teacher-pack/teacher-guide.md. */
+const QUICK_FACTS = [
+  {
+    label: "Time per lesson",
+    body: "Lessons 1 and 2 take about 15 minutes. Lessons 3 to 7 take about 20 minutes. The optional Behind the Picture lessons take about 50 minutes each.",
+  },
+  {
+    label: "Devices",
+    body: "Designed around one whole-class screen. A browser is all you need, with nothing to install. Students do not need their own devices.",
+  },
+  {
+    label: "Accounts",
+    body: "None. Students never sign in. Use aliases only; real names are not needed and should not be entered.",
+  },
+  {
+    label: "What to print",
+    body: "One sheet per lesson, or the whole classroom pack. Behind the Picture has its own pack of teacher plans and student worksheets.",
+  },
+  {
+    label: "Evidence",
+    body: "Light only, such as one spoken sentence per pair or one reflection line. There is no marking.",
   },
 ] as const;
 
@@ -57,6 +85,27 @@ export default function FieldTeacherGuidePage() {
             device.
           </p>
         </header>
+
+        <section aria-labelledby="guide-facts-heading">
+          <h2 id="guide-facts-heading" className="mb-4 text-2xl font-semibold">
+            Quick facts
+          </h2>
+          <dl className="grid gap-4 md:grid-cols-2">
+            {QUICK_FACTS.map((fact) => (
+              <div
+                key={fact.label}
+                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+                  {fact.label}
+                </dt>
+                <dd className="mt-2 text-sm leading-6 text-slate-700">
+                  {fact.body}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section aria-labelledby="guide-sequence-heading">
           <div className="mb-4 flex items-center gap-3">
@@ -154,6 +203,12 @@ export default function FieldTeacherGuidePage() {
               className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
             >
               Relief teacher pack
+            </a>
+            <a
+              href={BEHIND_THE_PICTURE_PRINT_PATH}
+              className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              {BEHIND_THE_PICTURE_TITLE} pack (optional)
             </a>
           </div>
         </section>

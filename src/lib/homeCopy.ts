@@ -64,9 +64,9 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   en: {
     metaTitle: "MetaPet — by Blue Snake Studios",
     metaDescription:
-      "Enter the complete MetaPet world: digital companions, DNA, Body Forge, activities, wellness and the separate MetaPet Schools classroom edition.",
+      "Enter the complete MetaPet world: digital companions, DNA, Body Forge, activities, wellness and the separate MetaPet School classroom edition.",
     ogDescription:
-      "The complete MetaPet creative system, with MetaPet Schools kept as a focused classroom product on its own domain.",
+      "The complete MetaPet creative system, with MetaPet School kept as a focused classroom product on its own domain.",
     eyebrow: "MetaPet · by Blue Snake Studios",
     title: "The whole MetaPet world lives here.",
     lead: "A living companion system built from DNA, care, play, body design, identity and strange creative experiments.",
@@ -139,7 +139,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "For teachers and schools",
     teachersBody:
       "Seven guided classroom lessons to start. The full MetaPet toolkit when you are ready.",
-    teachersPilot: "Start the classroom pilot",
+    teachersPilot: "Open MetaPet School for classrooms",
     teachersWorkspace: "Teacher workspace",
     footerPortal: "Blue Snake Studios · Studio portal",
     footerLine: "MetaPet · Play, explore and teach with one living system.",
@@ -148,9 +148,9 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   ja: {
     metaTitle: "MetaPet（メタペット）— Blue Snake Studios",
     metaDescription:
-      "MetaPet の世界へ。DNA をもつデジタルの相棒、Body Forge、アクティビティ、ウェルネス、そして学校向けの MetaPet Schools。",
+      "MetaPet の世界へ。DNA をもつデジタルの相棒、Body Forge、アクティビティ、ウェルネス、そして学校向けの MetaPet School。",
     ogDescription:
-      "DNA から生まれる、育てて遊べるデジタルの相棒。学校向けの MetaPet Schools は専用ドメインで提供しています。",
+      "DNA から生まれる、育てて遊べるデジタルの相棒。学校向けの MetaPet School は専用ドメインで提供しています。",
     eyebrow: "MetaPet · Blue Snake Studios",
     title: "MetaPet の世界は、ぜんぶここに。",
     lead: "DNA、お世話、遊び、からだのデザイン、アイデンティティ、そして少しふしぎな創作実験から生まれた、生きているような相棒のシステムです。",
@@ -227,7 +227,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "先生と学校のみなさまへ",
     teachersBody:
       "まずは先生が進める7つの授業から。準備ができたら、MetaPet のすべてのツールをどうぞ。",
-    teachersPilot: "授業での試験導入をはじめる（英語）",
+    teachersPilot: "教室向け MetaPet School を開く（英語）",
     teachersWorkspace: "先生用ワークスペース（英語）",
     footerPortal: "Blue Snake Studios · スタジオポータル",
     footerLine: "MetaPet · ひとつの「生きた」システムで、遊び、探検し、教える。",
@@ -236,9 +236,9 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   hi: {
     metaTitle: "MetaPet (मेटापेट) — Blue Snake Studios",
     metaDescription:
-      "MetaPet की पूरी दुनिया: DNA वाले डिजिटल साथी, Body Forge, गतिविधियाँ, वेलनेस और स्कूलों के लिए अलग MetaPet Schools संस्करण।",
+      "MetaPet की पूरी दुनिया: DNA वाले डिजिटल साथी, Body Forge, गतिविधियाँ, वेलनेस और स्कूलों के लिए अलग MetaPet School संस्करण।",
     ogDescription:
-      "DNA से जन्मा डिजिटल साथी जिसे आप पालते, सँवारते और खेलते हैं। स्कूलों के लिए MetaPet Schools अपने अलग डोमेन पर है।",
+      "DNA से जन्मा डिजिटल साथी जिसे आप पालते, सँवारते और खेलते हैं। स्कूलों के लिए MetaPet School अपने अलग डोमेन पर है।",
     eyebrow: "MetaPet · Blue Snake Studios",
     title: "MetaPet की पूरी दुनिया यहीं है।",
     lead: "DNA, देखभाल, खेल, शरीर-डिज़ाइन, पहचान और कुछ अनोखे रचनात्मक प्रयोगों से बना एक जीवंत साथी।",
@@ -315,7 +315,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     teachersTitle: "शिक्षकों और स्कूलों के लिए",
     teachersBody:
       "शुरुआत के लिए सात निर्देशित कक्षा-पाठ। तैयार हों तो MetaPet के सारे टूल।",
-    teachersPilot: "कक्षा पायलट शुरू करें (अंग्रेज़ी)",
+    teachersPilot: "कक्षा के लिए MetaPet School खोलें (अंग्रेज़ी)",
     teachersWorkspace: "शिक्षक वर्कस्पेस (अंग्रेज़ी)",
     footerPortal: "Blue Snake Studios · स्टूडियो पोर्टल",
     footerLine: "MetaPet · एक ही जीवंत सिस्टम से खेलिए, खोजिए और पढ़ाइए।",

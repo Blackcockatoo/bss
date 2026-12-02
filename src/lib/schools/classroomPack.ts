@@ -561,7 +561,7 @@ export const LEADERSHIP_ONE_PAGER = {
     "This one-pager and the what’s-verified page",
     "The parent and carer letter",
     "The teacher pack and the curriculum overview",
-    "The ICT/privacy review checklist and the privacy pack, if you are approving a pilot",
+    "The ICT/privacy review checklist and the privacy pack, if you are approving classroom use",
   ],
 } as const;
 

@@ -44,7 +44,7 @@ afterEach(() => {
 describe("Learning Passport", () => {
   it("renders an empty passport safely", () => {
     render(<LearningPassport />);
-    expect(screen.getByText(/Meta-Pet Learning Passport/i)).toBeTruthy();
+    expect(screen.getByText(/MetaPet Learning Passport/i)).toBeTruthy();
     expect(screen.getByText(/No lessons completed yet/i)).toBeTruthy();
     // All seven sections present even when empty.
     expect(screen.getByText(/7\. Test, Reflect and Improve/)).toBeTruthy();
@@ -59,7 +59,7 @@ describe("Learning Passport", () => {
     useLessonProgressStore.getState().completeLesson("meet-the-system");
 
     render(<LearningPassport />);
-    expect(screen.getByText(/Changes applied to the Meta-Pet/i)).toBeTruthy();
+    expect(screen.getByText(/Changes applied to the MetaPet/i)).toBeTruthy();
     expect(screen.getAllByText(/Alias set to/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/1 of 7 lessons complete/i)).toBeTruthy();
   });
@@ -80,7 +80,7 @@ describe("Learning Passport", () => {
     );
     expect(screen.getAllByText("Pip").length).toBeGreaterThan(0);
     expect(screen.queryByText("Consumer Profile Alias")).toBeNull();
-    expect(screen.queryByText(/Changes applied to the Meta-Pet/i)).toBeNull();
+    expect(screen.queryByText(/Changes applied to the MetaPet/i)).toBeNull();
     expect(screen.getByText(/no student account or consumer pet is required/i)).toBeTruthy();
     expect(screen.getAllByRole("link")[0]).toHaveAttribute(
       "href",

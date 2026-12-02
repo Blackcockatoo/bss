@@ -71,7 +71,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "02-lesson-cards",
     title: "7 Lesson Cards",
     description:
-      "Seven 20-minute lesson snapshots with one clear outcome, one activity, one prompt and light evidence.",
+      "Seven 15\u201320 minute lesson snapshots with one clear outcome, one activity, one prompt and light evidence.",
     audience: "Classroom teachers",
     href: "/docs/schools-au/02-lesson-cards.md",
     category: "Core Pack",
@@ -98,16 +98,25 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "teacher-guide",
     title: "Teacher Guide",
     description:
-      "One-page setup, supervision, lesson pacing, and deletion guidance for classroom delivery.",
+      "Quick facts (time, devices, printing, evidence), setup, supervision and deletion guidance for classroom delivery.",
     audience: "Classroom teachers",
     href: "/docs/schools-au/teacher-pack/teacher-guide.md",
+    category: "Teacher Pack",
+  },
+  {
+    slug: "behind-the-picture",
+    title: "Behind the Picture pack",
+    description:
+      "Five optional, paper-only lessons of about 50 minutes on pictures, hidden details, permission, credit and patterns, with curriculum codes and sources.",
+    audience: "Classroom teachers",
+    href: "/docs/schools-au/teacher-pack/behind-the-picture.md",
     category: "Teacher Pack",
   },
   {
     slug: "parent-note",
     title: "Parent Note",
     description:
-      "Plain-language parent/carer note for pilot communication and family questions.",
+      "Plain-language parent/carer note for family communication and questions.",
     audience: "Parents and carers",
     href: "/docs/schools-au/teacher-pack/parent-note.md",
     category: "Teacher Pack",
@@ -116,7 +125,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "staff-brief",
     title: "Staff Briefing",
     description:
-      "One-slide briefing for leadership, staff meetings, and internal pilot sign-off.",
+      "One-slide briefing for leadership, staff meetings, and internal sign-off.",
     audience: "Leadership and staff",
     href: "/docs/schools-au/teacher-pack/staff-brief.md",
     category: "Teacher Pack",
@@ -161,7 +170,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "data-inventory",
     title: "Data Inventory",
     description:
-      "Inventory of alias roster data, lesson queue data, local progress, and pilot summaries.",
+      "Inventory of alias roster data, lesson queue data, local progress, and class summaries.",
     audience: "ICT and privacy reviewers",
     href: "/docs/schools-au/governance/data-inventory.md",
     category: "Governance Pack",
@@ -197,7 +206,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "privacy-impact-assessment",
     title: "Privacy Impact Assessment",
     description:
-      "Pilot-stage privacy impact assessment with risks, mitigations, and residual review points.",
+      "Privacy impact assessment with risks, mitigations, and residual review points.",
     audience: "Leadership and ICT",
     href: "/docs/schools-au/governance/privacy-impact-assessment.md",
     category: "Governance Pack",
@@ -242,14 +251,14 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "accessibility-and-inclusion-review",
     title: "Accessibility and Inclusion Review",
     description:
-      "Pilot-stage review of readability, participation options, and classroom inclusion risks.",
+      "Review of readability, participation options, and classroom inclusion risks.",
     audience: "Teachers and inclusion teams",
     href: "/docs/schools-au/governance/accessibility-and-inclusion-review.md",
     category: "Governance Pack",
   },
   {
     slug: "what-metapet-schools-is-is-not",
-    title: "What MetaPet Schools Is / Is Not",
+    title: "What MetaPet School Is / Is Not",
     description:
       "Boundary statement covering therapy, surveillance, social, and AI expectations.",
     audience: "Leadership, teachers, and families",
@@ -502,6 +511,7 @@ export const reviewerPathways: ReviewerPathway[] = [
       "teacher-guide",
       "02-lesson-cards",
       "03-assessment-and-reflection",
+      "behind-the-picture",
       "teacher-supervision-model",
       "teacher-dry-run-checklist",
       "pilot-runbook",

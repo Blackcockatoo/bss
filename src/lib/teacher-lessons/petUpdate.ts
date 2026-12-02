@@ -1,7 +1,7 @@
 /**
- * Meta-Pet Teacher Lesson System — safe real-pet update API (Pass 3).
+ * MetaPet Teacher Lesson System — safe real-pet update API (Pass 3).
  *
- * The ONLY sanctioned path for a lesson to modify the student's real Meta-Pet.
+ * The ONLY sanctioned path for a lesson to modify the student's real MetaPet.
  * Lesson activities never write arbitrary store fields directly; they call
  * these validated, reversible, atomic-where-practical actions instead.
  *
@@ -203,13 +203,13 @@ function guard(
   requirePet = true,
 ): string | null {
   if (ctx.isPreview) {
-    return "Preview mode can't change your Meta-Pet.";
+    return "Preview mode can't change your MetaPet.";
   }
   if (ctx.isDemo) {
-    return "This activity is using a classroom example. Create a Meta-Pet before saving this to your own pet.";
+    return "This activity is using a classroom example. Create a MetaPet before saving this to your own pet.";
   }
   if (requirePet && useStore.getState().genome === null) {
-    return "Create a Meta-Pet before saving this to your own pet.";
+    return "Create a MetaPet before saving this to your own pet.";
   }
   return null;
 }
@@ -306,9 +306,9 @@ export function applyAlias(
     usePetUpdateStore
       .getState()
       .pushAudit({ updateType: type, lessonId: ctx.lessonId, at: Date.now(), summary });
-    return succeed(type, "Your Meta-Pet's alias was saved.", { summary });
+    return succeed(type, "Your MetaPet's alias was saved.", { summary });
   } catch {
-    return fail(type, "We couldn't save that alias. Your Meta-Pet was not changed.");
+    return fail(type, "We couldn't save that alias. Your MetaPet was not changed.");
   }
 }
 
@@ -357,7 +357,7 @@ export function applyBodyDesign(
       // Roll back to the previous body.
       if (previous) saveForgedBody(previous, useStore.getState().genome);
       else clearForgedBody();
-      return fail(type, "We couldn't save that design. Your Meta-Pet was not changed.");
+      return fail(type, "We couldn't save that design. Your MetaPet was not changed.");
     }
 
     usePetUpdateStore.getState().setBody({
@@ -369,11 +369,11 @@ export function applyBodyDesign(
     usePetUpdateStore
       .getState()
       .pushAudit({ updateType: type, lessonId: ctx.lessonId, at: Date.now(), summary });
-    return succeed(type, "Your Meta-Pet's body design was updated.", {
+    return succeed(type, "Your MetaPet's body design was updated.", {
       summary,
     });
   } catch {
-    return fail(type, "We couldn't save that design. Your Meta-Pet was not changed.");
+    return fail(type, "We couldn't save that design. Your MetaPet was not changed.");
   }
 }
 
@@ -416,7 +416,7 @@ export function applyDnaVariation(
   const store = useStore.getState();
   const genome = store.genome;
   if (!genome || !isValidGenome(genome)) {
-    return fail(type, "Your Meta-Pet's DNA couldn't be read. It was not changed.");
+    return fail(type, "Your MetaPet's DNA couldn't be read. It was not changed.");
   }
 
   const strand = options.strand ?? "red60";
@@ -429,7 +429,7 @@ export function applyDnaVariation(
       index,
     );
     if (!isValidGenome(mutated)) {
-      return fail(type, "That DNA change wasn't valid. Your Meta-Pet was not changed.");
+      return fail(type, "That DNA change wasn't valid. Your MetaPet was not changed.");
     }
 
     // decodeGenome throws if the genome cannot be decoded.
@@ -445,7 +445,7 @@ export function applyDnaVariation(
     const afterState = useStore.getState().genome;
     if (!afterState || !isValidGenome(afterState)) {
       store.setGenome(previousGenome, previousTraits);
-      return fail(type, "That DNA change didn't hold. Your Meta-Pet was restored.");
+      return fail(type, "That DNA change didn't hold. Your MetaPet was restored.");
     }
 
     usePetUpdateStore.getState().setDna({
@@ -458,7 +458,7 @@ export function applyDnaVariation(
     usePetUpdateStore
       .getState()
       .pushAudit({ updateType: type, lessonId: ctx.lessonId, at: Date.now(), summary });
-    return succeed(type, "Your Meta-Pet kept this DNA variation.", {
+    return succeed(type, "Your MetaPet kept this DNA variation.", {
       summary,
       detail: { strand, index, before, after },
     });
@@ -472,7 +472,7 @@ export function applyDnaVariation(
     } catch {
       /* swallow — reported below */
     }
-    return fail(type, "We couldn't keep that DNA change. Your Meta-Pet was not changed.");
+    return fail(type, "We couldn't keep that DNA change. Your MetaPet was not changed.");
   }
 }
 
@@ -526,7 +526,7 @@ export function applyPreferredVisualisation(
       .pushAudit({ updateType: type, lessonId: ctx.lessonId, at: Date.now(), summary });
     return succeed(type, "Your preferred DNA view was saved.", { summary });
   } catch {
-    return fail(type, "We couldn't save that preference. Your Meta-Pet was not changed.");
+    return fail(type, "We couldn't save that preference. Your MetaPet was not changed.");
   }
 }
 

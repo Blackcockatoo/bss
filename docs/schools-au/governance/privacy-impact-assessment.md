@@ -1,9 +1,9 @@
-# MetaPet Schools Privacy Impact Assessment
+# MetaPet School Privacy Impact Assessment
 
 ## Scope
 
-- Product surface reviewed: `MetaPet Schools`
-- Delivery context: Years 3-6 classroom pilot
+- Product surface reviewed: `MetaPet School`
+- Delivery context: Years 3-6 classroom use
 - Default runtime: teacher-led use on a shared classroom device
 - Student identity model: alias only
 
@@ -17,8 +17,8 @@
 ## Key privacy risks
 
 1. A teacher enters a real name instead of an alias.
-2. Local pilot data remains on a shared device longer than intended.
-3. A pilot export includes more detail than needed for classroom evidence.
+2. Local classroom data remains on a shared device longer than intended.
+3. An evidence export includes more detail than needed for classroom evidence.
 4. Families do not understand the difference between the school deployment and the broader MetaPet product.
 
 ## Current controls
@@ -31,7 +31,7 @@
 - Expiry enforcement on the next school-route load after 35 days without use
 - Separate school routes from adult-only or experimental surfaces
 
-## Residual actions before pilot approval
+## Residual actions before school approval
 
 - Confirm teacher briefing includes alias-only setup
 - Confirm family note explains local storage and deletion clearly
@@ -40,4 +40,4 @@
 
 ## Review note
 
-This assessment is written for pilot readiness. It should be refreshed after the first live school pilot and after any material change to storage, analytics, or export behaviour.
+This assessment is written for school readiness. It should be refreshed after the first live school use and after any material change to storage, analytics, or export behaviour.

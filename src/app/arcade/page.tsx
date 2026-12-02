@@ -195,7 +195,7 @@ export default function ArcadePage() {
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500">
             Cards marked ↗ open a build hosted on its own deployment, in a new
             tab. The arcade is part of the full Blue Snake Studios product and
-            is not part of the MetaPet Schools classroom edition, which runs a
+            is not part of the MetaPet School classroom edition, which runs a
             curated, teacher-led lesson sequence instead.
           </p>
           <Link

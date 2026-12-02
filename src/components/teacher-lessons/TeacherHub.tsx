@@ -37,7 +37,7 @@ const PASSPORT_PATH = "/teach/passport";
 const REVIEW_PATH = "/teach/review";
 const PILOT_PATH = "/teach/pilot";
 
-/** Route back to the main Meta-Pet area. */
+/** Route back to the main MetaPet area. */
 const META_PET_HOME_PATH = "/pet";
 
 export function TeacherHub() {
@@ -89,7 +89,7 @@ export function TeacherHub() {
               </span>
               <div>
                 <p className="text-xs uppercase tracking-[0.35em] text-amber-300">
-                  Meta-Pet Teacher Hub
+                  MetaPet Teacher Hub
                 </p>
                 <h1 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
                   Seven guided lessons
@@ -97,7 +97,7 @@ export function TeacherHub() {
               </div>
             </div>
             <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-base">
-              A teacher-guided classroom layer over Meta-Pet. Pick a lesson and
+              A teacher-guided classroom layer over MetaPet. Pick a lesson and
               press Start — you never need to navigate DNA Lab, Body Forge,
               vitals or visualisations by hand. Everything is local-first with no
               student accounts.
@@ -110,7 +110,7 @@ export function TeacherHub() {
               >
                 <Link href={META_PET_HOME_PATH}>
                   <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                  Return to Meta-Pet
+                  Return to MetaPet
                 </Link>
               </Button>
               <Button
@@ -147,7 +147,7 @@ export function TeacherHub() {
             <p className="pt-1 text-xs text-slate-500">
               Local-first: lesson progress and evidence are saved on this device
               only, use a safe alias (no real names), and can be cleared from
-              Review Evidence. Deleting evidence never deletes the Meta-Pet. On a
+              Review Evidence. Deleting evidence never deletes the MetaPet. On a
               shared school device, clear local data after use.
             </p>
             {hasEvidence ? (

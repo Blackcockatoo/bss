@@ -1,4 +1,6 @@
-# MetaPet Schools Teacher Interview Guide
+# MetaPet School Teacher Interview Guide
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 Run this interview after at least one classroom session or at pilot close.
 

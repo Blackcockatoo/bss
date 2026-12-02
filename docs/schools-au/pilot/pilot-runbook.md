@@ -1,4 +1,6 @@
-# MetaPet Schools Pilot Runbook
+# MetaPet School Pilot Runbook
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 Use this as the operating sheet for the first constrained school pilot. Recommended default: start with `1 school`, `1 class`, and `1 teacher` before any broader expansion conversation.
 

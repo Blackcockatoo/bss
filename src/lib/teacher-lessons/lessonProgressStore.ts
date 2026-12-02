@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Meta-Pet Teacher Lesson System — lesson progress store (Pass 1).
+ * MetaPet Teacher Lesson System — lesson progress store (Pass 1).
  *
  * A lightweight, local-first Zustand store (with localStorage persistence)
  * that tracks where a teacher/student is across the seven lessons. It follows

@@ -121,6 +121,10 @@ export const CHILD_SAFE_ROUTE_POLICIES: Record<
     allowedExact: new Set([
       "/",
       "/schools",
+      // The Field Mode home itself. The prefix below ends in a slash, so it
+      // never matched the bare path, and a school-only build bounced
+      // /schools/field back to /schools on the client.
+      FIELD_MODE_HOME_PATH,
       "/schools/safeguarding",
       "/schools/parents",
       // Adult-only. Deliberately absent from the `field` policy below: a
@@ -128,11 +132,6 @@ export const CHILD_SAFE_ROUTE_POLICIES: Record<
       "/schools/contribute",
       "/schools/data",
       "/school-game",
-      "/teachers",
-      "/teach",
-      "/teachers/passport",
-      "/teachers/pilot",
-      "/teachers/review",
       "/legal",
       "/legal/privacy",
       "/legal/terms",
@@ -144,8 +143,6 @@ export const CHILD_SAFE_ROUTE_POLICIES: Record<
       "/docs/schools-au/",
       "/schools/docs/",
       "/schools/field/",
-      "/teachers/lessons/",
-      "/teach/",
     ],
   },
   field: {

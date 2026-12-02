@@ -22,7 +22,7 @@ export const SCHOOL_FREE_NOTICE =
   "MetaPet School is free for every school, permanently, with no licence fee or per-student price.";
 
 export const LEGAL_NOTICE_TEXT = IS_SCHOOLS_PROFILE
-  ? `${SCHOOL_FREE_NOTICE} It runs offline-first with alias-based classroom records, and stays intentionally separate from adult-only or experimental product surfaces. ${OPEN_SOURCE_NOTICE}`
-  : `${OPEN_SOURCE_NOTICE} ${SCHOOL_FREE_NOTICE} Default student deployments operate in offline-first, zero-account mode with no default cloud data transmission, while any adult-only tooling sits outside the child-safe baseline.`;
+  ? `${SCHOOL_FREE_NOTICE} It is local-first, with alias-based classroom records, and stays intentionally separate from adult-only or experimental product surfaces. ${OPEN_SOURCE_NOTICE}`
+  : `${OPEN_SOURCE_NOTICE} ${SCHOOL_FREE_NOTICE} Default student deployments operate in local-first, zero-account mode with no default cloud data transmission, while any adult-only tooling sits outside the child-safe baseline.`;
 
 export const getLegalNoticeYear = () => new Date().getFullYear();

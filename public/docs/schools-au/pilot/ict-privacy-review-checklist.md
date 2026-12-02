@@ -1,4 +1,6 @@
-# MetaPet Schools ICT/Privacy Review Checklist
+# MetaPet School ICT/Privacy Review Checklist
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 Use this checklist with the governance pack. Mark each row before approving a pilot.
 

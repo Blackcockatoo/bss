@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — typed lesson evidence (Pass 2).
+ * MetaPet Teacher Lesson System — typed lesson evidence (Pass 2).
  *
  * Replaces the Pass 1 generic per-step text placeholder with a structured,
  * versioned, corruption-safe evidence model. Each lesson produces one evidence
@@ -26,7 +26,7 @@ export function evidenceTimestamp(): number {
 
 /**
  * Optional record of whether/how an evidence entry's choice was applied to the
- * student's real Meta-Pet. Compact by design — never a full pet snapshot.
+ * student's real MetaPet. Compact by design — never a full pet snapshot.
  */
 export interface AppliedChangeMeta {
   appliedToPet: boolean;

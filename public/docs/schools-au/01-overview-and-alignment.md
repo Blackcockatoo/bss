@@ -1,4 +1,4 @@
-# MetaPet for Schools
+# MetaPet School
 ## Overview and Australian Curriculum Alignment
 
 **Audience:** classroom teachers, curriculum leaders, assistant principals, principals  
@@ -16,7 +16,8 @@ The sequence is designed to support:
 
 - Digital Technologies
 - Health and Physical Education wellbeing learning
-- Personal and Social capability
+
+Personal and Social capability is a General Capability. It has no content-description codes of its own, so this document describes it in words only (see "General Capability Link" below).
 
 It is suitable for:
 
@@ -85,9 +86,30 @@ By the end of the sequence, students will:
 | `AC9HP6P05` | Analyse emotional responses and propose regulation strategies | Students explain how responses affect behaviour and suggest strategies for self-management |
 | `AC9HP6P08` | Analyse health-enhancing behaviours for wellbeing | Students discuss how routines, balance and reflection support individual and group wellbeing |
 
+### Lesson-specific links to other learning areas
+
+Some sessions also touch English, Mathematics and Design and Technologies, or need extra Digital Technologies codes. The codes and wording below were checked against ACARA's official Australian Curriculum v9 F-6 Word downloads on 2 December 2026. As above, Year 4 codes stand for Years 3-4 and Year 6 codes for Years 5-6. This is our own alignment work, not a government endorsement. The Mathematics links for Sessions 3 and 7 are the loosest fit, so confirm them for your class.
+
+| Session | Learning area | Code | Official content description |
+| --- | --- | --- | --- |
+| 1 | English | `AC9E4LY02` | Listen for key points and information to carry out tasks and contribute to discussions, acknowledging another opinion, linking a response to the topic, and sharing and extending ideas and information |
+| 1 | English | `AC9E6LY02` | Use interaction skills and awareness of formality when paraphrasing, questioning, clarifying and interrogating ideas, developing and supporting arguments, and sharing and evaluating information, experiences and opinions |
+| 3 | Mathematics | `AC9M4ST02` | Analyse the effectiveness of different displays or visualisations in illustrating and comparing data distributions, then discuss the shape of distributions and the variation in the data |
+| 3 | Mathematics | `AC9M6ST01` | Interpret and compare data sets for ordinal and nominal categorical, discrete and continuous numerical variables using comparative displays or visualisations and digital tools; compare distributions in terms of mode, range and shape |
+| 5 | Digital Technologies | `AC9TDI4P09` | Identify what personal data is stored and shared in their online accounts and discuss any associated risks |
+| 5 | Digital Technologies | `AC9TDI6P10` | Explain the creation and permanence of their digital footprint and consider privacy when collecting user data |
+| 6 | Digital Technologies | `AC9TDI4P03` | Generate, communicate and compare designs |
+| 6 | Digital Technologies | `AC9TDI6P04` | Generate, modify, communicate and evaluate designs |
+| 6 | Design and Technologies | `AC9TDE4P02` | Generate and communicate design ideas and decisions using appropriate attributions, technical terms and graphical representation techniques, including using digital tools |
+| 6 | Design and Technologies | `AC9TDE4P04` | Use given or co-developed design criteria including sustainability to evaluate design ideas and solutions |
+| 6 | Design and Technologies | `AC9TDE6P02` | Generate, iterate and communicate design ideas, decisions and processes using technical terms and graphical representation techniques, including using digital tools |
+| 6 | Design and Technologies | `AC9TDE6P04` | Negotiate design criteria including sustainability to evaluate design ideas, processes and solutions |
+| 7 | Mathematics | `AC9M4P02` | Conduct repeated chance experiments to observe relationships between outcomes; identify and describe the variation in results |
+| 7 | Mathematics | `AC9M6A03` | Create and use algorithms involving a sequence of steps and decisions that use rules to generate sets of numbers; identify, interpret and explain emerging patterns |
+
 ### General Capability Link
 
-The sequence also supports **Personal and Social capability**, especially:
+The sequence also supports **Personal and Social capability**. General Capabilities do not have `AC9` content-description codes, so no code is listed for it. The elements it touches most are:
 
 - self-awareness
 - self-management

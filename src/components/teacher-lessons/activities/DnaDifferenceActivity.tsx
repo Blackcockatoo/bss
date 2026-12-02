@@ -303,10 +303,10 @@ export function DnaDifferenceActivity({
           {allowPetUpdates ? (
             <>
               The change you made earlier was a temporary experiment. Your real
-              Meta-Pet only changes if you press <strong>Keep This Variation</strong>.
+              MetaPet only changes if you press <strong>Keep This Variation</strong>.
             </>
           ) : (
-            "This variation stays inside the classroom example and does not change a consumer Meta-Pet."
+            "This variation stays inside the classroom example and does not change a consumer MetaPet."
           )}
         </p>
         {allowPetUpdates ? (hasRealPet ? (
@@ -340,7 +340,7 @@ export function DnaDifferenceActivity({
             />
           </div>
         ) : (
-          <MissingPetNotice message="You can still record your discovery. Create a Meta-Pet to keep a real DNA variation." />
+          <MissingPetNotice message="You can still record your discovery. Create a MetaPet to keep a real DNA variation." />
         )) : null}
         <div className="flex justify-center">
           <SaveButton

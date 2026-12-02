@@ -467,7 +467,7 @@ export function FieldLessonLaunchpad({
             Adjust classroom settings
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Optional. The defaults work for a Years 3–4 whole-class lesson.
+            Optional. The defaults work for a Years 3–6 whole-class lesson.
           </p>
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
             <label className="space-y-2 text-sm font-semibold text-slate-800">

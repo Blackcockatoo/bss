@@ -64,8 +64,11 @@ export default function SchoolsPage() {
   enforceChildSafeServerRoute("/schools");
   const docsBySlug = new Map(schoolPackageDocs.map((doc) => [doc.slug, doc]));
 
+  // `dark` scopes the dark colour tokens to this page, which is written in
+  // light-on-dark colours. Without it the school-only build (light
+  // `schools-theme` on the root) shows white text on a near-white page.
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="dark min-h-screen bg-background text-foreground">
       {/*
         Hero. One action, and nothing above the fold that asks a visitor to
         decode a business model before starting. The zero is in the button
@@ -300,7 +303,7 @@ export default function SchoolsPage() {
         <section>
           <SectionHeading
             title="Curriculum alignment with explicit classroom fit"
-            description="Mapped to Digital Technologies, Health and Physical Education wellbeing learning, and Personal and Social capability. This is our own alignment work, not a government endorsement."
+            description="Mapped to Digital Technologies and Health and Physical Education wellbeing learning, with lesson-specific links to English, Mathematics and Design and Technologies. This is our own alignment work, not a government endorsement."
           />
           <ul className="mt-8 space-y-5">
             {learningOutcomes.map((outcome) => (
@@ -352,7 +355,7 @@ export default function SchoolsPage() {
                         </Link>
                         <a
                           aria-label={`Download ${doc.title}`}
-                          className="text-sm text-slate-500 hover:text-slate-300"
+                          className="text-sm text-slate-400 hover:text-slate-300"
                           download
                           href={doc.href}
                         >
@@ -443,7 +446,7 @@ export default function SchoolsPage() {
                         </Link>
                         <a
                           aria-label={`Download ${doc.title}`}
-                          className="text-sm text-slate-500 hover:text-slate-300"
+                          className="text-sm text-slate-400 hover:text-slate-300"
                           download
                           href={doc.href}
                         >

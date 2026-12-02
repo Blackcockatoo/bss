@@ -57,7 +57,7 @@ export function useLessonPet(
         return {
           startingConfig: {
             ...cloneLessonPetConfig(DEMO_PET_CONFIG),
-            alias: "Your Meta-Pet",
+            alias: "Your MetaPet",
           },
           isDemo: false,
           isFallback: false,

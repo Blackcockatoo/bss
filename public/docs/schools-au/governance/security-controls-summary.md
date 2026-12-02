@@ -1,4 +1,4 @@
-# MetaPet Schools Security Controls Summary
+# MetaPet School Security Controls Summary
 
 ## Current controls
 
@@ -6,7 +6,7 @@
 - Local device storage for routine classroom use
 - School-only route allowlist
 - Teacher deletion controls for local school data
-- Short retention expectation for pilot data
+- Short retention expectation for classroom data
 
 ## Current non-goals
 
@@ -15,7 +15,7 @@
 - No open chat
 - No hidden adtech or upsell prompts in the school runtime
 
-## Review tasks before pilot
+## Review tasks before first use
 
 - Confirm the actual hosting environment
 - Confirm the school route allowlist in the deployment

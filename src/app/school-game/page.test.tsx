@@ -42,7 +42,7 @@ describe("SchoolGamePage", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText(/No student sign-up/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^No internet$/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Pilot Evidence")).toBeInTheDocument();
+    expect(screen.getByText("School Evaluation")).toBeInTheDocument();
     expect(screen.getByText("Classroom Manager")).toBeInTheDocument();
     expect(screen.queryByText(/pricing/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/upgrade/i)).not.toBeInTheDocument();

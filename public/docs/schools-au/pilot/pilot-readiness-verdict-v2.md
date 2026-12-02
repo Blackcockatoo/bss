@@ -1,4 +1,6 @@
-# MetaPet Schools Pilot Readiness Verdict v2
+# MetaPet School Pilot Readiness Verdict v2
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 **Score: 7.2/10.** This v2 memo replaces the earlier school pilot verdict. **Before verification: not ready. After verification: ready for a constrained pilot, nearly ready as a product-category offer.**
 

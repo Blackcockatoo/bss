@@ -58,7 +58,7 @@ export function FieldModeNav() {
           <span className="text-sm font-semibold text-emerald-950">
             {METAPET_SCHOOL_NAME}
           </span>
-          <span className="text-[0.6875rem] font-medium text-emerald-900/70">
+          <span className="text-[0.6875rem] font-medium text-emerald-900/85">
             {METAPET_SCHOOL_TAGLINE}
           </span>
         </a>

@@ -22,7 +22,7 @@ export function CurriculumFitPanel() {
           <Compass className="h-4 w-4 text-slate-400" />
           Where it fits
         </h3>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-400">
           {expanded ? "collapse" : "expand"}
         </span>
       </button>

@@ -283,7 +283,7 @@ export function TeacherReview({
             {fieldMode ? (
               "It does not affect classroom rosters or any consumer MetaPet data outside Field Mode."
             ) : (
-              <>It does <strong>not</strong> delete the Meta-Pet, its DNA or its body.</>
+              <>It does <strong>not</strong> delete the MetaPet, its DNA or its body.</>
             )}
           </p>
           <div className="mt-3">

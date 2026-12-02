@@ -25,20 +25,20 @@ const WORKFLOW_STEPS = [
   "Review the teacher guide, parent note, and staff briefing before any classroom use.",
   "Set up an alias-only roster and a short lesson queue on the current device.",
   "Run the sequence as a teacher-led classroom activity, not an always-on companion.",
-  "Delete or export local evidence at the end of the pilot window according to the governance pack.",
+  "Delete or export local evidence when the class has finished according to the governance pack.",
 ];
 
 export default function SchoolGamePage() {
   enforceChildSafeServerRoute("/school-game");
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="dark min-h-screen bg-background text-foreground">
       <TeacherOnboarding />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12 md:gap-10 md:py-16">
         <header className="rounded-3xl border border-amber-300/20 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 shadow-[0_0_0_1px_rgba(251,191,36,0.05)] md:p-8">
           <div className="space-y-4">
             <p className="text-xs uppercase tracking-[0.35em] text-amber-300">
-              MetaPet Schools
+              MetaPet School
             </p>
             <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-white md:text-5xl">
               Teacher-led classroom runtime
@@ -102,7 +102,7 @@ export default function SchoolGamePage() {
                   key={step}
                   className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4"
                 >
-                  <p className="text-xs uppercase tracking-wide text-slate-500">
+                  <p className="text-xs uppercase tracking-wide text-slate-400">
                     Step {index + 1}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">{step}</p>
@@ -141,7 +141,7 @@ export default function SchoolGamePage() {
             </div>
             <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
               <p className="text-sm font-semibold text-slate-100">
-                Planned after pilot
+                Planned
               </p>
               {PLANNED_TEACHER_HUB_MENU_ACTIONS.map((action) => (
                 <p key={action.id} className="mt-2 text-sm leading-6 text-slate-300">
@@ -175,10 +175,10 @@ export default function SchoolGamePage() {
 
         <section className="rounded-3xl border border-slate-800 bg-slate-900/60 p-6 md:p-8">
           <p className="text-xs uppercase tracking-[0.35em] text-violet-300">
-            Pilot Evidence
+            School Evaluation
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            Collect only the evidence needed for a school pilot
+            Collect only the evidence needed to evaluate the lessons
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {PILOT_EVIDENCE_ITEMS.map((item) => (

@@ -363,7 +363,7 @@ export function ClassroomManager() {
   const resetClassroom = () => {
     if (
       !window.confirm(
-        "Delete all MetaPet Schools data from this device, including the roster, progress, summaries, and queue?",
+        "Delete all MetaPet School data from this device, including the roster, progress, summaries, and queue?",
       )
     ) {
       return;
@@ -423,7 +423,7 @@ export function ClassroomManager() {
           </div>
           <div className="flex flex-col gap-2">
             <label
-              className="text-xs uppercase tracking-wide text-zinc-500"
+              className="text-xs uppercase tracking-wide text-zinc-400"
               htmlFor="classroom-alias"
             >
               Learner alias
@@ -439,19 +439,20 @@ export function ClassroomManager() {
               <Button
                 type="button"
                 onClick={handleAddStudent}
+                aria-label="Add learner alias"
                 className="h-10 px-4 bg-cyan-500/90 hover:bg-cyan-500 text-slate-950"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               Use classroom-friendly aliases only (no full names or student
               IDs).
             </p>
           </div>
           <div className="space-y-2 max-h-56 overflow-y-auto">
             {students.length === 0 ? (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 No learners yet. Add aliases to build the roster.
               </p>
             ) : (
@@ -473,7 +474,7 @@ export function ClassroomManager() {
                         <p className="font-medium text-zinc-100">
                           {student.alias}
                         </p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-[11px] text-zinc-400">
                           {completedCount} completed lesson
                           {completedCount === 1 ? "" : "s"}
                         </p>
@@ -502,7 +503,7 @@ export function ClassroomManager() {
           </div>
           <div className="space-y-2">
             <label
-              className="text-xs uppercase tracking-wide text-zinc-500"
+              className="text-xs uppercase tracking-wide text-zinc-400"
               htmlFor="classroom-assignment"
             >
               Lesson title
@@ -517,7 +518,7 @@ export function ClassroomManager() {
             <div className="grid gap-2 md:grid-cols-3">
               <div>
                 <label
-                  className="text-xs uppercase tracking-wide text-zinc-500"
+                  className="text-xs uppercase tracking-wide text-zinc-400"
                   htmlFor="classroom-category-primary"
                 >
                   Engagement category
@@ -541,7 +542,7 @@ export function ClassroomManager() {
               </div>
               <div>
                 <label
-                  className="text-xs uppercase tracking-wide text-zinc-500"
+                  className="text-xs uppercase tracking-wide text-zinc-400"
                   htmlFor="classroom-focus"
                 >
                   Focus area
@@ -556,7 +557,7 @@ export function ClassroomManager() {
               </div>
               <div>
                 <label
-                  className="text-xs uppercase tracking-wide text-zinc-500"
+                  className="text-xs uppercase tracking-wide text-zinc-400"
                   htmlFor="classroom-minutes"
                 >
                   Target minutes
@@ -574,7 +575,7 @@ export function ClassroomManager() {
               </div>
               <div>
                 <label
-                  className="text-xs uppercase tracking-wide text-zinc-500"
+                  className="text-xs uppercase tracking-wide text-zinc-400"
                   htmlFor="classroom-dna-mode"
                 >
                   Activity mode
@@ -608,7 +609,7 @@ export function ClassroomManager() {
             <div className="grid gap-2 md:grid-cols-2">
               <div>
                 <label
-                  className="text-xs uppercase tracking-wide text-zinc-500"
+                  className="text-xs uppercase tracking-wide text-zinc-400"
                   htmlFor="classroom-standards"
                 >
                   Curriculum links
@@ -623,7 +624,7 @@ export function ClassroomManager() {
               </div>
             </div>
             <div className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
                 Category guide
               </p>
               <p className="mt-1 text-xs text-zinc-300">
@@ -632,7 +633,7 @@ export function ClassroomManager() {
                     .description
                 }
               </p>
-              <p className="mt-1 text-[11px] text-zinc-500">
+              <p className="mt-1 text-[11px] text-zinc-400">
                 Keep categories descriptive and classroom-facing. Avoid using
                 them as behaviour scores or surveillance labels.
               </p>
@@ -648,7 +649,7 @@ export function ClassroomManager() {
           </div>
           <div className="space-y-2 max-h-56 overflow-y-auto">
             {assignments.length === 0 ? (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 Lessons appear here once created.
               </p>
             ) : (
@@ -675,7 +676,7 @@ export function ClassroomManager() {
                             }
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-zinc-400">
                           {assignment.focus} · {assignment.targetMinutes} min
                           {assignment.dnaMode &&
                             ` · ${SCHOOLS_ACTIVITY_MODE_LABELS[assignment.dnaMode]}`}
@@ -759,7 +760,7 @@ export function ClassroomManager() {
             <h3 className="text-sm font-semibold text-zinc-200">
               Progress tracking
             </h3>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               Track progress without storing personal identifiers.
             </p>
           </div>
@@ -774,7 +775,7 @@ export function ClassroomManager() {
           </Button>
         </div>
         {assignments.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-zinc-400">
             Create lessons to start tracking progress.
           </p>
         ) : (
@@ -800,7 +801,7 @@ export function ClassroomManager() {
                         }
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       {assignment.focus} · {assignment.targetMinutes} min
                     </p>
                   </div>
@@ -813,7 +814,7 @@ export function ClassroomManager() {
                 </div>
                 <div className="mt-3 space-y-2">
                   {students.length === 0 ? (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Add learners to capture progress.
                     </p>
                   ) : (
@@ -878,25 +879,25 @@ export function ClassroomManager() {
           <h3 className="text-sm font-semibold text-zinc-200">
             Local class summary
           </h3>
-          <p className="text-xs text-zinc-500">
-            Use the summary for teacher reflection and pilot evidence. It stays
+          <p className="text-xs text-zinc-400">
+            Use the summary for teacher reflection and light classroom evidence. It stays
             local on this device unless you deliberately export it.
           </p>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p className="text-xs text-zinc-500">Learners</p>
+              <p className="text-xs text-zinc-400">Learners</p>
               <p className="text-lg font-semibold text-zinc-100">
                 {analytics.totalStudents}
               </p>
             </div>
             <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p className="text-xs text-zinc-500">Lessons</p>
+              <p className="text-xs text-zinc-400">Lessons</p>
               <p className="text-lg font-semibold text-zinc-100">
                 {analytics.totalAssignments}
               </p>
             </div>
             <div className="col-span-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <p className="text-xs text-zinc-500">Completion rate</p>
+              <p className="text-xs text-zinc-400">Completion rate</p>
               <p className="text-lg font-semibold text-zinc-100">
                 {Math.round(analytics.completionRate * 100)}%
               </p>
@@ -904,7 +905,7 @@ export function ClassroomManager() {
           </div>
           <div className="space-y-2">
             {analytics.assignments.length === 0 ? (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 Summary cards appear after adding lessons.
               </p>
             ) : (
@@ -916,7 +917,7 @@ export function ClassroomManager() {
                   <p className="text-sm font-medium text-zinc-100">
                     {entry.title}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {entry.completeCount} complete · {entry.inProgressCount} in
                     progress · {entry.notStartedCount} not started
                   </p>
@@ -930,8 +931,8 @@ export function ClassroomManager() {
           <h3 className="text-sm font-semibold text-zinc-200">
             Reset controls
           </h3>
-          <p className="text-xs text-zinc-500">
-            Use these controls when sharing a device, ending a pilot cycle, or
+          <p className="text-xs text-zinc-400">
+            Use these controls when sharing a device, handing the device to another class, or
             responding to a family deletion request.
           </p>
           <div className="space-y-2">

@@ -1,5 +1,5 @@
 /**
- * Meta-Pet Teacher Lesson System — public module surface (Pass 1).
+ * MetaPet Teacher Lesson System — public module surface (Pass 1).
  *
  * Components and routes import from here so later passes can reorganise the
  * internals without touching call sites.

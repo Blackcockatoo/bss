@@ -50,5 +50,5 @@ export function configToBodySpec(config: LessonPetConfig): BodySpec {
 /** A short, plain-language description of a pet for screen readers / captions. */
 export function describePetConfig(config: LessonPetConfig): string {
   const feature = config.feature ? ` with ${config.feature}` : "";
-  return `A ${config.pattern} ${config.shape}-shaped Meta-Pet${feature}, looking ${config.expression}.`;
+  return `A ${config.pattern} ${config.shape}-shaped MetaPet${feature}, looking ${config.expression}.`;
 }

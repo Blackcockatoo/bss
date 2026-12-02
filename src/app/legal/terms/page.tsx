@@ -45,7 +45,7 @@ const TERMS_SECTIONS: readonly TermsSection[] = [
   {
     heading: "4. Schools and teachers",
     paragraphs: [
-      "The classroom edition (MetaPet Schools / Field Mode) does not require student accounts and does not collect student data. Aliases and teacher feedback are stored only on the device, in the browser. Classroom record contents stay in this browser on this device during routine use. Routine classroom use does not submit classroom-record contents to Blue Snake Studios. The hosting provider still receives ordinary page requests, and a deliberate teacher export leaves the browser.",
+      "The classroom edition (MetaPet School / Field Mode) does not require student accounts and does not collect student data. Aliases and teacher feedback are stored only on the device, in the browser. Classroom record contents stay in this browser on this device during routine use. Routine classroom use does not submit classroom-record contents to Blue Snake Studios. The hosting provider still receives ordinary page requests, and a deliberate teacher export leaves the browser.",
       "Classroom, school and teacher routes do not load consumer product analytics or behavioural tracking, and no advertising is loaded on classroom routes. The supervising adult can delete the covered classroom records immediately from the local-data controls or by clearing this site's browser data. Classroom data in this browser is cleared on the next school-route load after 35 days without use.",
       "Teachers and schools remain responsible for supervising students, following their own school, sector and state or territory policies, and deciding whether MetaPet suits their setting. Our safety and product-boundary pages are there to help with that review.",
     ],

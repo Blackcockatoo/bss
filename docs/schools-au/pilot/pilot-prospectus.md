@@ -1,4 +1,6 @@
-# MetaPet Schools Pilot Prospectus
+# MetaPet School Pilot Prospectus
+
+> **A note on the word "pilot".** MetaPet School is free for every school, permanently. It is not a trial and it does not expire. In this document "pilot" means a short, structured evaluation that a school or researcher may choose to run with one class. It never means a trial of the product.
 
 Use this prospectus after reviewing `Pilot Readiness Verdict v2`.
 

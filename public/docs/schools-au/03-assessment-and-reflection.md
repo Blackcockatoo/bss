@@ -1,4 +1,4 @@
-# MetaPet for Schools
+# MetaPet School
 ## Assessment and Reflection
 
 ## No Marking Required
@@ -22,7 +22,7 @@ Use this once near the end of the sequence, or after any lesson where you want a
 
 ### Student reflection sheet
 
-**Name or alias:** __________  
+**Class alias:** __________  
 **Session:** __________
 
 1. My digital companion was showing this visible state: __________

@@ -43,7 +43,7 @@ export default function TeachersError({
           Something went wrong
         </h1>
         <p className="text-sm leading-6 text-slate-300">
-          The lesson ran into a problem, but nothing was lost. Your Meta-Pet is
+          The lesson ran into a problem, but nothing was lost. Your MetaPet is
           safe and your saved progress is untouched. You can try again or go
           back to the Teacher Hub.
         </p>
