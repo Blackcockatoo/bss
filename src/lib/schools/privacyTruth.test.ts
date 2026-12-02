@@ -36,7 +36,7 @@ describe("MetaPet School privacy truth", () => {
       /classroom record contents stay in this browser/i,
     );
     expect(SCHOOL_PRIVACY_COMMITMENTS.transmission).toMatch(
-      /does not submit classroom-record contents to B\$S/i,
+      /does not submit classroom-record contents to Blue Snake Studios/i,
     );
     expect(SCHOOL_PRIVACY_COMMITMENTS.transmission).toMatch(
       /hosting provider still receives ordinary page requests/i,

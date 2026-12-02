@@ -30,7 +30,7 @@ That phrasing is suitable for teachers, school leaders and families.
 The technical boundary must also describe network requests: the hosting
 provider receives ordinary page requests, and a deliberate teacher export
 leaves the browser. Routine classroom use does not submit the classroom record
-contents to B$S.
+contents to Blue Snake Studios.
 
 ---
 

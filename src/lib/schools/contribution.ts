@@ -1,7 +1,7 @@
 /**
  * MetaPet School's permanent funding model.
  *
- * There is no school licence, no per-student price and no paid tier of the
+ * There is no school licence fee, no per-student price and no paid tier of the
  * classroom experience. The complete core — all seven sessions, the printable
  * fallback, the teacher pack, the governance pack — is available at A$0, for
  * every school, permanently. Contribution is voluntary, adult-only, and has no
@@ -137,7 +137,7 @@ export const PAID_SERVICES: readonly { title: string; description: string }[] = 
     description: "One-off creative technology workshops for students or staff.",
   },
   {
-    title: "Commissioned Blue $nake Studio work",
+    title: "Commissioned Blue Snake Studios work",
     description:
       "Design, software or creative work outside the school programme.",
   },

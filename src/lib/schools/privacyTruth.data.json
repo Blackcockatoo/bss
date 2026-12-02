@@ -8,7 +8,7 @@
     "tracking": "Classroom routes do not load consumer product analytics or behavioural tracking.",
     "localRecords": "Classroom record contents stay in this browser on this device during routine use.",
     "supervision": "Classroom records belong on a teacher-controlled device or browser profile under normal adult supervision.",
-    "transmission": "Routine classroom use does not submit classroom-record contents to B$S. The hosting provider still receives ordinary page requests, and a deliberate teacher export leaves the browser.",
+    "transmission": "Routine classroom use does not submit classroom-record contents to Blue Snake Studios. The hosting provider still receives ordinary page requests, and a deliberate teacher export leaves the browser.",
     "deletion": "The supervising adult can delete the covered classroom records immediately from the local-data controls or by clearing this site's browser data."
   }
 }

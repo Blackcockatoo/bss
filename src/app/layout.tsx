@@ -10,6 +10,7 @@ import {
   FIELD_MODE_APPLE_TOUCH_ICON_PATH,
   FIELD_MODE_ICON_192_PATH,
 } from "@/lib/fieldMode/pwa";
+import { STUDIO_NAME } from "@/lib/brand";
 import { LEGAL_NOTICE_TEXT, getLegalNoticeYear } from "@/lib/legalNotice";
 import { SCHOOL_PROFILE_DESCRIPTION } from "@/lib/schools/privacyTruth";
 import ClientBody from "./ClientBody";
@@ -30,7 +31,7 @@ const siteUrlObject =
   new URL(IS_SCHOOLS_PROFILE ? METAPET_SCHOOL_ORIGIN : CORE_SITE_ORIGIN);
 const siteDescription = IS_SCHOOLS_PROFILE
   ? SCHOOL_PROFILE_DESCRIPTION
-  : "MetaPet by Blue $nake Studios: a living digital companion with DNA, evolution, games and creative experiments.";
+  : `MetaPet by ${STUDIO_NAME}: a living digital companion with DNA, evolution, games and creative experiments.`;
 
 const socialThumbnail = {
   ...CONSUMER_APP_THUMBNAIL,
@@ -83,8 +84,8 @@ export default async function RootLayout({
   await connection();
   const currentYear = getLegalNoticeYear();
   const legalMetaContent = IS_SCHOOLS_PROFILE
-    ? `MetaPet Schools educational pilot by Blue Snake Studios. © ${currentYear}. ${LEGAL_NOTICE_TEXT}`
-    : `© ${currentYear} Blue Snake Studios. ${LEGAL_NOTICE_TEXT}`;
+    ? `MetaPet School is operated by ${STUDIO_NAME}. © ${currentYear}. ${LEGAL_NOTICE_TEXT}`
+    : `© ${currentYear} ${STUDIO_NAME}. ${LEGAL_NOTICE_TEXT}`;
 
   return (
     <html

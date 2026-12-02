@@ -78,7 +78,7 @@ tree is dominated by HTML documents, media files, a `sw.js`, `_redirects`,
 `netlify.toml`, `vercel.json`, and a Python build script that unpacks
 `I_RAN_LEGO_LIVING_BOOK_v1.zip` into `/i-ran-lego`, patches the imported app,
 inserts return links and purchase-enquiry paths, writes a local service worker
-for the living-book artefact, updates the B$S portal content, validates expected
+for the living-book artefact, updates the Blue Snake Studios portal content, validates expected
 page counts and audio sizes, and deletes the source archive after build. Recent
 Actions history shows repeated failures in `.github/workflows/import-i-ran-lego.yml`,
 especially on `main` and several feature branches, which makes the import path

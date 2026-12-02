@@ -35,7 +35,7 @@ export default function ArcadePage() {
             href="/"
             className="inline-flex text-xs font-semibold uppercase tracking-[0.28em] text-slate-500 transition-colors hover:text-cyan-300"
           >
-            ← Blue $nake Studios
+            ← Blue Snake Studios
           </Link>
           <h1 className="max-w-3xl text-5xl font-semibold tracking-tight text-white md:text-6xl">
             The arcade.

@@ -3,7 +3,7 @@
  *
  * English is the source. Japanese and Hindi are full translations served at
  * /ja and /hi. Product and game names (MetaPet, Body Forge, DNA Lab, Monkey
- * Invaders, Bubble Hex, MetaPet.school, Blue $nake Studios) stay in English on
+ * Invaders, Bubble Hex, MetaPet.school, Blue Snake Studios) stay in English on
  * purpose so they read as names, not descriptions.
  */
 export const HOME_LOCALES = ["en", "ja", "hi"] as const;
@@ -62,12 +62,12 @@ export interface HomeCopy {
 
 export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
   en: {
-    metaTitle: "MetaPet — by Blue $nake Studios",
+    metaTitle: "MetaPet — by Blue Snake Studios",
     metaDescription:
       "Enter the complete MetaPet world: digital companions, DNA, Body Forge, activities, wellness and the separate MetaPet Schools classroom edition.",
     ogDescription:
       "The complete MetaPet creative system, with MetaPet Schools kept as a focused classroom product on its own domain.",
-    eyebrow: "MetaPet · by Blue $nake Studios",
+    eyebrow: "MetaPet · by Blue Snake Studios",
     title: "The whole MetaPet world lives here.",
     lead: "A living companion system built from DNA, care, play, body design, identity and strange creative experiments.",
     body: "One living MetaPet world. Play and explore here, start with the classroom lessons at MetaPet.school, or enter the teacher workspace when you want to teach with the deeper systems.",
@@ -141,17 +141,17 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
       "Seven guided classroom lessons to start. The full MetaPet toolkit when you are ready.",
     teachersPilot: "Start the classroom pilot",
     teachersWorkspace: "Teacher workspace",
-    footerPortal: "Blue $nake Studios · Studio portal",
+    footerPortal: "Blue Snake Studios · Studio portal",
     footerLine: "MetaPet · Play, explore and teach with one living system.",
     languageLabel: "Language",
   },
   ja: {
-    metaTitle: "MetaPet（メタペット）— Blue $nake Studios",
+    metaTitle: "MetaPet（メタペット）— Blue Snake Studios",
     metaDescription:
       "MetaPet の世界へ。DNA をもつデジタルの相棒、Body Forge、アクティビティ、ウェルネス、そして学校向けの MetaPet Schools。",
     ogDescription:
       "DNA から生まれる、育てて遊べるデジタルの相棒。学校向けの MetaPet Schools は専用ドメインで提供しています。",
-    eyebrow: "MetaPet · Blue $nake Studios",
+    eyebrow: "MetaPet · Blue Snake Studios",
     title: "MetaPet の世界は、ぜんぶここに。",
     lead: "DNA、お世話、遊び、からだのデザイン、アイデンティティ、そして少しふしぎな創作実験から生まれた、生きているような相棒のシステムです。",
     body: "ひとつの MetaPet の世界。ここで遊んで探検するもよし、MetaPet.school の授業から始めるもよし。より深い仕組みで教えたいときは、先生用ワークスペースへどうぞ。",
@@ -229,17 +229,17 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
       "まずは先生が進める7つの授業から。準備ができたら、MetaPet のすべてのツールをどうぞ。",
     teachersPilot: "授業での試験導入をはじめる（英語）",
     teachersWorkspace: "先生用ワークスペース（英語）",
-    footerPortal: "Blue $nake Studios · スタジオポータル",
+    footerPortal: "Blue Snake Studios · スタジオポータル",
     footerLine: "MetaPet · ひとつの「生きた」システムで、遊び、探検し、教える。",
     languageLabel: "言語",
   },
   hi: {
-    metaTitle: "MetaPet (मेटापेट) — Blue $nake Studios",
+    metaTitle: "MetaPet (मेटापेट) — Blue Snake Studios",
     metaDescription:
       "MetaPet की पूरी दुनिया: DNA वाले डिजिटल साथी, Body Forge, गतिविधियाँ, वेलनेस और स्कूलों के लिए अलग MetaPet Schools संस्करण।",
     ogDescription:
       "DNA से जन्मा डिजिटल साथी जिसे आप पालते, सँवारते और खेलते हैं। स्कूलों के लिए MetaPet Schools अपने अलग डोमेन पर है।",
-    eyebrow: "MetaPet · Blue $nake Studios",
+    eyebrow: "MetaPet · Blue Snake Studios",
     title: "MetaPet की पूरी दुनिया यहीं है।",
     lead: "DNA, देखभाल, खेल, शरीर-डिज़ाइन, पहचान और कुछ अनोखे रचनात्मक प्रयोगों से बना एक जीवंत साथी।",
     body: "एक ही जीवंत MetaPet दुनिया। यहाँ खेलिए और खोजिए, MetaPet.school के कक्षा-पाठों से शुरुआत कीजिए, या गहरे सिस्टम से पढ़ाना हो तो शिक्षक वर्कस्पेस में आइए।",
@@ -317,7 +317,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
       "शुरुआत के लिए सात निर्देशित कक्षा-पाठ। तैयार हों तो MetaPet के सारे टूल।",
     teachersPilot: "कक्षा पायलट शुरू करें (अंग्रेज़ी)",
     teachersWorkspace: "शिक्षक वर्कस्पेस (अंग्रेज़ी)",
-    footerPortal: "Blue $nake Studios · स्टूडियो पोर्टल",
+    footerPortal: "Blue Snake Studios · स्टूडियो पोर्टल",
     footerLine: "MetaPet · एक ही जीवंत सिस्टम से खेलिए, खोजिए और पढ़ाइए।",
     languageLabel: "भाषा",
   },

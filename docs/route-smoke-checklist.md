@@ -21,7 +21,7 @@ Use this quick checklist after landing/compass updates.
 
 ## Monkey Invaders checks (`/monkey-invaders`)
 - [ ] Confirm the route redirects cleanly into the standalone game experience.
-- [ ] Confirm the fixed top bar shows `B$S` / `Blue Snake Studios` branding plus `Compass` back action.
+- [ ] Confirm the fixed top bar shows `Blue Snake Studios` branding plus `Compass` back action.
 - [ ] Confirm the start screen loads with difficulty options and no overflow on desktop or mobile widths.
 - [ ] Confirm touch controls appear on phones and the page does not rubber-band scroll while playing.
 - [ ] Reach level 5 and confirm a boss level appears with HUD bars and attack telegraphs.

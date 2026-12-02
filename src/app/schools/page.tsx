@@ -233,7 +233,7 @@ export default function SchoolsPage() {
             claiming there is no data, no risk, or
             blanket regulatory compliance — the accurate statement is narrower:
             routine classroom use does not submit classroom-record contents to
-            B$S, the host still receives ordinary page requests, and deletion is
+            Blue Snake Studios, the host still receives ordinary page requests, and deletion is
             in a supervising adult&apos;s hands.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-base">

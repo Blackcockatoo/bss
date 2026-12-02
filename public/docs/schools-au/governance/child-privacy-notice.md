@@ -21,7 +21,7 @@
 
 - Your teacher can use the device during class
 - Your school can decide if any class evidence is exported
-- Routine classroom use does not send your class record to B$S
+- Routine classroom use does not send your class record to Blue Snake Studios
 - Opening the website still sends an ordinary technical request to the company that hosts it; your class record is not included in that routine request
 
 ## How long it stays

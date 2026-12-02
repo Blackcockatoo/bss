@@ -63,7 +63,7 @@ const NODE_FOLLOW_LERP = 0.08; // pull delay — smaller = lazier follow
 const SPIN_FRICTION = 0.94;
 const MAX_DPR = 2;
 
-const B$S_COLORS = {
+const STUDIO_COLORS = {
   red: "#FF4136",
   blue: "#4AA8FF",
   black: "#0B0B14",
@@ -364,7 +364,7 @@ export const InteractiveGeometryField: React.FC<InteractiveGeometryFieldProps> =
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
       }
-      ctx.strokeStyle = B$S_COLORS.line;
+      ctx.strokeStyle = STUDIO_COLORS.line;
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -388,8 +388,8 @@ export const InteractiveGeometryField: React.FC<InteractiveGeometryFieldProps> =
 
       // ── Red/blue/black orbiters ──────────────────────────────────────
       const orbiters: Array<{ value: number; color: string; phase: number }> = [
-        { value: cfg.red60, color: B$S_COLORS.red, phase: 0 },
-        { value: cfg.blue60, color: B$S_COLORS.blue, phase: (Math.PI * 2) / 3 },
+        { value: cfg.red60, color: STUDIO_COLORS.red, phase: 0 },
+        { value: cfg.blue60, color: STUDIO_COLORS.blue, phase: (Math.PI * 2) / 3 },
         { value: cfg.black60, color: "#8888AA", phase: (Math.PI * 4) / 3 },
       ];
       const orbitSpeed = cfg.reduceMotion ? 0.05 : 0.25 + cfg.curiosity / 400;
@@ -437,11 +437,11 @@ export const InteractiveGeometryField: React.FC<InteractiveGeometryFieldProps> =
         const p = ripple.age / RIPPLE_LIFE_MS;
         const rippleColor =
           ripple.zone === "head"
-            ? B$S_COLORS.blue
+            ? STUDIO_COLORS.blue
             : ripple.zone === "wing"
-              ? B$S_COLORS.red
+              ? STUDIO_COLORS.red
               : ripple.zone === "aura"
-                ? B$S_COLORS.gold
+                ? STUDIO_COLORS.gold
                 : "#B9A6FF";
         ctx.beginPath();
         ctx.arc(ripple.x, ripple.y, 8 + p * fieldRadius * 0.5, 0, Math.PI * 2);

@@ -151,7 +151,7 @@ export function MetaPetHome({ locale }: { locale: HomeLocale }) {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-orange-300/80">
-                B$S Arcade
+                Blue Snake Studios Arcade
               </p>
               <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
                 {t.arcadeTitle}

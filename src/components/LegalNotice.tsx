@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { IS_SCHOOLS_PROFILE } from "@/lib/env/features";
+import { STUDIO_NAME } from "@/lib/brand";
 import { LEGAL_NOTICE_TEXT, getLegalNoticeYear } from "@/lib/legalNotice";
 
 type LegalNoticeProps = {
@@ -20,8 +21,8 @@ export default function LegalNotice({ className, schoolsMode = false }: LegalNot
       )}
     >
       {IS_SCHOOLS_PROFILE || schoolsMode
-        ? `MetaPet Schools educational pilot. Operated by Blue Snake Studios. © ${year}. ${LEGAL_NOTICE_TEXT}`
-        : `© ${year} Blue Snake Studios — ${LEGAL_NOTICE_TEXT}`}
+        ? `MetaPet School is operated by ${STUDIO_NAME}. © ${year}. ${LEGAL_NOTICE_TEXT}`
+        : `© ${year} ${STUDIO_NAME} — ${LEGAL_NOTICE_TEXT}`}
     </p>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * B$S movement vocabulary for the Auralia geometry pet.
+ * Blue Snake Studios movement vocabulary for the Auralia geometry pet.
  *
  * A movement clip is a named, tagged unit of motion the controller can
  * schedule. Clips do not render anything themselves — components read the
