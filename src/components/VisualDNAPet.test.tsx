@@ -121,6 +121,10 @@ describe('VisualDNAPet renderer', () => {
 
     expect(eyelids().map(eye => Number(eye.getAttribute('ry')))).toEqual([1.1, 1.1]);
     expect(foldedWings()).toHaveLength(2);
+    const tuck = eyelids()[0].closest('g[transform$="translate(-140 -112)"]')?.getAttribute('transform');
+    const scale = tuck?.match(/scale\(([^ ]+) ([^)]+)\)/);
+    expect(scale).toBeTruthy();
+    expect(scale![1]).toBe(scale![2]);
 
     rerender(<VisualDNAPet careAppearance="steady" />);
     expect(eyelids().every(eye => Number(eye.getAttribute('ry')) > 2)).toBe(true);

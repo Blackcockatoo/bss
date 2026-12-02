@@ -59,6 +59,31 @@ describe('registered pet evolution lifecycle', () => {
     await persistence.dispose();
   });
 
+  it('recovers an older tired pet and resumes its saved rest without another care action', async () => {
+    const { store, repository, persistence, getRecord } = await setup();
+    const older = { ...getRecord(), progress: undefined, vitals: { ...store.getState().vitals, energy: 24 } };
+    const returning = createMetaPetWebStore({ autoPauseOnVisibilityChange: false });
+    hydrateStoreFromRecord(older, returning);
+    expect(returning.getState().vitals.energy).toBe(24);
+    expect(returning.getState().lastAction).toBeNull();
+
+    store.setState({ vitals: older.vitals });
+    store.getState().setPetType('evolved');
+    store.getState().sleep();
+    const at = store.getState().lastActionAt;
+    await persistence.flush();
+    const saved = (await repository.loadActiveRecord())!;
+    expect(saved.carePose).toEqual({ action: 'sleep', at });
+    const reloaded = createMetaPetWebStore({ autoPauseOnVisibilityChange: false });
+    hydrateStoreFromRecord(saved, reloaded);
+    expect(reloaded.getState().vitals.energy).toBe(54);
+    expect(reloaded.getState().petType).toBe('evolved');
+    expect(reloaded.getState().lastAction).toBeNull();
+    store.getState().play();
+    await persistence.dispose();
+    expect((await repository.loadActiveRecord())?.carePose).toBeUndefined();
+  });
+
   it('writes during continuous changes rather than waiting indefinitely for quiet', async () => {
     const { store, repository, persistence } = await setup();
     for (let i = 0; i < 5; i++) {

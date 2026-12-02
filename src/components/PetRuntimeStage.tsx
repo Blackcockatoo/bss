@@ -53,17 +53,19 @@ export function PetRuntimeStage({
   const petType = useStore((state) => state.petType);
   const record = usePetRegistryStore(state => state.activeRecord);
   const vitals = useStore(state => state.vitals) ?? DEFAULT_VITALS;
-  const action = useStore(state => state.lastAction);
-  const actionAt = useStore(state => state.lastActionAt);
+  const liveAction = useStore(state => state.lastAction);
+  const liveActionAt = useStore(state => state.lastActionAt);
+  const action = liveAction ?? record?.carePose?.action;
+  const actionAt = liveAction ? liveActionAt : record?.carePose?.at ?? 0;
   const windowMs = action ? CARE_APPEARANCE_WINDOW_MS[action] ?? 0 : 0;
   const endsAt = actionAt && windowMs ? actionAt + windowMs : 0;
   const settlesAt = action === "feed" && endsAt ? actionAt + MEAL_SETTLE_MS : 0;
   const readRecent = useCallback(() => {
     const now = Date.now();
-    if (now >= endsAt) return null;
+    if (now >= endsAt || (!liveAction && actionAt > now)) return null;
     if (action === "feed") return now < settlesAt ? "feed" : "fed-rest";
     return action === "sleep" ? action : null;
-  }, [action, endsAt, settlesAt]);
+  }, [action, actionAt, endsAt, liveAction, settlesAt]);
   const subscribeToRecent = useCallback((notify: () => void) => {
     const now = Date.now();
     const timers = [settlesAt, endsAt]

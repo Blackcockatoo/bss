@@ -561,7 +561,7 @@ export function VisualDNAPet({
       bodyX: 0,
       bodyY: 9,
       scaleX: 0.94,
-      scaleY: 0.85,
+      scaleY: 0.94,
       rotation: 0,
       headTilt: 0,
       eyelidOpen: 0.05,
