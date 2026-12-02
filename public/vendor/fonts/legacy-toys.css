@@ -1,0 +1,112 @@
+/* Self-hosted Latin cuts of the fonts the legacy Geometry Sound and MOSS60
+   pages previously loaded from fonts.googleapis.com / fonts.gstatic.com.
+   Each family is licensed under the SIL Open Font License 1.1; the full
+   licence text is in the LICENSE file beside that family's files. */
+
+/* inter-latin-300-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300;
+  src: url(./inter/inter-latin-300-normal.woff2) format('woff2');
+}
+
+/* inter-latin-400-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./inter/inter-latin-400-normal.woff2) format('woff2');
+}
+
+/* inter-latin-600-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./inter/inter-latin-600-normal.woff2) format('woff2');
+}
+
+/* cinzel-latin-400-normal */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./cinzel/cinzel-latin-400-normal.woff2) format('woff2');
+}
+
+/* cinzel-latin-700-normal */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./cinzel/cinzel-latin-700-normal.woff2) format('woff2');
+}
+
+/* orbitron-latin-400-normal */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./orbitron/orbitron-latin-400-normal.woff2) format('woff2');
+}
+
+/* orbitron-latin-500-normal */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./orbitron/orbitron-latin-500-normal.woff2) format('woff2');
+}
+
+/* orbitron-latin-700-normal */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./orbitron/orbitron-latin-700-normal.woff2) format('woff2');
+}
+
+/* orbitron-latin-900-normal */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./orbitron/orbitron-latin-900-normal.woff2) format('woff2');
+}
+
+/* share-tech-mono-latin-400-normal */
+@font-face {
+  font-family: 'Share Tech Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./share-tech-mono/share-tech-mono-latin-400-normal.woff2) format('woff2');
+}
+
+/* jetbrains-mono-latin-400-normal */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./jetbrains-mono/jetbrains-mono-latin-400-normal.woff2) format('woff2');
+}
+
+/* jetbrains-mono-latin-500-normal */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(./jetbrains-mono/jetbrains-mono-latin-500-normal.woff2) format('woff2');
+}

@@ -30,6 +30,7 @@ export interface EvolutionCeremonyProps {
   /** Called when the ceremony finishes (or is skipped). */
   onComplete: () => void;
   reduceMotion?: boolean;
+  portalContainer?: HTMLElement;
   /** Branch accent triad; overrides the stage's default colours. */
   accentColors?: [string, string, string];
   /** Branch display title; overrides the stage's default title. */
@@ -69,6 +70,7 @@ export function EvolutionCeremony({
   reduceMotion = false,
   accentColors,
   displayTitle,
+  portalContainer,
 }: EvolutionCeremonyProps) {
   const [elapsed, setElapsed] = useState(0);
   const onCompleteRef = useRef(onComplete);
@@ -137,7 +139,7 @@ export function EvolutionCeremony({
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      className={`${portalContainer ? "absolute" : "fixed"} inset-0 z-[100] flex items-center justify-center`}
       role="status"
       aria-live="polite"
       aria-label={`Evolving to ${displayTitle ?? info.title}`}
@@ -231,7 +233,7 @@ export function EvolutionCeremony({
         Skip
       </button>
     </div>,
-    document.body,
+    portalContainer ?? document.body,
   );
 }
 

@@ -1,5 +1,8 @@
 "use client";
 
+import type { CompanionAnatomy } from "@/lib/moss60/living/anatomy";
+import { AnatomyPlate } from "@/components/living-math/AnatomyPlate";
+
 import { forwardRef, useId, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
@@ -636,6 +639,7 @@ function AuraPreview({
 
 export interface PetBodyRendererProps {
   spec: BodySpec;
+  anatomy?: CompanionAnatomy;
   className?: string;
   animate?: boolean;
   showForgeAura?: boolean;
@@ -674,7 +678,8 @@ export interface PetBodyRendererProps {
 export const PetBodyRenderer = forwardRef<SVGSVGElement, PetBodyRendererProps>(
   function PetBodyRenderer(
     {
-      spec,
+      spec: authoredSpec,
+      anatomy,
       className = "",
       animate = true,
       showForgeAura = false,
@@ -687,6 +692,7 @@ export const PetBodyRenderer = forwardRef<SVGSVGElement, PetBodyRendererProps>(
     },
     ref,
   ) {
+  const spec = anatomy ? { ...authoredSpec, bodyWidth: authoredSpec.bodyWidth * anatomy.proportion } : authoredSpec;
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reducedMotion = useReducedMotion();
   const perf = performance;
@@ -1207,6 +1213,8 @@ export const PetBodyRenderer = forwardRef<SVGSVGElement, PetBodyRendererProps>(
           fill={fill}
           outlineOpacity={outlineOpacity}
         />
+        {anatomy && <AnatomyPlate anatomy={anatomy} x={140} y={112 + spec.bodyHeight * .24}
+          radius={Math.min(spec.bodyWidth, spec.bodyHeight) * .14} colour={spec.highlightColor} form="evolved" />}
         {dirtStrength > 0.02 && (
           // Low hygiene collects deterministic mottling on the surface.
           <g fill={spec.secondaryColor} opacity={Math.min(0.5, dirtStrength)}>

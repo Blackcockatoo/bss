@@ -12,6 +12,7 @@ const viewports = [
   await fs.mkdir(output,{recursive:true});
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const context=await browser.newContext({viewport:viewports[2],hasTouch:true,reducedMotion:'reduce'});
+  await context.addInitScript(() => localStorage.setItem("metapet-onboarding-pet", "true"));
   const page=await context.newPage();
   page.setDefaultTimeout(20000);
   const errors=[];
@@ -20,11 +21,6 @@ const viewports = [
   async function go(route) {
     const response=await page.goto(base+route,{waitUntil:'networkidle'});
     assert.ok(response && response.ok(),`${route} returned ${response?.status()}`);
-  }
-  async function skipTutorial() {
-    const tutorial=page.getByRole('dialog',{name:'Meta-Pet tutorial'});
-    await tutorial.waitFor({state:'visible',timeout:3000}).catch(()=>{});
-    if(await tutorial.isVisible()) await tutorial.getByRole('button',{name:'Skip',exact:true}).click();
   }
   async function noOverflow(scope='body') {
     const result=await page.locator(scope).evaluate(node=>({width:node.clientWidth,scroll:node.scrollWidth,viewport:innerWidth,page:document.documentElement.scrollWidth}));
@@ -100,7 +96,7 @@ const viewports = [
     const scan=page.locator('.vimana-inspector').getByRole('button',{name:/Detect Signal|Scan Signal|Enter Field|Deep Scan/}).first();
     if(await scan.count()) await scan.click();
 
-    await go('/pet');await page.getByRole('button',{name:/Advanced \/ Mechanics Lab/}).waitFor();await skipTutorial();
+    await go('/pet');await page.getByRole('button',{name:/Advanced \/ Mechanics Lab/}).waitFor();
     await page.getByRole('link',{name:'Make something',exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Make something',exact:true}).getAttribute('href'),'/project-forge');
     await page.screenshot({path:`${output}/practical-flow-mobile.png`,fullPage:true});
@@ -140,7 +136,7 @@ const viewports = [
     await page.setViewportSize(viewports[2]);await go('/app/battle');
     await page.locator('[data-geometry-sprite]>svg').first().waitFor();
     await page.getByRole('button',{name:'Play geometry in Monkey Invaders',exact:true}).click();
-    await page.waitForURL('**/monkey-invaders.html');
+    await page.waitForURL(url => url.pathname === '/monkey-invaders.html' && /^\d{1,10}$/.test(url.searchParams.get('wave') ?? ''));
     await page.getByRole('button',{name:'Pilot: Geometry',exact:true}).waitFor();report.capture=true;
     await page.getByRole('button',{name:'Pilot: Geometry',exact:true}).click();
     await page.getByRole('button',{name:'Pilot: Monkey',exact:true}).click();

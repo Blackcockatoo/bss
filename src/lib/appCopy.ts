@@ -65,7 +65,7 @@ export interface AppCopy {
     items: Record<"/pet" | "/app/activities?tab=games" | "/app/activities" | "/body-forge" | "/app/passport", string>;
   };
   hud: {
-    hunger: string;
+    fullness: string;
     hygiene: string;
     mood: string;
     energy: string;
@@ -129,7 +129,7 @@ const EN: AppCopy = {
     },
   },
   hud: {
-    hunger: "Hunger",
+    fullness: "Fullness",
     hygiene: "Hygiene",
     mood: "Mood",
     energy: "Energy",
@@ -202,7 +202,7 @@ const JA: AppCopy = {
     },
   },
   hud: {
-    hunger: "おなか",
+    fullness: "満腹度",
     hygiene: "清潔さ",
     mood: "きもち",
     energy: "元気",
@@ -275,7 +275,7 @@ const HI: AppCopy = {
     },
   },
   hud: {
-    hunger: "भूख",
+    fullness: "पेट भरा",
     hygiene: "सफ़ाई",
     mood: "मूड",
     energy: "ऊर्जा",

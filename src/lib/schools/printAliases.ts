@@ -28,6 +28,7 @@ export const FIELD_PRINT_PACK_SLUGS = [
   "word-walls",
   "years-7-8",
   "topical",
+  "behind-the-picture",
 ] as const;
 
 const LESSON_PRINT_SLUGS = [

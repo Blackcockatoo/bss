@@ -25,7 +25,7 @@ describe("Field Mode entry and exit handlers", () => {
     );
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "https://example.com/schools/field/lessons",
+      "/schools/field/lessons",
     );
     expect(response.cookies.get(FIELD_MODE_COOKIE)?.value).toBe(
       FIELD_MODE_COOKIE_VALUE,

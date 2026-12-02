@@ -10,7 +10,7 @@ import { CUSTOM_ADDONS } from "./customAddons";
 import { mintAddon } from "./mint";
 import { useAddonStore } from "./store";
 
-const STARTER_TEMPLATE_IDS = [
+export const STARTER_TEMPLATE_IDS = [
   WIZARD_HAT.id,
   WIZARD_STAFF.id,
   CELESTIAL_CROWN.id,
@@ -18,13 +18,23 @@ const STARTER_TEMPLATE_IDS = [
   "custom-addon-1009",
   "custom-addon-1010",
   "custom-addon-1024",
+  "custom-addon-1025",
+  "custom-addon-1026",
+  "custom-addon-1027",
 ] as const;
 
 /**
  * Initialize addon system with starter items
  * Call this once to get some addons to play with
  */
-export async function initializeStarterAddons(): Promise<{
+let pendingStarterKit: ReturnType<typeof createStarterKit> | undefined;
+
+export function initializeStarterAddons() {
+  pendingStarterKit ??= createStarterKit().finally(() => { pendingStarterKit = undefined; });
+  return pendingStarterKit;
+}
+
+async function createStarterKit(): Promise<{
   success: boolean;
   addonsCreated: number;
   error?: string;
@@ -73,7 +83,7 @@ export async function initializeStarterAddons(): Promise<{
 
     for (const template of starterTemplates) {
       // idempotent: only mint if user doesn't already own this template id
-      if (addons[template.id]) {
+      if (addons[template.id] || addons[`${template.id}-1`]) {
         continue;
       }
 
@@ -89,7 +99,8 @@ export async function initializeStarterAddons(): Promise<{
       );
 
       const success = await addAddon(addon);
-      if (success) created++;
+      if (!success) return { success: false, addonsCreated: created, error: "Could not add the starter item." };
+      created++;
     }
 
     return {

@@ -42,26 +42,24 @@ describe("Child SPARK workspace", () => {
     await waitFor(() =>
       expect(useForgeLearningStore.getState().status).toBe("ready"),
     );
-    for (const name of [
-      "Pattern Forge",
-      "Sound Studio",
-      "Discovery Lab",
-      "Story Workshop",
-      "Maker Bench",
-      "Life Compass",
+    for (const [tab, name, action] of [
+      ["Patterns", "Pattern Forge", "Check pattern"],
+      ["Music", "Sound Studio", "Play my tune"],
+      ["Science", "Discovery Lab", "Drop the ball"],
+      ["Stories", "Story Workshop", "See my story"],
+      ["Robot", "Maker Bench", "Run robot"],
+      ["Plans", "Life Compass", "Finish my plan"],
     ]) {
-      fireEvent.click(
-        screen.getByRole("button", { name: new RegExp("^" + name) }),
+      fireEvent.click(screen.getByRole("button", { name: tab }));
+      expect(screen.getByRole("button", { name: tab })).toHaveAttribute(
+        "aria-pressed",
+        "true",
       );
       fireEvent.change(screen.getByLabelText("Project title"), {
         target: { value: name + " work" },
       });
-      fireEvent.click(
-        screen.getByRole("button", { name: "Act — run this experiment" }),
-      );
-      fireEvent.click(
-        screen.getByRole("button", { name: "Keep — save project locally" }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: action }));
+      fireEvent.click(screen.getByRole("button", { name: "Save project" }));
       await screen.findByText("Saved revision 1 on this device.");
     }
     expect(useForgeLearningStore.getState().memory?.projects).toHaveLength(6);
@@ -71,12 +69,8 @@ describe("Child SPARK workspace", () => {
     fireEvent.change(screen.getByLabelText("Project title"), {
       target: { value: "Revised pattern" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Act — run this experiment" }),
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Keep — save revision locally" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Check pattern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await screen.findByText("Saved revision 2 on this device.");
     view.unmount();
     useForgeLearningStore.setState({
@@ -113,7 +107,7 @@ describe("Child SPARK workspace", () => {
     );
     const other = await buildPetRecord({ hmacKey, random: () => 0.24 });
     act(() => usePetRegistryStore.getState().setActiveRecord(other));
-    expect(screen.getByLabelText("Project title")).toHaveValue("My discovery");
+    expect(screen.getByLabelText("Project title")).toHaveValue("");
     expect(screen.queryByText("Private pet A draft")).toBeNull();
     await waitFor(() =>
       expect(useForgeLearningStore.getState().status).toBe("ready"),
@@ -129,29 +123,19 @@ it("blocks stale execution while a numeric draft is invalid and applies correcte
   const sequence = screen.getByLabelText("Sequence (2–16 whole numbers, 0–24)");
   fireEvent.change(sequence, { target: { value: "1, nope" } });
   expect(sequence).toHaveAttribute("aria-invalid", "true");
-  expect(
-    screen.getByRole("button", { name: "Act — run this experiment" }),
-  ).toBeDisabled();
-  expect(
-    screen.getByRole("button", { name: "Hear sequence (optional)" }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Check pattern" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Play sounds" })).toBeDisabled();
   fireEvent.change(sequence, { target: { value: "2, 4" } });
-  fireEvent.click(
-    screen.getByRole("button", { name: "Act — run this experiment" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Check pattern" }));
   expect(
     screen.getByText("Constant difference 2; next value 6."),
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /^Sound Studio/ }));
-  const rhythm = screen.getByLabelText(/Rhythm: beat lengths/);
+  fireEvent.click(screen.getByRole("button", { name: "Music" }));
+  const rhythm = screen.getByLabelText(/Beat lengths/);
   fireEvent.change(rhythm, { target: { value: "1, 3" } });
-  expect(
-    screen.getByRole("button", { name: "Act — run this experiment" }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Play my tune" })).toBeDisabled();
   fireEvent.change(rhythm, { target: { value: "0.5, 2" } });
-  expect(
-    screen.getByRole("button", { name: "Act — run this experiment" }),
-  ).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Play my tune" })).toBeEnabled();
 });
 
 it("does not reopen the old project when its save finishes after changing instruments", async () => {
@@ -166,17 +150,11 @@ it("does not reopen the old project when its save finishes after changing instru
   });
   useForgeLearningStore.setState({ saveProject: () => pending });
   try {
-    fireEvent.click(
-      screen.getByRole("button", { name: "Act — run this experiment" }),
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Keep — save project locally" }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: /^Sound Studio/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Check pattern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Music" }));
     await act(async () => finish());
-    expect(
-      screen.getByRole("button", { name: "Keep — save project locally" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save project" })).toBeNull();
     expect(screen.queryByText("Saved revision 1 on this device.")).toBeNull();
   } finally {
     useForgeLearningStore.setState({ saveProject: original });

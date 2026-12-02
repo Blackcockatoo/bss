@@ -154,13 +154,13 @@ describe('Store State Management', () => {
   });
 
   describe('Vitals Actions', () => {
-    it('should increase hunger when feed is called', () => {
+    it('reduces hunger when feed is called', () => {
       const initialHunger = useStore.getState().vitals.hunger;
 
       useStore.getState().feed();
 
       const newHunger = useStore.getState().vitals.hunger;
-      expect(newHunger).toBeGreaterThan(initialHunger);
+      expect(newHunger).toBeLessThan(initialHunger);
     });
 
     it('should increase hygiene when clean is called', () => {
@@ -190,14 +190,12 @@ describe('Store State Management', () => {
       expect(newEnergy).toBeGreaterThan(initialEnergy);
     });
 
-    it('should clamp vitals at 100', () => {
-      // Set hunger very high
-      useStore.setState({ vitals: { ...useStore.getState().vitals, hunger: 95 } });
+    it('caps fullness at a hunger value of zero', () => {
+      useStore.setState({ vitals: { ...useStore.getState().vitals, hunger: 5 } });
 
       useStore.getState().feed();
 
-      const hunger = useStore.getState().vitals.hunger;
-      expect(hunger).toBeLessThanOrEqual(100);
+      expect(useStore.getState().vitals.hunger).toBe(0);
     });
   });
 
@@ -295,8 +293,8 @@ describe('Store State Management', () => {
       const state = useStore.getState();
 
       expect(result).toBe(true);
-      // +10 vitals boost, clamped at 100
-      expect(state.vitals.hunger).toBe(90);
+      // Evolution restores each vital, including lowering hunger.
+      expect(state.vitals.hunger).toBe(70);
       expect(state.vitals.hygiene).toBe(100);
       expect(state.vitals.mood).toBe(90);
       expect(state.vitals.energy).toBe(90);

@@ -114,7 +114,7 @@ try {
   await page.getByRole('link', { name: 'Pet', exact: true }).click();
   await page.waitForURL('**/pet');
   await page.getByRole('button', { name: /Advanced \/ Mechanics Lab/ }).click();
-  await page.getByRole('tab', { name: 'Systems' }).click();
+  await page.getByRole('button', { name: 'Systems', exact: true }).click();
   await page.getByRole('button', { name: 'Evolution', exact: true }).click();
   await page.getByRole('button', { name: 'Evolve Now!' }).click();
   await page.waitForFunction(() => window.__bssMetaPetStore.getState().evolution.state === 'NEURO');
@@ -124,8 +124,9 @@ try {
     db.close(); return records.some(record => record.evolution.state === 'NEURO');
   });
   // Close ceremony if offered, keeping reduced motion deterministic.
-  const continueButton = page.getByRole('button', { name: /Continue|Celebrate/i });
+  const continueButton = page.getByRole('button', { name: /Skip|Continue|Celebrate/i });
   if (await continueButton.count()) await continueButton.first().click();
+  await page.getByRole('dialog', { name: /Mechanics Lab/ }).getByRole('button', { name: 'Close', exact: true }).click();
   const evolved = await state();
   assert.deepEqual(evolved.genome, genome);
   await page.screenshot({ path: `${output}/evolution-mobile.png`, fullPage: true });

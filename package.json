@@ -7,7 +7,7 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "npm run sync:school-docs && npm run prepare:moss60-production && next build --webpack",
     "start": "next start",
-    "lint": "npm run check:school-docs && tsc --noEmit && eslint src",
+    "lint": "npm run check:school-docs && tsc --noEmit && eslint src && npm run check:school-claims",
     "format": "npx biome format --write",
     "test": "npm run check:school-docs && vitest",
     "test:ui": "vitest --ui",
@@ -16,9 +16,11 @@
     "check:geometry-sprite-lock": "node scripts/check-geometry-sprite-lock.mjs",
     "check:child-safe-deployment": "node scripts/assert-child-safe-deployment.mjs",
     "smoke:field-pack": "node scripts/field-pack-smoke.mjs",
+    "smoke:csp": "node scripts/csp-smoke.mjs",
     "prepare:moss60-production": "node scripts/prepare-moss60-production.mjs",
     "sync:kpps-exports": "node scripts/sync-kpps-package-exports.mjs",
     "sync:school-docs": "node scripts/sync-school-docs.mjs",
+    "check:school-claims": "node scripts/audit-metapet-school-claims.mjs",
     "check:school-docs": "node scripts/sync-school-docs.mjs --check",
     "generate:school-docs": "node scripts/generate-school-docs.cjs",
     "check:expressions-visual": "node scripts/expressions-visual-baseline.mjs"
@@ -42,6 +44,7 @@
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.182.0",
     "tone": "^15.1.22",
+    "zod": "^4.6.7",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
@@ -59,6 +62,7 @@
     "@vitejs/plugin-react": "^5.1.0",
     "@vitest/coverage-v8": "^4.0.16",
     "@vitest/ui": "^4.0.16",
+    "axe-core": "^4.11.0",
     "docx": "^9.6.1",
     "eslint": "^9.27.0",
     "eslint-config-next": "^16.1.1",

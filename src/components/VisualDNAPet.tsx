@@ -1,5 +1,7 @@
 "use client";
 
+import { companionAnatomy } from "@/lib/moss60/living/anatomy";
+
 import {
   useCallback,
   useEffect,
@@ -11,6 +13,8 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useStore } from "@/lib/store";
+import { resolveCareAppearance, type CareAppearance } from "@/pet/careAppearance";
+import { PetCareShell, careArtStyle } from "./PetCareAppearance";
 import {
   PetBodyRenderer,
   type BodySpec,
@@ -35,7 +39,7 @@ import {
   type CareActionId,
   type MovementBodyContext,
 } from "@/pet/movement";
-import { resolveBodyPerformance } from "@/pet/performance";
+import { clampPerformance, resolveBodyPerformance } from "@/pet/performance";
 import { useTouchNervousSystem } from "@/pet/interaction";
 import { useAlive, useAliveFrame, useAlivePaused, weightedFrame } from "@/pet/alive/AliveContext";
 import { expressionBody } from "@/pet/alive/presentation";
@@ -74,7 +78,9 @@ function particleAnimation(
   switch (mode) {
     case "inward":
       return {
-        animate: { cx: [x, 110], cy: [y, 105], opacity: [0, 0.8, 0] },
+        // Offsets, not cx/cy: animating the SVG attributes wrote cx/cy="undefined" during the
+        // start delay, which logged errors and dropped particles at the start of each care action.
+        animate: { x: [0, 110 - x], y: [0, 105 - y], opacity: [0, 0.8, 0] },
         transition: {
           duration: 1.6,
           delay,
@@ -85,7 +91,7 @@ function particleAnimation(
     case "rise":
       return {
         animate: {
-          cy: [y + 8, y - 30],
+          y: [8, -30],
           opacity: [0, 0.72, 0],
           scale: [0.6, 1, 0.7],
         },
@@ -100,7 +106,7 @@ function particleAnimation(
     case "dust":
       return {
         animate: {
-          cy: [y - 10, y + 25],
+          y: [-10, 25],
           opacity: [0, 0.55, 0],
           x: [0, index % 2 === 0 ? 8 : -8],
         },
@@ -150,9 +156,11 @@ function particleAnimation(
 export function VisualDNAPet({
   className = "",
   showReadout = true,
+  careAppearance,
 }: {
   className?: string;
   showReadout?: boolean;
+  careAppearance?: CareAppearance;
 }) {
   const genome = useStore((state) => state.genome);
   const traits = useStore((state) => state.traits);
@@ -164,9 +172,11 @@ export function VisualDNAPet({
   const essence = useStore((state) => state.essence);
   const vimanaNodes = useStore((state) => state.vimana?.nodes);
   const alive = useAlive();
+  const anatomy = alive?.signature ? companionAnatomy(alive.signature) : undefined;
   const osReduceMotion = useReducedMotion();
   const motionPaused = useAlivePaused();
-  const reducedMotion = Boolean(osReduceMotion) || motionPaused;
+  const tucked = (careAppearance ?? resolveCareAppearance(vitals, null)) === "cocoon";
+  const reducedMotion = Boolean(osReduceMotion) || motionPaused || tucked;
   const sealed = systemState === "sealed";
   // Tracks which action timestamp has aged past the reaction window. Keeps
   // render pure (no Date.now during render): while an action is fresh the
@@ -373,7 +383,7 @@ export function VisualDNAPet({
     onPerformanceGesture: alive?.gesture,
   });
   const livingWithTouch = interaction.applyOverlay(living);
-  const performedBody = expressionFrame && cue ? {
+  const performedBody = tucked ? living : expressionFrame && cue ? {
     ...livingWithTouch,
     mouthCurve: livingWithTouch.mouthCurve * (1 - cue.weight) + expressionFrame.mouth,
     mouthOpen: expressionFrame.mouthOpen * 1.6,
@@ -530,8 +540,6 @@ export function VisualDNAPet({
       reducedMotion: Boolean(reducedMotion),
       seed: movement.seed,
     });
-    const gaze = motionPaused || movement.active.clip.priority >= MovementPriority.EvolutionCeremony
-      ? { x: 0, y: 0 } : interaction.gaze;
     const base = {
       ...raw,
       eyelidOpen: clampValue(
@@ -544,21 +552,43 @@ export function VisualDNAPet({
         0.5,
         1.6,
       ),
-      gazeX: clampValue(
-        raw.gazeX + gaze.x * livingWithTouch.gazeTracking,
-        -1,
-        1,
-      ),
-      gazeY: clampValue(
-        raw.gazeY + gaze.y * livingWithTouch.gazeTracking * 0.7,
-        -1,
-        1,
-      ),
     };
-    return expressionFrame && cue ? expressionBody(expressionFrame, base, cue.weight, !reducedMotion) : base;
+    const frame = expressionFrame && cue ? expressionBody(expressionFrame, base, cue.weight, !reducedMotion) : base;
+    if (movement.active.clip.priority >= MovementPriority.EvolutionCeremony) return frame;
+
+    if (tucked) return {
+      ...frame,
+      bodyX: 0,
+      bodyY: 9,
+      scaleX: 0.94,
+      scaleY: 0.85,
+      rotation: 0,
+      headTilt: 0,
+      eyelidOpen: 0.05,
+      gazeX: 0,
+      gazeY: 0,
+      wingFold: 1,
+    };
+    if (motionPaused) return frame;
+
+    const { x, y } = interaction.gaze;
+    const tracking = livingWithTouch.gazeTracking;
+    // Let the eyes lead. The silhouette follows only during gentle attention,
+    // so a deliberate action or the reduced-motion setting keeps its own pose.
+    const lean = !reducedMotion && !cue && movement.active.clip.priority <= MovementPriority.Attention
+      ? x * (4 + living.curiosity * 5)
+      : 0;
+    return clampPerformance({
+      ...frame,
+      gazeX: frame.gazeX + x * (1 + tracking),
+      gazeY: frame.gazeY + y * (0.85 + tracking * 0.75),
+      rotation: frame.rotation + lean,
+      headTilt: frame.headTilt + lean * 0.45,
+    });
   }, [
     bodyContext,
     livingWithTouch,
+    living.curiosity,
     interaction.gaze,
     expressionFrame,
     cue,
@@ -570,6 +600,7 @@ export function VisualDNAPet({
     movement.seed,
     reducedMotion,
     sealed,
+    tucked,
   ]);
 
   const particles = useMemo(() => {
@@ -762,7 +793,9 @@ export function VisualDNAPet({
           );
           return (
             <motion.circle
-              key={`particle-${index}`}
+              // Keyed by mode so a mode change starts each particle fresh instead of
+              // keeping the previous mode's offsets.
+              key={`particle-${phenotype.particles.mode}-${index}`}
               cx={particle.x}
               cy={particle.y}
               r={phenotype.particles.size * (0.7 + (index % 4) * 0.12)}
@@ -794,10 +827,11 @@ export function VisualDNAPet({
           data-alive-cue={cue?.cue.expressionId}
           {...interaction.pointerHandlers}
         >
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className={`absolute inset-0 flex items-center justify-center motion-safe:transition ${careArtStyle(careAppearance)}`}>
             <PetBodyRenderer
               ref={bodyStageRef}
               spec={resolvedBody}
+              anatomy={anatomy}
               animate={!reducedMotion}
               className="h-auto w-full max-w-xl overflow-visible"
               showForgeAura
@@ -809,6 +843,7 @@ export function VisualDNAPet({
               addonsFront={addonLayers?.front}
             />
           </div>
+          <PetCareShell appearance={careAppearance} />
         </div>
         {showReadout && (
           <p className="mt-2 text-center text-xs text-zinc-400">
@@ -884,7 +919,7 @@ export function VisualDNAPet({
         >
           <motion.svg
             viewBox="0 0 220 220"
-            className="absolute inset-0 h-full w-full overflow-visible"
+            className={`absolute inset-0 h-full w-full overflow-visible motion-safe:transition ${careArtStyle(careAppearance)}`}
             role="img"
             aria-label={`${phenotype.evolution.state} visual DNA pet, ${phenotype.behavior.label}`}
           >
@@ -954,6 +989,7 @@ export function VisualDNAPet({
                 <PetBodyRenderer
                   ref={bodyStageRef}
                   spec={resolvedBody}
+                  anatomy={anatomy}
                   animate={!reducedMotion}
                   className="overflow-visible"
                   performance={performanceFrame}
@@ -966,6 +1002,7 @@ export function VisualDNAPet({
               </motion.g>
             )}
           </motion.svg>
+          <PetCareShell appearance={careAppearance} />
         </div>
 
         {showReadout && (

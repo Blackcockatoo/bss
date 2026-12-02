@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -37,7 +38,6 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
     insights,
     resonance,
     initialize,
-    checkInMood,
     recordVisit,
     createHabit,
     markHabitComplete,
@@ -98,7 +98,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
             )}
           >
-            <span>{tab.icon}</span>
+            <span><VisualCue symbol={tab.icon} /></span>
             <span className="hidden sm:inline">{tab.label}</span>
           </button>
         ))}
@@ -116,11 +116,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
           {activeTab === 'bond' && (
             <div className="space-y-4">
               {/* Mood check-in */}
-              <MoodCheckIn
-                onCheckIn={checkInMood}
-                currentMood={bond.currentMood}
-                lastCheckIn={bond.lastMoodCheckIn}
-              />
+              <MoodCheckIn />
 
               {/* Habit tracker */}
               <HabitTracker
@@ -144,12 +140,7 @@ export function BondDashboard({ petId, petName, className }: BondDashboardProps)
           {activeTab === 'wellness' && (
             <div className="space-y-4">
               {/* Quick mood check */}
-              <MoodCheckIn
-                onCheckIn={checkInMood}
-                currentMood={bond.currentMood}
-                lastCheckIn={bond.lastMoodCheckIn}
-                compact
-              />
+              <MoodCheckIn />
 
               {/* Breathing exercise */}
               <BreathingExercise

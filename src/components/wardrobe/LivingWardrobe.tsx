@@ -19,9 +19,16 @@
  *     has anything to "undo" in the equipment store.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
+  Shirt,
+  Crown,
+  WandSparkles,
+  Gem,
+  Orbit,
+  Bird,
+  Layers,
   Lock,
   Move,
   RotateCcw,
@@ -29,6 +36,7 @@ import {
   Unlock,
   X,
 } from "lucide-react";
+import { AddonArtwork } from "@/components/addons/AddonArtwork";
 import type { BodyShape } from "@/components/body-forge/PetBodyRenderer";
 import { buildWardrobeCatalog, type WardrobeCatalogEntry } from "@/lib/addons/catalogView";
 import { resolveWardrobeItemState, type WardrobeItemState } from "@/lib/addons/itemState";
@@ -56,6 +64,8 @@ const CATEGORY_LABELS: Record<AddonCategory | "all", string> = {
   companion: "Companion",
   effect: "Effect",
 };
+
+const categoryIcons = { all: Layers, headwear: Crown, weapon: WandSparkles, accessory: Gem, aura: Orbit, companion: Bird, effect: Sparkles };
 
 const FORM_LABELS: Record<PetForm, string> = {
   auralia: "Auralia",
@@ -96,12 +106,13 @@ const STATE_BADGE: Record<WardrobeItemState, { label: string; className: string 
 };
 
 export interface LivingWardrobeProps {
+  initialItem?: string | null;
   isOpen: boolean;
   onClose: () => void;
   form: PetForm;
 }
 
-export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
+export function LivingWardrobe({ isOpen, onClose, form, initialItem }: LivingWardrobeProps) {
   const addons = useAddonStore((s) => s.addons);
   const equipped = useAddonStore((s) => s.equipped);
   const equipAddon = useAddonStore((s) => s.equipAddon);
@@ -120,7 +131,7 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
   const setActiveCategory = useWardrobeStore((s) => s.setActiveCategory);
 
   const bodyShape = useForgedBodyShape();
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -129,12 +140,28 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
   }, [isOpen, form, openWardrobe, closeWardrobe]);
 
   const catalog = useMemo(() => buildWardrobeCatalog(addons), [addons]);
+  const initialEntry = initialItem ? catalog.find(({ addon }) =>
+    addon.id === initialItem || addon.id.replace(/-\d+$/, "") === initialItem,
+  ) : undefined;
+  const [ownedOnly, setOwnedOnly] = useState(false);
+  const initialSelection = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isOpen || !initialItem) { initialSelection.current = null; return; }
+    const entry = initialEntry;
+    if (!entry || initialSelection.current === entry.addon.id) return;
+    initialSelection.current = entry.addon.id;
+    setActiveCategory(entry.addon.category);
+    const result = resolveWardrobeItemState(entry.addon, {
+      owned: entry.owned, equippedId: equipped[entry.addon.equipSlot ?? entry.addon.category] ?? null, previewingId: null, form, bodyShape,
+    });
+    if (result.state !== "incompatible" && result.state !== "equipped" && entry.addon.tryOnSupported !== false) {
+      previewAddonForForm(entry.addon, form);
+    }
+  }, [initialItem, initialEntry, isOpen, form, equipped, bodyShape, previewAddonForForm, setActiveCategory]);
   const filtered = useMemo(
     () =>
-      activeCategory === "all"
-        ? catalog
-        : catalog.filter((entry) => entry.addon.category === activeCategory),
-    [catalog, activeCategory],
+      catalog.filter(entry => (!ownedOnly || entry.owned) && (activeCategory === "all" || entry.addon.category === activeCategory)),
+    [catalog, activeCategory, ownedOnly],
   );
 
   const currentPreview = previewForm === form ? previewAddon : null;
@@ -148,7 +175,7 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
 
   if (!isOpen) return null;
 
-  const detailEntry = catalog.find((entry) => entry.addon.id === detailId) ?? null;
+  const detailEntry = detailId === undefined ? initialEntry : catalog.find((entry) => entry.addon.id === detailId);
 
   const stateFor = (entry: WardrobeCatalogEntry) =>
     resolveWardrobeItemState(entry.addon, {
@@ -170,6 +197,7 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
       state.state === "incompatible" ||
       !(entry.addon.tryOnSupported ?? true)
     ) {
+      clearPreview();
       return;
     }
     previewAddonForForm(entry.addon, form);
@@ -189,7 +217,7 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
 
   const handleClose = () => {
     closeWardrobe();
-    setDetailId(null);
+    setDetailId(undefined);
     onClose();
   };
 
@@ -203,16 +231,16 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
       />
 
       <div
-        className="absolute inset-x-0 bottom-0 flex max-h-[60vh] flex-col rounded-t-3xl border-t border-cyan-900/50 bg-[radial-gradient(circle_at_top,_rgba(8,47,73,0.5),_rgba(2,6,23,0.98)_70%)] pb-[env(safe-area-inset-bottom)] shadow-2xl lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:max-h-none lg:w-[460px] lg:rounded-none lg:border-l lg:border-t-0"
+        className="absolute inset-x-0 bottom-0 flex max-h-[60vh] flex-col rounded-t-3xl border-t border-cyan-900/50 bg-gradient-to-b from-indigo-950 via-slate-950 to-slate-950 pb-[env(safe-area-inset-bottom)] shadow-2xl lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:max-h-none lg:w-[470px] lg:rounded-none lg:border-l lg:border-t-0"
         data-testid="living-wardrobe-panel"
       >
         {/* Header */}
         <div className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-slate-800/80 px-4 py-3 sm:px-5">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-cyan-300/80">
-              Living Wardrobe
+            <p className="flex items-center gap-2 text-lg font-bold text-white">
+              <Shirt size={20} className="text-cyan-200" /> Living Wardrobe
             </p>
-            <h2 className="text-lg font-semibold text-white">{FORM_LABELS[form]}</h2>
+            <h2 className="text-xs text-indigo-200">{FORM_LABELS[form]}</h2>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -253,24 +281,29 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
           <>
             {/* Category filter — thumb-sized, no hover dependency */}
             <div className="flex flex-shrink-0 gap-2 overflow-x-auto px-4 py-3 sm:px-5">
-              {CATEGORY_ORDER.map((category) => (
+              <button type="button" aria-pressed={ownedOnly} onClick={() => {setOwnedOnly(!ownedOnly); clearPreview(); setDetailId(null);}}
+                className="min-h-11 shrink-0 rounded-xl border border-violet-400/50 px-3 text-xs font-semibold text-violet-100 aria-pressed:bg-violet-700">My items</button>
+              {CATEGORY_ORDER.map((category) => {
+                const Icon = categoryIcons[category];
+                return (
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`min-h-9 flex-shrink-0 rounded-full px-3.5 text-xs font-medium transition-colors ${
+                  aria-pressed={activeCategory === category}
+                  onClick={() => {setActiveCategory(category); clearPreview(); setDetailId(null);}}
+                  className={`flex min-h-11 items-center gap-1.5 flex-shrink-0 rounded-xl px-3.5 text-xs font-medium transition-colors ${
                     activeCategory === category
                       ? "bg-cyan-500 text-cyan-950"
                       : "bg-slate-900/80 text-slate-300 hover:bg-slate-800"
                   }`}
                 >
-                  {CATEGORY_LABELS[category]}
+                  <Icon size={16} aria-hidden /> {CATEGORY_LABELS[category]}
                 </button>
-              ))}
+              );})}
             </div>
 
             {/* Item grid */}
-            <div className="grid flex-1 auto-rows-min grid-cols-3 gap-3 overflow-y-auto overscroll-contain px-4 pb-3 sm:px-5">
+            <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3 overflow-y-auto overscroll-contain px-4 pb-3 sm:px-5">
               {filtered.map((entry) => (
                 <ItemCard
                   key={entry.addon.id}
@@ -281,7 +314,7 @@ export function LivingWardrobe({ isOpen, onClose, form }: LivingWardrobeProps) {
                 />
               ))}
               {filtered.length === 0 && (
-                <p className="col-span-3 py-8 text-center text-sm text-slate-500">
+                <p className="col-span-full py-8 text-center text-sm text-slate-500">
                   Nothing in this category yet.
                 </p>
               )}
@@ -323,42 +356,15 @@ function ItemCard({
     <button
       type="button"
       onClick={onTap}
-      className={`group relative flex min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border border-slate-800 bg-slate-900/70 p-2 text-center transition-transform active:scale-95 ${RARITY_GLOW[addon.rarity]} ${
-        state === "incompatible" ? "opacity-50" : ""
-      }`}
+      aria-pressed={state === "previewing" || state === "equipped"}
+      className={`group relative overflow-hidden rounded-2xl border border-indigo-300/20 bg-slate-900 text-left focus-visible:ring-2 focus-visible:ring-cyan-300 aria-pressed:border-cyan-300 ${RARITY_GLOW[addon.rarity]}`}
     >
-      {isNew && (
-        <span className="absolute left-1.5 top-1.5 rounded-full bg-fuchsia-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-          NEW
-        </span>
-      )}
-      <span
-        className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${badge.className}`}
-      >
-        {badge.label}
-      </span>
-      <div className="flex h-10 w-10 items-center justify-center text-cyan-200">
-        {state === "locked" ? (
-          <Lock className="h-5 w-5" />
-        ) : addon.visual.previewAsset ? (
-          <img
-            src={addon.visual.previewAsset}
-            alt=""
-            className="h-10 w-10 rounded-lg object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <svg viewBox="0 0 100 100" className="h-10 w-10">
-            <path
-              d={addon.visual.svgPath || "M 50 50 m -25 0 a 25 25 0 1 0 50 0 a 25 25 0 1 0 -50 0"}
-              fill={addon.visual.colors.primary}
-              stroke={addon.visual.colors.accent}
-              strokeWidth="2"
-            />
-          </svg>
-        )}
+      <div className="h-20 sm:h-24"><AddonArtwork visual={addon.visual} /></div>
+      <div className="flex flex-wrap items-center gap-1 px-2 pt-2">
+        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.className}`}>{badge.label}</span>
+        {isNew && <span className="text-[10px] font-semibold text-fuchsia-300">New</span>}
       </div>
-      <p className="line-clamp-2 text-[11px] font-medium leading-tight text-slate-200">
+      <p className="px-2 pb-3 pt-1 text-sm font-semibold leading-tight text-slate-100">
         {addon.name}
       </p>
     </button>
@@ -394,7 +400,7 @@ function DetailBar({
       {resolved.state === "incompatible" && resolved.incompatibilityMessage && (
         <p className="mb-2 text-xs text-rose-300">{resolved.incompatibilityMessage}</p>
       )}
-      {resolved.state === "locked" && (
+      {!owned && resolved.state !== "incompatible" && (
         <p className="mb-2 text-xs text-slate-400">
           {addon.unlockMethod?.description ?? "Not yet unlocked."}
         </p>
@@ -427,12 +433,12 @@ function DetailBar({
               Cancel
             </button>
           </>
-        ) : (
+        ) : resolved.state !== "incompatible" && addon.tryOnSupported !== false ? (
           <p className="flex min-h-11 flex-1 items-center gap-1.5 text-xs text-slate-500">
             <Sparkles className="h-3.5 w-3.5" />
             Tap the item again to preview it on your pet.
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

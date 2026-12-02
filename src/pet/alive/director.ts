@@ -1,3 +1,5 @@
+import { TAU, wave, type MathSignature } from "@/lib/moss60/living/core";
+import type { Moss60Embodiment } from "@/lib/moss60/embodiment";
 import type { PersonalityTraits } from "@/genome/types";
 import type { PetForm } from "@/lib/petForms";
 import { clamp, DEFAULT_SETTINGS, durationMs, getExpression } from "@/lib/expressions/studio";
@@ -67,6 +69,8 @@ type Clock = { now: () => number; request: (f: FrameRequestCallback) => number; 
 type DirectorConfig = {
   form: PetForm; personality: PersonalityTraits; seed: number;
   blocked: () => boolean; reduced: () => boolean; clock?: Clock;
+  embodiment?: Moss60Embodiment;
+  signature?: MathSignature;
   onGreeting?: (side: GreetingSide) => void;
 };
 const clock: Clock = {
@@ -118,7 +122,21 @@ export function createDirector(config: DirectorConfig) {
     }
     if (now - lastTick >= 33 && (!reduced || sample?.cue !== timeline.cues.at(-1))) {
       lastTick = now;
-      publish(sampleTake(timeline, now, config.personality, config.seed, reduced));
+      const pose = sampleTake(timeline, now, config.personality, config.seed, reduced);
+      const signature = config.signature;
+      if (pose && signature && !reduced && pose.cue.source === "ambient") {
+        const phase = TAU * (now - pose.cue.at) / signature.periodMs;
+        const sway = wave(signature.harmonics, phase);
+        const breath = wave(signature.harmonics, phase + Math.PI / 2);
+        publish({ ...pose, frame: {
+          ...pose.frame,
+          x: pose.frame.x + 7 * sway,
+          y: pose.frame.y + 6 * breath,
+          squash: clamp(pose.frame.squash + .035 * breath, -.25, .25),
+        } });
+      } else {
+        publish(pose);
+      }
     }
     request = timer.request(tick);
   }
@@ -136,8 +154,8 @@ export function createDirector(config: DirectorConfig) {
         !(options.source === "touch" && current.source === "music")))) return false;
     const cue: PerformanceCue = {
       at: now, expressionId, source: options.source,
-      duration: Math.round(clamp(options.duration ?? durationMs(expression, DEFAULT_SETTINGS, config.personality), 120, 5000)),
-      intensity: options.replay?.intensity ?? clamp(intensity * (options.intensity ?? 1) * (mode === "calm" ? .68 : 1), .45, 1.45),
+      duration: Math.round(clamp(options.duration ?? durationMs(expression, DEFAULT_SETTINGS, config.personality) / (config.embodiment?.expressionPace ?? 1), 120, 5000)),
+      intensity: options.replay?.intensity ?? clamp(intensity * (options.intensity ?? 1) * (config.embodiment?.expressionStrength ?? 1) * (mode === "calm" ? .68 : 1), .45, 1.45),
       exaggeration: options.replay?.exaggeration ?? exaggeration, direction: options.direction ?? 1,
     };
     if (options.source !== "ambient" && options.record !== false) last = cue;
@@ -155,6 +173,8 @@ export function createDirector(config: DirectorConfig) {
     form: config.form,
     personality: config.personality,
     seed: config.seed,
+    embodiment: config.embodiment,
+    signature: config.signature,
     play,
     isBlocked: config.blocked,
     isReduced: config.reduced,

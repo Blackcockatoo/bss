@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 import type { MetadataRoute } from "next";
 
+import { BEHIND_THE_PICTURE_PRINT_PATH } from "@/lib/schools/behindThePicturePack";
+
 import {
   FIELD_MODE_CLASSROOM_PATH,
   FIELD_MODE_GUIDE_PATH,
@@ -144,6 +146,12 @@ function metaPetSchoolSitemap(): MetadataRoute.Sitemap {
   });
   entries.push({
     url: metaPetSchoolUrl(FIELD_MODE_PRINT_CURRICULUM_PATH),
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  });
+  entries.push({
+    url: metaPetSchoolUrl(BEHIND_THE_PICTURE_PRINT_PATH),
     lastModified,
     changeFrequency: "monthly",
     priority: 0.7,

@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { memo, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useStore } from '@/lib/store';
@@ -77,7 +78,7 @@ export const EnhancedPetSprite = memo(function EnhancedPetSprite() {
           animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
-          🧬
+          <VisualCue symbol="🧬" />
         </motion.div>
       </motion.div>
     );

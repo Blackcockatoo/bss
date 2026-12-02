@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PetResponse } from '@/lib/realtime/responseSystem';
 
@@ -101,7 +102,7 @@ export function ResponseBubble({ response, isVisible }: ResponseBubbleProps) {
 
             {/* Content */}
             <div className="relative flex items-center gap-3 flex-wrap justify-center">
-              <span className="text-3xl">{response.emoji}</span>
+              <span className="text-3xl"><VisualCue symbol={response.emoji} /></span>
               <span className="text-lg drop-shadow-md">{response.text}</span>
             </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
@@ -136,7 +137,7 @@ export function SteeringWheel() {
                   onClick={() => handleFeatureActivate(target.position)}
                   className={`group min-h-[150px] rounded-[1.75rem] border border-white/10 bg-gradient-to-br ${detail.tone} p-5 text-left shadow-lg transition-all hover:-translate-y-1 hover:border-cyan-300/50 hover:shadow-cyan-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/40`}
                 >
-                  <span className="text-4xl" aria-hidden>{detail.emoji}</span>
+                  <span className="text-4xl" aria-hidden><VisualCue symbol={detail.emoji} /></span>
                   <span className="mt-4 block text-xl font-black text-white">{target.label}</span>
                   <span className="mt-2 block text-sm leading-5 text-slate-300">{detail.copy}</span>
                   <span className="mt-4 inline-flex text-sm font-bold text-cyan-200 group-hover:text-white">Let&apos;s go &rarr;</span>
@@ -157,7 +158,7 @@ export function SteeringWheel() {
                   onClick={() => handleFeatureActivate(target.position)}
                   className="min-h-16 rounded-2xl border border-slate-700 bg-slate-900/85 px-3 py-3 text-left text-sm font-bold text-slate-200 transition-colors hover:border-violet-400/60 hover:bg-slate-800"
                 >
-                  <span className="mr-2 text-lg" aria-hidden>{MORE_ADVENTURE_EMOJI[target.route] ?? '?'}</span>
+                  <span className="mr-2 text-lg" aria-hidden><VisualCue symbol={MORE_ADVENTURE_EMOJI[target.route] ?? ""} /></span>
                   {target.label}
                 </button>
               ))}

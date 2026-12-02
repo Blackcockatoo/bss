@@ -68,7 +68,17 @@ export function useGeometryBehavior({
       !lastActionAt ||
       lastActionAt === lastActionAtRef.current
     ) {
-      return;
+      // The care response is already playing, but this effect re-ran because
+      // pause, distress or reduced motion changed. Its cleanup cancelled the
+      // settle timer, so re-arm it for the remaining time; otherwise the pose
+      // (for example "dance") stayed on screen after the response ended.
+      const remaining = actionUntilRef.current - Date.now();
+      if (!lastActionAt || remaining <= 0) return;
+      const settle = window.setTimeout(() => {
+        setMovement("idle");
+        setIntent("Settling after your care");
+      }, remaining);
+      return () => window.clearTimeout(settle);
     }
     lastActionAtRef.current = lastActionAt;
     if (reduceMotion) return;

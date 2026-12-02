@@ -1,0 +1,1064 @@
+[
+  {
+    "number": 1,
+    "id": "what-is-in-a-picture",
+    "slug": "what-is-in-a-picture",
+    "title": "What Is Really in a Picture?",
+    "minutes": 50,
+    "yearBand": "years-3-6",
+    "buildsOn": "one-identity-many-representations",
+    "summary": "Students decode a picture from numbers, then sort the hidden label details a photo file can carry, and decide which should stay private.",
+    "learningIntention": "I can explain that a digital picture is stored as numbers, and that a picture file can also carry hidden details about where, when and how it was made.",
+    "successCriteria": [
+      "I can turn a grid of numbers into a picture and say what each number stands for.",
+      "I can name two hidden details a photo file might carry, such as the time or the place it was taken.",
+      "I can say which hidden detail should stay private, and why."
+    ],
+    "keyIdea": "A digital picture is a grid of tiny squares called pixels, and every pixel is stored as numbers. Some picture files also carry a hidden label (metadata) with extra details, such as when and where a photo was taken. MetaPet’s Expressions studio on the family site is built so its exported pictures contain only what is needed to draw the picture, with no hidden label.",
+    "materials": [
+      "One printed student worksheet per student (Lesson 1 pages in this pack)",
+      "Coloured pencils: one dark colour, one body colour and one cheek colour",
+      "The fictional photo label card from the teacher page, shown on the board or read aloud",
+      "Optional: a ruler for the line-of-symmetry task"
+    ],
+    "timings": [
+      {
+        "id": "hook",
+        "minutes": 5,
+        "title": "Hook: zoom right in",
+        "teacherDoes": "Draw a large 4 × 4 grid on the board and colour three squares. Ask: “If I could only send numbers, how could I send you this picture?”",
+        "studentsDo": "Suggest ways to describe the picture using only numbers."
+      },
+      {
+        "id": "explain",
+        "minutes": 8,
+        "title": "Explicit teaching: pixels are numbers",
+        "teacherDoes": "Teach the words pixel, grid and code. Show that 0 can mean blank, 1 dark, 2 body colour and 3 cheek colour. Decode the first row of the worksheet grid together.",
+        "studentsDo": "Echo-read the word wall. Decode the first row with the teacher."
+      },
+      {
+        "id": "decode",
+        "minutes": 12,
+        "title": "Decode the mystery creature",
+        "teacherDoes": "Circulate. Ask early finishers to find the line of symmetry and to count how many pixels use each number.",
+        "studentsDo": "Colour the 12 × 12 grid using the number key, then answer the pixel questions."
+      },
+      {
+        "id": "label",
+        "minutes": 12,
+        "title": "The hidden label",
+        "teacherDoes": "Show the fictional photo label card. Explain that some cameras and phones save details like these inside the photo file, where you cannot see them in the picture. Model sorting one detail.",
+        "studentsDo": "Sort the label details into “Fine to share” and “Keep private”, and give a reason for one."
+      },
+      {
+        "id": "connect",
+        "minutes": 8,
+        "title": "Connect: how a careful app can help",
+        "teacherDoes": "Read the Expressions case study card. Ask: “Why might an app made for children choose to leave the hidden label out?”",
+        "studentsDo": "Discuss in pairs, then share one reason with the class."
+      },
+      {
+        "id": "exit",
+        "minutes": 5,
+        "title": "Exit ticket",
+        "teacherDoes": "Collect exit tickets or listen to answers. Do not record student names on any shared display.",
+        "studentsDo": "Complete the two exit-ticket sentences."
+      }
+    ],
+    "teacherScript": [
+      {
+        "cue": "Opening",
+        "say": "Every picture on a screen is made of tiny squares called pixels. Today we are going to find out what a picture really is to a computer, and what else can hide inside a picture file."
+      },
+      {
+        "cue": "Decoding",
+        "say": "A computer cannot see colours the way we do. It stores a number for every pixel. Our key says 0 is blank, 1 is dark, 2 is the body colour and 3 is the cheeks. Let’s read row one together: 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0."
+      },
+      {
+        "cue": "Hidden label",
+        "say": "Here is a label from a made-up photo. You cannot see these details when you look at the picture, but some cameras and phones save them inside the file. If someone shared the photo, the label could travel with it."
+      },
+      {
+        "cue": "Case study",
+        "say": "MetaPet has a creature studio on its family website called Expressions. Its makers decided that the pictures it saves should carry only the pixels needed to draw the picture, and no hidden label. Why do you think that might be a good choice for children?"
+      },
+      {
+        "cue": "Safety reminder",
+        "say": "We are only using made-up examples today. We are not going to look at anyone’s real photos or phones."
+      }
+    ],
+    "differentiation": {
+      "support": [
+        "Give a grid where the outline (all the 1s) is already coloured, so students only colour the 2s and 3s.",
+        "Sort only three label details, chosen with the teacher, and use the sentence starter: “I would keep ___ private because ___.”"
+      ],
+      "extension": [
+        "Design your own 6 × 6 pixel picture and write its number code for a partner to decode.",
+        "Explain why the same picture could be stored with more numbers if it had more colours."
+      ],
+      "eald": {
+        "preteach": [
+          "pixel",
+          "grid",
+          "code",
+          "metadata",
+          "private"
+        ],
+        "sentenceStarters": [
+          "Each pixel is stored as ___.",
+          "The number 2 means ___.",
+          "A photo file might also carry ___.",
+          "I would keep ___ private because ___."
+        ]
+      }
+    },
+    "vocab": [
+      {
+        "word": "pixel",
+        "meaning": "One tiny square of colour in a digital picture."
+      },
+      {
+        "word": "grid",
+        "meaning": "Rows and columns of squares."
+      },
+      {
+        "word": "code",
+        "meaning": "A number or symbol that stands for something else."
+      },
+      {
+        "word": "metadata",
+        "meaning": "A hidden label of extra details stored with a file, such as the time or place a photo was taken."
+      },
+      {
+        "word": "private",
+        "meaning": "Something that should not be shared without a good reason and a trusted adult’s okay."
+      }
+    ],
+    "labelCard": {
+      "title": "Fictional photo label (made up for this lesson)",
+      "rows": [
+        {
+          "field": "Picture size",
+          "value": "4000 × 3000 pixels",
+          "teacherNote": "Fine to share. It only tells you how big the picture is."
+        },
+        {
+          "field": "Date and time taken",
+          "value": "Saturday, 9:14 am",
+          "teacherNote": "Think first. It shows when someone was somewhere."
+        },
+        {
+          "field": "Place taken",
+          "value": "Next to the playground at Fernhill Park",
+          "teacherNote": "Keep private. It can show where someone lives, plays or goes to school."
+        },
+        {
+          "field": "Camera",
+          "value": "TabletCam 7",
+          "teacherNote": "Usually fine. It names the device, not the person."
+        },
+        {
+          "field": "Owner name",
+          "value": "Sam’s tablet",
+          "teacherNote": "Keep private. It can name the person who took the photo."
+        }
+      ]
+    },
+    "worksheet": {
+      "title": "Lesson 1 worksheet — Decode the mystery creature",
+      "instructions": "Colour each square using the key. Then answer the questions. Do not write your full name; use your first name or class alias.",
+      "tasks": [
+        {
+          "kind": "pixel-grid",
+          "prompt": "Colour the grid. Key: 0 = leave blank, 1 = dark, 2 = body colour, 3 = cheek colour."
+        },
+        {
+          "kind": "lines",
+          "prompt": "How many pixels are in the whole grid? Show how you worked it out.",
+          "lines": 2
+        },
+        {
+          "kind": "lines",
+          "prompt": "Draw or describe the line of symmetry in the creature. How do you know?",
+          "lines": 2
+        },
+        {
+          "kind": "sort",
+          "prompt": "Sort the details from the fictional photo label.",
+          "columns": [
+            "Fine to share",
+            "Keep private"
+          ],
+          "items": [
+            "Picture size",
+            "Date and time taken",
+            "Place taken",
+            "Camera",
+            "Owner name"
+          ]
+        },
+        {
+          "kind": "lines",
+          "prompt": "Exit ticket: A picture is stored as ___. One hidden detail I would keep private is ___ because ___.",
+          "lines": 3
+        }
+      ]
+    },
+    "discussionQuestions": [
+      "If a computer only stores numbers, how does it know what colour to show?",
+      "Why can’t we see the hidden label when we look at a photo?",
+      "Which detail on the label could help a stranger find someone? Why?",
+      "Why might an app made for children choose to leave the hidden label out of the pictures it saves?",
+      "Who could you ask if you were not sure whether a photo was okay to share?"
+    ],
+    "rubric": [
+      {
+        "criterion": "Explains how a picture is stored",
+        "workingTowards": "Colours the grid with help, and says a picture is made of squares.",
+        "at": "Decodes the grid accurately and explains that each pixel is stored as a number.",
+        "above": "Explains why more colours or more pixels need more numbers, using their own example."
+      },
+      {
+        "criterion": "Identifies hidden details (metadata)",
+        "workingTowards": "Names one detail from the label with support.",
+        "at": "Names two hidden details a photo file might carry.",
+        "above": "Explains how a hidden detail could travel with a shared photo without anyone noticing."
+      },
+      {
+        "criterion": "Makes a privacy judgement",
+        "workingTowards": "Sorts details with a partner but cannot yet give a reason.",
+        "at": "Chooses a detail to keep private and gives a sensible reason.",
+        "above": "Compares two details and explains which carries more risk, and why."
+      }
+    ],
+    "stoppingPoint": "We stop after the exit ticket. We do not open real photos, phones, cameras or photo apps, and we do not look at any student’s pictures.",
+    "safetyNote": "All examples are fictional. Students do not use devices, accounts or real photos in this lesson."
+  },
+  {
+    "number": 2,
+    "id": "ask-before-you-share",
+    "slug": "ask-before-you-share",
+    "title": "Ask Before You Share",
+    "minutes": 50,
+    "yearBand": "years-3-6",
+    "buildsOn": "privacy-and-responsible-design",
+    "summary": "Students sort picture scenarios by whose permission is needed, then rehearse asking, saying yes, saying no and asking for help.",
+    "learningIntention": "I can tell the difference between sharing something I made and sharing a picture of a real person, and I can ask for, give or refuse permission respectfully.",
+    "successCriteria": [
+      "I can sort pictures into “mine to share with a trusted adult’s okay”, “ask first” and “don’t share”.",
+      "I can use clear words to ask permission, and to say no.",
+      "I can name a trusted adult I could go to if a picture is shared without permission."
+    ],
+    "keyIdea": "A creature you designed yourself is your creation. A picture of a real person belongs partly to them: they should get to say yes or no before it is shared, and they can change their mind. When you are unsure, don’t share, and ask a trusted adult.",
+    "materials": [
+      "One printed student worksheet per student (Lesson 2 pages in this pack)",
+      "The scenario cards from the worksheet, cut out for groups of three or four, or read from the board",
+      "Three zone signs for the room: Mine to share (with a trusted adult’s okay), Ask first, Don’t share"
+    ],
+    "timings": [
+      {
+        "id": "hook",
+        "minutes": 5,
+        "title": "Hook: two pictures",
+        "teacherDoes": "Hold up a creature drawing a student made in Lesson 1, and describe (do not show) a photo of a person pulling a silly face. Ask: “Are these the same kind of picture to share?”",
+        "studentsDo": "Turn and talk: what is different about the two pictures?"
+      },
+      {
+        "id": "explain",
+        "minutes": 8,
+        "title": "Explicit teaching: permission and consent",
+        "teacherDoes": "Teach permission, consent and trusted adult. Explain that a person can say no, and can change their mind after saying yes.",
+        "studentsDo": "Read the word wall together, and give an everyday example of asking permission."
+      },
+      {
+        "id": "sort",
+        "minutes": 15,
+        "title": "Three-zone scenario sort",
+        "teacherDoes": "Read each scenario card. Students move to a zone, then two students explain their choice. Accept different views when the reason is sound.",
+        "studentsDo": "Move to a zone for each card, then record their choice and one reason on the worksheet."
+      },
+      {
+        "id": "rehearse",
+        "minutes": 12,
+        "title": "Rehearse the words",
+        "teacherDoes": "Model asking, saying yes, and saying no politely. Then pairs role-play two scenarios using the worksheet scripts.",
+        "studentsDo": "Practise one way to ask, one way to say no, and one way to ask a trusted adult for help."
+      },
+      {
+        "id": "reflect",
+        "minutes": 10,
+        "title": "Reflect and exit ticket",
+        "teacherDoes": "Discuss: “What could you do if someone shared a picture of you without asking?” Collect exit tickets.",
+        "studentsDo": "Complete the exit ticket and name a trusted adult (they do not need to write the name down)."
+      }
+    ],
+    "teacherScript": [
+      {
+        "cue": "Opening",
+        "say": "Last lesson we found out what a picture really is. Today is about people. Some pictures are things we made. Some pictures show real people, and those people deserve a say."
+      },
+      {
+        "cue": "Consent",
+        "say": "Consent means someone really agrees, without being pushed. If you ask “Can I share this photo of you?” and your friend says no, that is the answer. And if they said yes yesterday, they are allowed to change their mind today."
+      },
+      {
+        "cue": "Unsure",
+        "say": "If you are not sure whether to share something, don’t share it yet. Ask a trusted adult, such as a parent, a carer or a teacher."
+      },
+      {
+        "cue": "If something goes wrong",
+        "say": "If a picture of you, or someone else, is shared and it makes you feel worried or upset, it is never too late to tell a trusted adult. You will not be in trouble for asking for help."
+      },
+      {
+        "cue": "Safety reminder",
+        "say": "Please use made-up names in the role-plays. We will not talk about real photos of anyone in this class."
+      }
+    ],
+    "differentiation": {
+      "support": [
+        "Use only four scenario cards and the two simplest zones: Ask first and Don’t share.",
+        "Give a script card with the exact words to ask and to say no, for students to read aloud."
+      ],
+      "extension": [
+        "Write a class “before we share” checklist of three questions.",
+        "Explain why a picture shared once can be copied and shared again by other people."
+      ],
+      "eald": {
+        "preteach": [
+          "permission",
+          "consent",
+          "share",
+          "trusted adult",
+          "change your mind"
+        ],
+        "sentenceStarters": [
+          "Can I share ___? It’s okay if you say no.",
+          "No thanks, I don’t want that shared.",
+          "I put this card in ___ because ___.",
+          "I would tell ___ if a picture was shared without asking."
+        ]
+      }
+    },
+    "vocab": [
+      {
+        "word": "permission",
+        "meaning": "Being allowed to do something by the person it affects."
+      },
+      {
+        "word": "consent",
+        "meaning": "Really agreeing, without being pushed or tricked."
+      },
+      {
+        "word": "share",
+        "meaning": "Send or show something so other people can see it."
+      },
+      {
+        "word": "trusted adult",
+        "meaning": "A grown-up you know and feel safe asking for help, such as a parent, carer or teacher."
+      },
+      {
+        "word": "creation",
+        "meaning": "Something you made yourself, such as a drawing or a sticker."
+      }
+    ],
+    "scenarios": [
+      {
+        "card": "A sticker of a creature you designed yourself, with no people in it.",
+        "teacherNote": "Mine to share with a trusted adult’s okay. It is your creation, and it shows no real people."
+      },
+      {
+        "card": "A photo of your friend pulling a funny face at lunch.",
+        "teacherNote": "Ask first. Your friend gets to say yes or no, and can change their mind."
+      },
+      {
+        "card": "A comic you made that uses a photo of your teacher.",
+        "teacherNote": "Ask first. A real person is in it, so you need their permission."
+      },
+      {
+        "card": "A picture of your class in school uniform, with the school name showing.",
+        "teacherNote": "Don’t share. Follow school rules: it shows real children and where they go to school."
+      },
+      {
+        "card": "A funny edited picture of a classmate that makes them look silly.",
+        "teacherNote": "Don’t share. Even as a joke, it could hurt someone. That is unkind and can be bullying."
+      },
+      {
+        "card": "Your own drawing of a made-up superhero.",
+        "teacherNote": "Mine to share with a trusted adult’s okay."
+      }
+    ],
+    "worksheet": {
+      "title": "Lesson 2 worksheet — Ask before you share",
+      "instructions": "For each card, tick one zone and write a short reason. Use made-up names only.",
+      "tasks": [
+        {
+          "kind": "scenario-table",
+          "prompt": "Sort each scenario card.",
+          "columns": [
+            "Mine to share (with a trusted adult’s okay)",
+            "Ask first",
+            "Don’t share"
+          ]
+        },
+        {
+          "kind": "lines",
+          "prompt": "Write one way to ask permission before sharing a picture of someone.",
+          "lines": 2
+        },
+        {
+          "kind": "lines",
+          "prompt": "Write one polite way to say no if someone wants to share a picture of you.",
+          "lines": 2
+        },
+        {
+          "kind": "lines",
+          "prompt": "Exit ticket: If a picture is shared without permission, I can ___. A trusted adult I could tell is a ___ (for example, a parent, carer or teacher).",
+          "lines": 3
+        }
+      ]
+    },
+    "discussionQuestions": [
+      "What makes a picture of a real person different from a creature you designed?",
+      "Why is it important that someone can change their mind after saying yes?",
+      "How can you tell if someone is saying yes because they really agree, not because they feel pushed?",
+      "Why might a school have a rule about photos of students in uniform?",
+      "What could you say to a friend who wants to share an unkind picture “just as a joke”?"
+    ],
+    "rubric": [
+      {
+        "criterion": "Distinguishes own creations from pictures of real people",
+        "workingTowards": "Sorts some scenarios correctly with prompting.",
+        "at": "Sorts most scenarios and explains the difference between a creation and a picture of a person.",
+        "above": "Explains tricky cases, such as a comic that mixes their own drawing with a photo of a real person."
+      },
+      {
+        "criterion": "Uses respectful permission language",
+        "workingTowards": "Repeats a modelled phrase to ask permission.",
+        "at": "Asks permission and says no clearly and politely in a role-play.",
+        "above": "Adapts their words to a new scenario and responds kindly when the answer is no."
+      },
+      {
+        "criterion": "Knows how to seek help",
+        "workingTowards": "Names a trusted adult with support.",
+        "at": "Names a trusted adult and says when they would ask for help.",
+        "above": "Explains why telling a trusted adult early can stop a problem growing."
+      }
+    ],
+    "stoppingPoint": "We stop after the role-plays and exit ticket. We do not discuss real photos of class members, and no one is asked to share a personal experience.",
+    "safetyNote": "Some students may have had a picture shared without permission. Do not ask for personal stories. If a student discloses harm, follow your school’s child-safety and wellbeing procedures."
+  },
+  {
+    "number": 3,
+    "id": "same-picture-new-story",
+    "slug": "same-picture-new-story",
+    "title": "Same Picture, New Story",
+    "minutes": 50,
+    "yearBand": "years-3-6",
+    "buildsOn": "one-identity-many-representations",
+    "summary": "Students make a meme panel and a three-panel comic from the same creature picture, then analyse how framing, captions and order change the message.",
+    "learningIntention": "I can explain how cropping, captions and the order of pictures can change what a picture seems to say, and I can ask questions before I believe or share it.",
+    "successCriteria": [
+      "I can give the same picture two different captions that tell two different stories.",
+      "I can explain how cropping or the order of panels changes the meaning.",
+      "I can use the four “picture detective” questions on a picture I did not make."
+    ],
+    "keyIdea": "The same picture can tell very different stories depending on how it is cropped, what caption is added and what comes before or after it. Pictures can also be edited, or made entirely by a computer. Instead of guessing from how a picture looks, good picture detectives ask who made it, why, what might be left out, and whether a trusted source agrees.",
+    "materials": [
+      "One printed student worksheet per student (Lesson 3 pages in this pack)",
+      "The three “same creature, new story” panels on the teacher page, shown on the board or printed",
+      "A paper viewfinder for each pair: a card with a small rectangle cut out, for cropping",
+      "Pencils and coloured pencils"
+    ],
+    "timings": [
+      {
+        "id": "hook",
+        "minutes": 5,
+        "title": "Hook: what is happening here?",
+        "teacherDoes": "Show the creature panel with no caption. Then show it with caption A, then caption B. Ask what changed.",
+        "studentsDo": "Say what the creature is feeling each time, and notice the picture itself did not change."
+      },
+      {
+        "id": "explain",
+        "minutes": 8,
+        "title": "Explicit teaching: framing, captions and sequence",
+        "teacherDoes": "Teach caption, crop, frame and sequence. Use the paper viewfinder to show how cropping can hide part of a picture.",
+        "studentsDo": "Use the viewfinder on the printed panel to hide and show parts of the scene."
+      },
+      {
+        "id": "make",
+        "minutes": 15,
+        "title": "Make it: a meme panel and a three-panel comic",
+        "teacherDoes": "Students draw their own creature (or reuse their Lesson 1 creature) in the panels. Remind them: no real people, and keep captions kind.",
+        "studentsDo": "Write two opposite captions for one panel. Then draw a three-panel comic and swap the order of two panels to see how the story changes."
+      },
+      {
+        "id": "analyse",
+        "minutes": 12,
+        "title": "Analyse: picture detective questions",
+        "teacherDoes": "Model the four questions on the teacher example. Explain that edited and computer-generated pictures can look real, so we check sources rather than trust our eyes alone.",
+        "studentsDo": "Swap worksheets with a partner and answer the four questions about the partner’s comic."
+      },
+      {
+        "id": "exit",
+        "minutes": 10,
+        "title": "Share and exit ticket",
+        "teacherDoes": "Ask two pairs to show how changing the order changed the story. Collect exit tickets.",
+        "studentsDo": "Complete the exit ticket."
+      }
+    ],
+    "teacherScript": [
+      {
+        "cue": "Opening",
+        "say": "Here is our creature. What is it feeling? Now I add the words “When the bell rings for lunch”. And now “When someone takes your sticker without asking”. Did the picture change? No. Only the words changed, but the story changed completely."
+      },
+      {
+        "cue": "Cropping",
+        "say": "When someone chooses what to show and what to leave out, that is called framing. Cropping can hide something important that would change how we feel about a picture."
+      },
+      {
+        "cue": "Edited and generated pictures",
+        "say": "Some pictures are edited, and some are made completely by a computer. They can look very real. Even adults can be fooled, so we don’t just trust our eyes. We ask questions and check with a trusted source."
+      },
+      {
+        "cue": "Picture detective questions",
+        "say": "Our four questions are: Who made this? Why did they make it? What might be left out or changed? Does a trusted source say the same thing?"
+      },
+      {
+        "cue": "Kindness reminder",
+        "say": "We only use our own made-up creatures today. We do not make memes about real people, and every caption must be kind."
+      }
+    ],
+    "differentiation": {
+      "support": [
+        "Provide two ready-made captions to choose from, and a comic with panels already drawn for students to number in two different orders.",
+        "Answer two of the four picture detective questions, with a partner."
+      ],
+      "extension": [
+        "Write a caption that is technically true but gives a misleading impression, then explain how a reader could check it.",
+        "Explain why it is hard to tell from looks alone whether a picture was made by a computer, and what you could check instead."
+      ],
+      "eald": {
+        "preteach": [
+          "caption",
+          "crop",
+          "frame",
+          "sequence",
+          "edited",
+          "source"
+        ],
+        "sentenceStarters": [
+          "With this caption, the creature seems ___.",
+          "When I swapped the panels, the story changed because ___.",
+          "This picture was made by ___ to ___.",
+          "I would check this with ___."
+        ]
+      }
+    },
+    "vocab": [
+      {
+        "word": "caption",
+        "meaning": "Words added to a picture that tell you how to read it."
+      },
+      {
+        "word": "crop",
+        "meaning": "Cut away the edges of a picture so only part is shown."
+      },
+      {
+        "word": "frame",
+        "meaning": "Choose what goes inside the picture and what is left out."
+      },
+      {
+        "word": "sequence",
+        "meaning": "The order things come in."
+      },
+      {
+        "word": "edited",
+        "meaning": "Changed after it was made."
+      },
+      {
+        "word": "source",
+        "meaning": "Where a picture or fact comes from."
+      }
+    ],
+    "captionPairs": [
+      {
+        "a": "When the bell rings for lunch",
+        "b": "When someone takes your sticker without asking"
+      },
+      {
+        "a": "Ready for the class play!",
+        "b": "Waiting for the dentist"
+      }
+    ],
+    "detectiveQuestions": [
+      "Who made this picture?",
+      "Why did they make it? (to make me laugh, to inform me, to sell me something, to change my mind?)",
+      "What might be left out, cropped or changed?",
+      "Does a trusted source say the same thing?"
+    ],
+    "worksheet": {
+      "title": "Lesson 3 worksheet — Same picture, new story",
+      "instructions": "Use your own made-up creature only. Keep every caption kind.",
+      "tasks": [
+        {
+          "kind": "caption-panels",
+          "prompt": "Draw your creature twice. Give the same drawing two captions that tell opposite stories.",
+          "count": 2
+        },
+        {
+          "kind": "frames",
+          "prompt": "Draw a three-panel comic. Number the panels 1–2–3. Then write the order 1–3–2 underneath and explain how the story changes.",
+          "count": 3
+        },
+        {
+          "kind": "lines",
+          "prompt": "How did the new order change the story?",
+          "lines": 2
+        },
+        {
+          "kind": "checklist",
+          "prompt": "Picture detective: swap with a partner and answer about their comic.",
+          "items": [
+            "Who made this picture?",
+            "Why did they make it?",
+            "What might be left out, cropped or changed?",
+            "Does a trusted source say the same thing?"
+          ]
+        },
+        {
+          "kind": "lines",
+          "prompt": "Exit ticket: The same picture can tell a different story when ___. Before I believe a picture, I can ask ___.",
+          "lines": 3
+        }
+      ]
+    },
+    "discussionQuestions": [
+      "How can a caption change what we think a picture shows?",
+      "What could be hidden outside the frame of a cropped picture?",
+      "Why might someone add a misleading caption to a picture?",
+      "Why is “it looks real” not enough to know whether a picture is real?",
+      "Who are trusted sources you could check with?"
+    ],
+    "rubric": [
+      {
+        "criterion": "Explains how captions and framing shape meaning",
+        "workingTowards": "Writes one caption and says what the creature is feeling.",
+        "at": "Writes two captions that change the story, and explains the difference.",
+        "above": "Explains how cropping or a caption could mislead, using their own example."
+      },
+      {
+        "criterion": "Explains how sequence affects meaning",
+        "workingTowards": "Draws three panels in order.",
+        "at": "Reorders panels and explains how the story changed.",
+        "above": "Plans a sequence on purpose to create a surprise or twist, and explains the choice."
+      },
+      {
+        "criterion": "Questions pictures before trusting them",
+        "workingTowards": "Answers one detective question with support.",
+        "at": "Answers all four detective questions about a partner’s comic.",
+        "above": "Explains why checking a source is more reliable than judging how real a picture looks."
+      }
+    ],
+    "stoppingPoint": "We stop after the exit ticket. We do not search the internet for edited or computer-generated pictures, and we do not make or share memes about real people.",
+    "safetyNote": "Do not show real deepfakes or misleading news images to this age group. The teacher examples use only the MetaPet creature drawn in this pack."
+  },
+  {
+    "number": 4,
+    "id": "credit-and-remix",
+    "slug": "credit-and-remix",
+    "title": "Credit and Remix",
+    "minutes": 50,
+    "yearBand": "years-3-6",
+    "buildsOn": "design-a-better-feature",
+    "summary": "Students design a sticker, ask permission to remix a classmate’s sticker, and write a credit line that names the original creator.",
+    "learningIntention": "I can explain that creators have rights over what they make, ask permission before remixing someone’s work, and give credit when I use it.",
+    "successCriteria": [
+      "I can explain what a creator is and why their work belongs to them.",
+      "I can ask permission before I remix someone else’s work, and accept the answer.",
+      "I can write a credit line that names the title, the creator, where it came from and the permission I was given."
+    ],
+    "keyIdea": "When you make something, such as a drawing or a sticker, you are its creator and you get a say in how it is used. Before you remix someone else’s work, ask permission. When you use it, give credit. In Australian schools, a simple way to remember credit is TASL: Title, Author (creator), Source and Licence (or permission).",
+    "materials": [
+      "One printed student worksheet per student (Lesson 4 pages in this pack)",
+      "Coloured pencils",
+      "Optional: scissors to cut out sticker designs for the swap"
+    ],
+    "timings": [
+      {
+        "id": "hook",
+        "minutes": 5,
+        "title": "Hook: whose idea was it?",
+        "teacherDoes": "Tell a short made-up story: Kai draws a creature, and someone else puts it on a poster with their own name on it. Ask how Kai might feel.",
+        "studentsDo": "Turn and talk: what would have been the fair thing to do?"
+      },
+      {
+        "id": "explain",
+        "minutes": 8,
+        "title": "Explicit teaching: creators, remix and credit",
+        "teacherDoes": "Teach creator, remix, permission and credit. Introduce TASL with the worked example on the teacher page.",
+        "studentsDo": "Read the TASL example together and spot each part."
+      },
+      {
+        "id": "create",
+        "minutes": 12,
+        "title": "Create an original sticker",
+        "teacherDoes": "Students design a sticker of their own creature and give it a title. They sign it with a first name or class alias.",
+        "studentsDo": "Draw the sticker, give it a title and decide one rule for how others may remix it."
+      },
+      {
+        "id": "remix",
+        "minutes": 15,
+        "title": "Ask, remix and credit",
+        "teacherDoes": "Model asking: “May I remix your sticker? I’d like to add a hat.” Remind students that “no” is a fine answer, and they then choose another partner or remix their own.",
+        "studentsDo": "Ask a partner for permission, remix their sticker by following the creator’s rule, and write a TASL credit line."
+      },
+      {
+        "id": "exit",
+        "minutes": 10,
+        "title": "Gallery walk and exit ticket",
+        "teacherDoes": "Run a quick in-class gallery walk on desks (nothing is posted online). Collect exit tickets.",
+        "studentsDo": "Look for credit lines on remixes, then complete the exit ticket."
+      }
+    ],
+    "teacherScript": [
+      {
+        "cue": "Opening",
+        "say": "Everyone in this room is a creator. When you draw a creature or write a story, it is yours. Today we’re learning how to share ideas fairly."
+      },
+      {
+        "cue": "Remix",
+        "say": "A remix is when you take someone’s work and change it, like adding a hat to their creature. Remixing can be a lot of fun, but first you ask the creator, and you follow their rules."
+      },
+      {
+        "cue": "TASL",
+        "say": "When we use someone’s work, we give credit with TASL. T is the title. A is the author, which means the creator. S is the source, which means where you found it. L is the licence, which is the permission you were given."
+      },
+      {
+        "cue": "Hearing no",
+        "say": "If the creator says no, that is okay. It is their work. Thank them, and choose another sticker or remix your own."
+      },
+      {
+        "cue": "Online reminder",
+        "say": "Pictures you find online were made by someone too. Before using one in a project, ask your teacher how to check whether you are allowed and how to give credit."
+      }
+    ],
+    "differentiation": {
+      "support": [
+        "Use a credit line with blanks: “[Title] by [creator], from [where], used with permission.”",
+        "Remix the teacher’s example sticker instead of a classmate’s, so asking permission is modelled first."
+      ],
+      "extension": [
+        "Write a short licence for your sticker, such as “You may remix this if you give credit and keep it kind.”",
+        "Explain the difference between being inspired by an idea and copying someone’s work."
+      ],
+      "eald": {
+        "preteach": [
+          "creator",
+          "remix",
+          "permission",
+          "credit",
+          "title",
+          "source"
+        ],
+        "sentenceStarters": [
+          "May I remix your sticker? I would like to ___.",
+          "Yes, you may if you ___. / No thank you.",
+          "“___” by ___, from ___, used with permission.",
+          "Giving credit is fair because ___."
+        ]
+      }
+    },
+    "vocab": [
+      {
+        "word": "creator",
+        "meaning": "The person who made something."
+      },
+      {
+        "word": "remix",
+        "meaning": "Change someone’s work to make something new from it."
+      },
+      {
+        "word": "credit",
+        "meaning": "Saying who made the work you used."
+      },
+      {
+        "word": "permission",
+        "meaning": "Being allowed to do something by the person it affects."
+      },
+      {
+        "word": "licence",
+        "meaning": "The rules a creator sets for how others may use their work."
+      }
+    ],
+    "creditExample": {
+      "title": "“Sunny Blob in a Party Hat”",
+      "author": "Mx Rivera (teacher)",
+      "source": "Room 12 sticker swap",
+      "licence": "Remixed with permission: “You may add accessories if you keep my name on it.”",
+      "line": "“Sunny Blob in a Party Hat” by Mx Rivera, from the Room 12 sticker swap. Remixed with permission."
+    },
+    "worksheet": {
+      "title": "Lesson 4 worksheet — Credit and remix",
+      "instructions": "Sign your work with your first name or class alias only.",
+      "tasks": [
+        {
+          "kind": "box",
+          "prompt": "My original sticker. Title: ______________________  Creator: ______________",
+          "height": 6
+        },
+        {
+          "kind": "lines",
+          "prompt": "My remix rule (how others may remix my sticker):",
+          "lines": 2
+        },
+        {
+          "kind": "box",
+          "prompt": "My remix of a classmate’s sticker (only after they said yes).",
+          "height": 6
+        },
+        {
+          "kind": "credit-line",
+          "prompt": "Write a TASL credit line for the sticker you remixed."
+        },
+        {
+          "kind": "lines",
+          "prompt": "Exit ticket: Before I remix someone’s work I should ___. Giving credit matters because ___.",
+          "lines": 3
+        }
+      ]
+    },
+    "discussionQuestions": [
+      "How would you feel if someone used your drawing and said they made it?",
+      "Why should you ask before remixing, even if you are making it better?",
+      "What is the difference between being inspired by someone and copying them?",
+      "Pictures online were made by someone. How could you find out whether you may use one?",
+      "Why is “no” an acceptable answer from a creator?"
+    ],
+    "rubric": [
+      {
+        "criterion": "Understands creators’ rights",
+        "workingTowards": "Says that the person who made a work is its creator.",
+        "at": "Explains that creators get a say in how their work is used.",
+        "above": "Explains the difference between inspiration and copying, with an example."
+      },
+      {
+        "criterion": "Asks permission and respects the answer",
+        "workingTowards": "Asks permission with a modelled phrase.",
+        "at": "Asks permission, follows the creator’s remix rule and accepts a no.",
+        "above": "Writes a clear remix rule for their own work and explains why they chose it."
+      },
+      {
+        "criterion": "Gives accurate credit",
+        "workingTowards": "Writes the creator’s name on a remix.",
+        "at": "Writes a credit line with all four TASL parts.",
+        "above": "Explains why each TASL part helps someone find and respect the original work."
+      }
+    ],
+    "stoppingPoint": "We stop after the in-class gallery walk and exit ticket. Nothing is uploaded, posted or shared outside the classroom.",
+    "safetyNote": "Students sign work with a first name or class alias only. Stickers stay in the classroom."
+  },
+  {
+    "number": 5,
+    "id": "patterns-in-motion",
+    "slug": "patterns-in-motion",
+    "title": "Patterns in Motion",
+    "minutes": 50,
+    "yearBand": "years-3-6",
+    "buildsOn": "choices-and-algorithms",
+    "summary": "Students follow and then design a frame-by-frame rule that moves a creature along a track, describe the number pattern, and build a paper flipbook.",
+    "learningIntention": "I can follow and design a step-by-step rule that makes a picture change from frame to frame, and describe the pattern it makes.",
+    "successCriteria": [
+      "I can follow a frame rule and draw the next frame correctly.",
+      "I can describe the number pattern my rule makes, such as “move 2 squares each frame”.",
+      "I can design my own rule with a repeat, and test it by drawing the frames."
+    ],
+    "keyIdea": "An animation is a sequence of still pictures called frames. Animators, and computers, often use rules like “move 2 squares right each frame” and repeat them. That rule is an algorithm, and it makes a pattern you can describe with numbers.",
+    "materials": [
+      "One printed student worksheet per student (Lesson 5 pages in this pack)",
+      "Small sticky notes or paper strips (six per student) for an optional flipbook",
+      "Pencils"
+    ],
+    "timings": [
+      {
+        "id": "hook",
+        "minutes": 5,
+        "title": "Hook: how do cartoons move?",
+        "teacherDoes": "Show the six example frames on the teacher page. Flick through them quickly, then slowly. Ask: “What is changing each time?”",
+        "studentsDo": "Describe what changes from frame to frame."
+      },
+      {
+        "id": "explain",
+        "minutes": 8,
+        "title": "Explicit teaching: frames, rules and repeats",
+        "teacherDoes": "Teach frame, sequence, rule and repeat. Write the example rule: “Start at square 1. Each frame, move 2 squares right.” Fill in a position table together.",
+        "studentsDo": "Predict the creature’s position in frames 4, 5 and 6."
+      },
+      {
+        "id": "follow",
+        "minutes": 12,
+        "title": "Follow the rule",
+        "teacherDoes": "Students complete the position table and draw the frames on the worksheet strip. Prompt: “What would frame 10 be? How do you know without drawing it?”",
+        "studentsDo": "Complete the table, draw the frames and describe the pattern."
+      },
+      {
+        "id": "design",
+        "minutes": 15,
+        "title": "Design your own rule",
+        "teacherDoes": "Students write a rule with a repeat (and, for Years 5–6, a branch such as “if it reaches the edge, turn around”). Partners test each other’s rules.",
+        "studentsDo": "Write a rule, draw six frames, then swap with a partner to check it."
+      },
+      {
+        "id": "exit",
+        "minutes": 10,
+        "title": "Flipbook share and exit ticket",
+        "teacherDoes": "Optional: students copy their frames onto sticky notes and flick them. Collect exit tickets.",
+        "studentsDo": "Share their flipbook with a partner and complete the exit ticket."
+      }
+    ],
+    "teacherScript": [
+      {
+        "cue": "Opening",
+        "say": "Cartoons don’t really move. They are lots of still pictures, called frames, shown very fast. Today we’ll make a creature move by following a rule."
+      },
+      {
+        "cue": "Rule",
+        "say": "Our rule is: start at square 1, and each frame move 2 squares right. So frame 1 is square 1, frame 2 is square 3, frame 3 is square 5. What comes next?"
+      },
+      {
+        "cue": "Pattern",
+        "say": "Look at the numbers: 1, 3, 5, 7. That’s a pattern. Can you find frame 10 without drawing all the frames in between?"
+      },
+      {
+        "cue": "Branching (Years 5–6)",
+        "say": "What happens when the creature reaches the edge? We can add a decision: if it reaches square 11, turn around and move left. That’s called branching."
+      },
+      {
+        "cue": "Connection",
+        "say": "Animation tools, like the one in MetaPet’s Expressions studio, use frame rules like this behind the scenes. Today we are being the computer."
+      }
+    ],
+    "differentiation": {
+      "support": [
+        "Use the rule “move 1 square right each frame”, and complete only frames 1 to 4.",
+        "Use a number line along the top of the frame strip to count squares."
+      ],
+      "extension": [
+        "Write a rule with two changes at once, such as “move 2 right and grow 1 size each frame”, and describe both patterns.",
+        "Add a branch: “if it reaches the edge, turn around”. Predict which frame it reaches the edge."
+      ],
+      "eald": {
+        "preteach": [
+          "frame",
+          "sequence",
+          "rule",
+          "repeat",
+          "pattern",
+          "predict"
+        ],
+        "sentenceStarters": [
+          "In each frame, the creature ___.",
+          "The pattern goes ___, ___, ___.",
+          "My rule is: start at ___, then each frame ___.",
+          "I predict frame ___ will be ___ because ___."
+        ]
+      }
+    },
+    "vocab": [
+      {
+        "word": "frame",
+        "meaning": "One still picture in an animation."
+      },
+      {
+        "word": "sequence",
+        "meaning": "The order things come in."
+      },
+      {
+        "word": "rule",
+        "meaning": "An instruction that says exactly what to do each time."
+      },
+      {
+        "word": "repeat",
+        "meaning": "Do the same step again (also called iteration)."
+      },
+      {
+        "word": "pattern",
+        "meaning": "Something that changes in a regular, predictable way."
+      },
+      {
+        "word": "branch",
+        "meaning": "A decision in a rule: if this happens, do that."
+      }
+    ],
+    "frameRule": {
+      "description": "Start at square 1. Each frame, move 2 squares right.",
+      "start": 1,
+      "step": 2,
+      "frames": 6,
+      "trackLength": 12
+    },
+    "worksheet": {
+      "title": "Lesson 5 worksheet — Patterns in motion",
+      "instructions": "Use the rule to complete the table and draw the frames. Then design your own rule.",
+      "tasks": [
+        {
+          "kind": "position-table",
+          "prompt": "Rule: Start at square 1. Each frame, move 2 squares right. Complete the table."
+        },
+        {
+          "kind": "track-frames",
+          "prompt": "Colour the square the creature is on in each frame.",
+          "count": 6
+        },
+        {
+          "kind": "lines",
+          "prompt": "Describe the pattern. If the track kept going, which square would the creature be on in frame 10? How do you know?",
+          "lines": 2
+        },
+        {
+          "kind": "lines",
+          "prompt": "My own rule (include a repeat, and a branch if you can):",
+          "lines": 3
+        },
+        {
+          "kind": "track-frames",
+          "prompt": "Use your rule: colour the creature’s square in each frame. Ask a partner to check.",
+          "count": 6
+        },
+        {
+          "kind": "lines",
+          "prompt": "Exit ticket: An animation is ___. My rule made the pattern ___.",
+          "lines": 2
+        }
+      ]
+    },
+    "discussionQuestions": [
+      "How is an animation like a sequence of steps in an algorithm?",
+      "How can you predict a far-away frame without drawing every frame?",
+      "What happens to the animation if one frame breaks the rule?",
+      "Why might an animator use a rule instead of drawing every frame from scratch?",
+      "Where else do you see repeating patterns in pictures or games?"
+    ],
+    "rubric": [
+      {
+        "criterion": "Follows a frame rule (sequence and iteration)",
+        "workingTowards": "Draws the first few frames with support.",
+        "at": "Completes the table and all six frames accurately.",
+        "above": "Predicts a distant frame and explains the method."
+      },
+      {
+        "criterion": "Describes the pattern",
+        "workingTowards": "Says that the creature moves each frame.",
+        "at": "Describes the number pattern, such as “add 2 each frame”.",
+        "above": "Describes two patterns at once, or connects the rule to a number sentence."
+      },
+      {
+        "criterion": "Designs and tests a rule",
+        "workingTowards": "Writes a rule that a partner cannot yet follow.",
+        "at": "Writes a clear rule with a repeat that a partner can follow.",
+        "above": "Adds a branch and tests it, fixing any frame that breaks the rule."
+      }
+    ],
+    "stoppingPoint": "We stop after the flipbook share and exit ticket. No devices or accounts are needed.",
+    "safetyNote": "This lesson runs on paper. Students do not need devices, accounts or the internet."
+  }
+]

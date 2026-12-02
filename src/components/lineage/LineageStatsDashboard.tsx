@@ -1,5 +1,6 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { CoatOfArms } from '@/lib/lineage';
 import { useState } from 'react';
 
@@ -64,7 +65,7 @@ export function LineageStatsDashboard({ coats }: LineageStatsProps) {
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {statsList.map((stat, idx) => (
         <div key={idx} className="bg-slate-800 rounded-lg border border-cyan-500/20 p-4 text-center hover:border-cyan-500/50 transition-colors">
-          <p className="text-2xl mb-2">{stat.icon}</p>
+          <p className="text-2xl mb-2"><VisualCue symbol={stat.icon} /></p>
           <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{stat.label}</p>
           <p className="text-lg font-bold text-cyan-300">{stat.value}</p>
           {stat.description && (
@@ -113,7 +114,7 @@ export function LineageStatsDashboard({ coats }: LineageStatsProps) {
   if (coats.length === 0) {
     return (
       <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg border border-cyan-500/30 p-8 text-center">
-        <p className="text-4xl mb-3">📊</p>
+        <p className="text-4xl mb-3"><VisualCue symbol="📊" /></p>
         <p className="text-gray-300 font-semibold mb-2">No Data Yet</p>
         <p className="text-gray-400 text-sm">Create some lineages to see statistics here</p>
       </div>
@@ -123,7 +124,7 @@ export function LineageStatsDashboard({ coats }: LineageStatsProps) {
   return (
     <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg border border-cyan-500/30 p-6">
       <h3 className="text-lg font-bold text-cyan-300 mb-4 flex items-center gap-2">
-        <span>📊</span> Lineage Statistics
+        <span><VisualCue symbol="📊" /></span> Lineage Statistics
       </h3>
 
       {/* Tabs */}
@@ -138,10 +139,10 @@ export function LineageStatsDashboard({ coats }: LineageStatsProps) {
                 : 'text-gray-400 hover:text-gray-300'
             }`}
           >
-            {tab === 'overview' && '📈'}
-            {tab === 'genetics' && '🧬'}
-            {tab === 'breeding' && '🧪'}
-            {tab === 'timeline' && '⏱️'}
+            {tab === 'overview' && <VisualCue symbol="📈" />}
+            {tab === 'genetics' && <VisualCue symbol="🧬" />}
+            {tab === 'breeding' && <VisualCue symbol="🧪" />}
+            {tab === 'timeline' && <VisualCue symbol="⏱️" />}
             {' '}{tab}
           </button>
         ))}
@@ -156,7 +157,7 @@ export function LineageStatsDashboard({ coats }: LineageStatsProps) {
       </div>
 
       <div className="mt-6 p-3 bg-cyan-500/10 rounded border border-cyan-500/30 text-xs text-gray-300">
-        💡 These statistics help you understand your lineage population and discover genetic patterns.
+        <VisualCue symbol="💡" /> These statistics help you understand your lineage population and discover genetic patterns.
       </div>
     </div>
   );

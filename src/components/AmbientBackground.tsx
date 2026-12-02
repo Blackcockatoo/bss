@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useStore } from '@/lib/store';
+import { getVitalsAverage } from '@/vitals';
 
 interface AmbientBackgroundProps {
   children: React.ReactNode;
@@ -17,17 +18,17 @@ export function AmbientBackground({ children, className = '' }: AmbientBackgroun
 
   // Calculate overall pet "wellness" to determine ambient color
   const moodData = useMemo(() => {
-    const avgVitals = (vitals.hunger + vitals.hygiene + vitals.mood + vitals.energy) / 4;
+    const avgVitals = getVitalsAverage(vitals);
 
     // Determine dominant mood based on vitals
     let dominantMood: 'happy' | 'neutral' | 'tired' | 'hungry' | 'sad' = 'neutral';
 
-    if (avgVitals >= 70) {
-      dominantMood = 'happy';
-    } else if (vitals.energy < 30) {
+    if (vitals.energy < 30) {
       dominantMood = 'tired';
-    } else if (vitals.hunger < 30) {
+    } else if (vitals.hunger >= 75) {
       dominantMood = 'hungry';
+    } else if (avgVitals >= 70) {
+      dominantMood = 'happy';
     } else if (avgVitals < 40) {
       dominantMood = 'sad';
     }

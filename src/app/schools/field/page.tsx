@@ -42,6 +42,13 @@ import {
 } from "@/lib/schools/topicalSequence";
 import { lessonAudienceLabel } from "@/lib/schools/lessonYearBands";
 import {
+  BEHIND_THE_PICTURE_PERIOD_NOTE,
+  BEHIND_THE_PICTURE_PRINT_PATH,
+  BEHIND_THE_PICTURE_SESSIONS,
+  BEHIND_THE_PICTURE_SUMMARY,
+  BEHIND_THE_PICTURE_TITLE,
+} from "@/lib/schools/behindThePicturePack";
+import {
   CANONICAL_SESSION_COUNT,
   FIRST_CANONICAL_SESSION,
 } from "@/lib/schools/canonicalSequence";
@@ -516,6 +523,49 @@ export default function FieldModePage() {
               Printable teacher guide
             </a>
           </div>
+        </section>
+
+        <section
+          aria-labelledby="behind-the-picture-heading"
+          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+          id="behind-the-picture"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-800">
+                Years 3–6 · Digital literacy · Printable
+              </p>
+              <h2
+                id="behind-the-picture-heading"
+                className="mt-1 text-2xl font-semibold text-slate-950"
+              >
+                {BEHIND_THE_PICTURE_TITLE}
+              </h2>
+            </div>
+            <a
+              href={BEHIND_THE_PICTURE_PRINT_PATH}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Open the {BEHIND_THE_PICTURE_TITLE} pack
+            </a>
+          </div>
+          <p className="max-w-3xl text-base leading-7 text-slate-700">
+            {BEHIND_THE_PICTURE_SUMMARY} {BEHIND_THE_PICTURE_PERIOD_NOTE}
+          </p>
+          <ol className="grid gap-2 text-sm text-slate-800 sm:grid-cols-2">
+            {BEHIND_THE_PICTURE_SESSIONS.map((session) => (
+              <li key={session.id} className="rounded-xl border border-slate-200 p-3">
+                <a
+                  href={`${BEHIND_THE_PICTURE_PRINT_PATH}#${session.slug}`}
+                  className="font-semibold text-emerald-900 underline"
+                >
+                  {session.number}. {session.title}
+                </a>
+                <p className="mt-1 leading-6 text-slate-700">{session.summary}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section

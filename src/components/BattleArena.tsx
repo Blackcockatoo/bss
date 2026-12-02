@@ -1,6 +1,9 @@
 'use client';
 
+import { VisualCue } from "@/components/VisualCue";
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { companionSignature } from "@/lib/moss60/living/creature";
+import { sampleMath, seedForMath } from "@/lib/moss60/living/core";
 import { useStore } from '@/lib/store';
 import { GeometryArcadeLauncher } from './living-genome/GeometryArcadeLauncher';
 import { LivingCompanion } from './living-genome/LivingScene';
@@ -10,6 +13,9 @@ import { Button } from './ui/button';
 import { Swords, ShieldHalf, ChevronLeft, Zap } from 'lucide-react';
 import {
   OPPONENTS,
+  MIRROR_WARDEN,
+  RELAY_MOVES,
+  WARDEN_ATTACKS,
   OPPONENT_LORE,
   OPPONENT_TYPES,
   TYPE_COLORS,
@@ -26,9 +32,17 @@ import {
   type StatusCondition,
 } from '@/lib/battle';
 
+import type { SceneCue } from "@/pet/alive/sceneCue";
 import type { PetMovementPreset } from './SriYantraPetEngine';
 
 type Phase = 'idle' | 'opponentSelect' | 'battling' | 'result';
+
+const battleExpressions: Record<(typeof RELAY_MOVES)[number]["name"], SceneCue> = {
+  Strike: { expression: "brave", description: "Your pet surges toward the Warden’s core." },
+  Guard: { expression: "focus", description: "Your pet braces beside you and gathers a charge." },
+  Shift: { expression: "blue-streak", description: "Your pet darts sideways." },
+  Sync: { expression: "resonance", description: "Your pet meets your timing with a paired pulse." },
+};
 
 const STATUS_COLORS: Record<StatusCondition, string> = {
   Phased:       'text-indigo-300 bg-indigo-900/50',
@@ -71,13 +85,15 @@ interface BattleArenaProps {
   onWin?: (opponent: string) => void;
   /** When provided, renders a "Return" affordance back to the caller (e.g. the Vimana map). */
   onExit?: () => void;
+  relay?: boolean;
 }
 
-export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
+export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps = {}) {
   const battle  = useStore(s => s.battle);
   const vitals  = useStore(s => s.vitals);
   const recordBattle = useStore(s => s.recordBattle);
 
+  const battleSeed = useRef<number | null>(null);
   const [phase, setPhase]           = useState<Phase>('idle');
   const [opponent, setOpponent]     = useState('');
   const [playerHp, setPlayerHp]     = useState(0);
@@ -102,10 +118,14 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
   const reduceMotion = useReducedMotion();
   const companionName = usePetRegistryStore(s => s.activeRecord?.name) ?? 'Your Pet';
   const turnLock = useRef(false);
+  const [cue, setCue] = useState<SceneCue | null>(null);
   const [movement, setMovement] = useState<PetMovementPreset>('shuffle');
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [damage, setDamage] = useState({ player: 0, opponent: 0 });
+  const [turn, setTurn] = useState(0);
+  const [syncReady, setSyncReady] = useState(false);
+  const incoming = relay ? WARDEN_ATTACKS[turn % WARDEN_ATTACKS.length] : undefined;
   const [selectedMove, setSelectedMove] = useState<number | null>(null);
   useEffect(() => () => { if (turnTimer.current) clearTimeout(turnTimer.current); if (reactionTimer.current) clearTimeout(reactionTimer.current); }, []);
   const chapter = getArenaChapter(battle.wins);
@@ -120,9 +140,11 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
   }, [battleLog]);
 
   function startBattle(opponentName: string) {
-    const pType = derivePlayerType(battle.energyShield);
-    const pStats = derivePlayerStats(vitals, battle.energyShield, battle.streak);
-    const oStats = getOpponentStats(opponentName, battle.wins);
+    const genome = useStore.getState().genome;
+    battleSeed.current = genome ? seedForMath(`${companionSignature(genome).seed}|${opponentName}|${battle.wins + battle.losses}`) : null;
+    const pType = relay ? 'Echo' : derivePlayerType(battle.energyShield);
+    const pStats = relay ? { maxHp: 80, attack: 15, defense: 20, speed: 10 } : derivePlayerStats(vitals, battle.energyShield, battle.streak);
+    const oStats = relay ? { maxHp: 115, attack: 12, defense: 16, speed: 12, type: "Prism" as const } : getOpponentStats(opponentName, battle.wins);
 
     if (turnTimer.current) clearTimeout(turnTimer.current);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
@@ -130,6 +152,9 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
     setMovement("shuffle");
     setResolving(false);
     setSelectedMove(null);
+    setCue(relay ? { expression: "ready", description: "Your pet takes its place beside you." } : null);
+    setTurn(0);
+    setSyncReady(false);
     setOpponent(opponentName);
     setPlayerType(pType);
     setOpponentType(oStats.type);
@@ -145,7 +170,7 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
     setOpponentSpd(oStats.speed);
     setPlayerStatus(null);
     setOpponentStatus(null);
-    setPlayerMoves(getPlayerMoves(pType));
+    setPlayerMoves(relay ? RELAY_MOVES.map(({ name, power }) => ({ name, power, type: pType, accuracy: 100, pp: 1 })) : getPlayerMoves(pType));
     setOpponentMoves(getOpponentMoveset(opponentName));
     const lore = OPPONENT_LORE[opponentName];
     setBattleLog([
@@ -161,29 +186,39 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
 
     const chosenMove = playerMoves[moveIndex];
     if (!chosenMove || chosenMove.pp <= 0) return;
+    const relayAction = relay ? RELAY_MOVES[moveIndex]?.name : undefined;
+    if (relayAction === 'Sync' && !syncReady) return;
+    const repeatedStrike = relayAction === 'Strike' && selectedMove === moveIndex;
     turnLock.current = true;
     setSelectedMove(moveIndex);
 
     // Decrement player PP
-    const updatedMoves = playerMoves.map((m, i) =>
-      i === moveIndex ? { ...m, pp: m.pp - 1 } : m,
-    );
-    setPlayerMoves(updatedMoves);
+    if (!relay) {
+      const updatedMoves = playerMoves.map((m, i) =>
+        i === moveIndex ? { ...m, pp: m.pp - 1 } : m,
+      );
+      setPlayerMoves(updatedMoves);
+    }
 
+    const seed = battleSeed.current;
+    let draw = turn * 12;
+    const random = seed === null ? Math.random : () => sampleMath(seed, draw++);
     // Opponent picks a random move with PP > 0
     const availableOpp = opponentMoves.filter(m => m.pp > 0);
-    const oppMove = availableOpp.length > 0
-      ? availableOpp[Math.floor(Math.random() * availableOpp.length)]
-      : opponentMoves[0]; // fallback (struggle)
+    const oppMove = incoming ?? (availableOpp.length > 0
+      ? availableOpp[Math.floor(random() * availableOpp.length)]
+      : opponentMoves[0]); // fallback (struggle)
 
     // Decrement opponent PP
-    setOpponentMoves(prev =>
+    if (!relay) setOpponentMoves(prev =>
       prev.map(m => m.name === oppMove.name ? { ...m, pp: Math.max(0, m.pp - 1) } : m),
     );
 
     setResolving(true);
+    if (relayAction) setCue({ ...battleExpressions[relayAction] });
 
     const outcome = executeTurn({
+      random,
       playerName: companionName,
       playerHp,
       playerAtk,
@@ -191,7 +226,8 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
       playerSpd,
       playerType,
       playerStatus,
-      playerMove: chosenMove,
+      playerMove: repeatedStrike ? { ...chosenMove, power: 10 } : chosenMove,
+      relayAction,
       opponentName: opponent,
       opponentHp,
       opponentAtk,
@@ -221,7 +257,9 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
     }
     // The existing engine resolves once. Presentation never computes outcomes.
     const completeTurn = () => {
-      setBattleLog(prev => [...prev, '─────────', ...outcome.messages]);
+      setBattleLog(prev => [...prev, '─────────', ...(repeatedStrike ? ['The Warden mirrored your repeated Strike.'] : []), ...outcome.messages]);
+      setTurn(previous => previous + 1);
+      if (relayAction === 'Guard' || relayAction === 'Sync') setSyncReady(relayAction === 'Guard');
       setPlayerHp(outcome.playerHpAfter);
       setOpponentHp(outcome.opponentHpAfter);
       setPlayerStatus(outcome.playerStatusAfter);
@@ -232,9 +270,17 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
         setResultMsg(won
           ? `Victory! ${opponent} yielded to your resonance!`
           : `Defeated! ${opponent} was too strong — rest and return.`);
+        if (relay) setCue(won
+          ? { expression: "high-five", description: "Your pet turns back to you for a victory high five." }
+          : { expression: "peace", description: "Your pet shakes it off and stays beside you." });
         setPhase('result');
       }
 
+      if (relay && !outcome.battleOver) {
+        if (relayAction === "Guard") setCue({ expression: "shimmer", description: "Your pet’s aura brightens. Sync is ready." });
+        else if (relayAction === "Shift" && oppMove.name === "Mirror Beam") setCue({ expression: "cheer", description: "Your pet glances back. You both cleared the beam." });
+        else if (outcome.playerHpAfter < playerHp) setCue({ expression: "wobbly", description: "Your pet recoils, then finds its balance." });
+      }
       if (reactionTimer.current) clearTimeout(reactionTimer.current);
       setMovement(outcome.battleOver ? (outcome.winner === 'player' ? 'dance' : 'lotus') : 'shuffle');
       turnLock.current = false;
@@ -242,7 +288,16 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
     };
     if (reduceMotion) completeTurn();
     else turnTimer.current = setTimeout(completeTurn, 650);
-  }, [phase, reduceMotion, companionName, playerMoves, opponentMoves, playerHp, playerAtk, playerDef, playerSpd, playerType, playerStatus, opponent, opponentHp, opponentAtk, opponentDef, opponentSpd, opponentType, opponentStatus, recordBattle, onWin]);
+  }, [phase, reduceMotion, companionName, playerMoves, opponentMoves, playerHp, playerAtk, playerDef, playerSpd, playerType, playerStatus, opponent, opponentHp, opponentAtk, opponentDef, opponentSpd, opponentType, opponentStatus, recordBattle, onWin, relay, syncReady, incoming, selectedMove, turn]);
+
+  if (relay && phase === 'idle') {
+    return <div className="living-world space-y-3">
+      <h3 className="text-lg font-bold text-white">Mirror Warden</h3>
+      <p className="text-sm text-slate-200">Read the Warden’s signal, then choose your move.</p>
+      <Button onClick={() => startBattle(MIRROR_WARDEN)}>Challenge the Warden</Button>
+      <Button variant="ghost" onClick={onExit}>Return to cockpit</Button>
+    </div>;
+  }
 
   // ── Idle ──────────────────────────────────────────────────────────────────
   if (phase === 'idle') {
@@ -368,13 +423,17 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
         </div>
 
         </div>
-        <div className="living-arena" data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0} style={{ backgroundImage: `radial-gradient(ellipse at 75% 55%, ${TYPE_COLORS[opponentType]}22, transparent 65%)` }}>
-          <LivingCompanion geometry movement={reduceMotion ? "idle" : movement} />
+        <div className={relay ? "living-arena relay-arena" : "living-arena"} data-warning={incoming?.name === "Mirror Beam" && !resolving} data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0} style={relay ? undefined : { backgroundImage: `radial-gradient(ellipse at 75% 55%, ${TYPE_COLORS[opponentType]}22, transparent 65%)` }}>
+          <LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} />
           {resolving && <div className="living-damage" aria-hidden="true"><span>{damage.player > 0 ? `−${damage.player} HP` : ''}</span><span>{damage.opponent > 0 ? `−${damage.opponent} HP` : ''}</span></div>}
           <figure className="living-rival" aria-label={`${opponent} ${opponentType} signal`}>
             <svg viewBox="0 0 160 160" role="img" aria-label={`${opponentType} opponent sigil`}>
               <ellipse cx="80" cy="137" rx="55" ry="9" fill={TYPE_COLORS[opponentType]} opacity=".15" />
-              <path d="M80 12L130 42L145 95L112 128H48L15 95L30 42Z" fill={`${TYPE_COLORS[opponentType]}22`} stroke={TYPE_COLORS[opponentType]} strokeWidth="2" />
+              {relay && <g fill="#111a31" stroke="#d1ad66">
+                <path d="M44 41L24 55L16 127L36 92Z M116 41L136 55L144 127L124 92Z" />
+                <path d="M80 8L113 47L99 103L80 132L61 103L47 47Z" />
+              </g>}
+              {!relay && <path d="M80 12L130 42L145 95L112 128H48L15 95L30 42Z" fill={`${TYPE_COLORS[opponentType]}22`} stroke={TYPE_COLORS[opponentType]} strokeWidth="2" />}
               <path d="M80 30L110 80L80 120L50 80Z" fill={`${TYPE_COLORS[opponentType]}55`} stroke={TYPE_COLORS[opponentType]} />
               <circle cx="80" cy="78" r="16" fill={TYPE_COLORS[opponentType]} />
               <path d="M64 77H96M80 62V94" stroke="#fff" strokeWidth="2" />
@@ -382,6 +441,14 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
             <figcaption>{opponent}</figcaption>
           </figure>
         </div>
+        {incoming && !resolving && <p role="status" className="rounded-lg border border-rose-300/50 bg-rose-950/70 px-3 py-2 font-semibold text-rose-100">{incoming.name === 'Mirror Beam' ? 'Beam incoming · Shift to evade' : 'Wide pulse incoming · Guard to charge Sync'}</p>}
+        {relay && !resolving && <p className="text-sm text-slate-200">
+          Attack {turn % WARDEN_ATTACKS.length + 1} of {WARDEN_ATTACKS.length} in the repeating pattern: {WARDEN_ATTACKS.map(attack => attack.name).join(" → ")}.
+        </p>}
+        {relay && <p role="status" className="text-sm text-cyan-100">{cue?.description}</p>}
+        {relay && !resolving && <Button variant="ghost" onClick={() => setCue(incoming?.name === "Mirror Beam"
+          ? { expression: "focus", description: "Your pet tracks the narrow beam. Shift can clear its path." }
+          : { expression: "ready", description: "Your pet braces for the wide pulse. Guard can charge Sync." })}>Read the Warden together</Button>}
         <p className="text-xs text-slate-300" aria-live="polite">{battleLog.filter(line => line !== '─────────').slice(-1)[0]}</p>
         <details><summary>Battle history &amp; type guide</summary>
           <p className="text-xs text-slate-300 pb-2">Type affects damage. Move uses (PP) are spent once per turn. Status effects and effectiveness appear in the history.</p>
@@ -407,13 +474,14 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
               aria-pressed={selectedMove === i}
               title={move.pp <= 0 ? "No uses remaining" : `${move.accuracy}% accuracy`}
               onClick={() => handleMoveSelect(i)}
-              disabled={resolving || move.pp <= 0}
+              disabled={resolving || move.pp <= 0 || (relay && move.name === 'Sync' && !syncReady)}
               className="living-move rounded-xl border border-slate-700 bg-slate-900/60 p-3 text-left hover:bg-slate-800/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-semibold text-white">{move.name}</span>
                 <Zap className="w-3 h-3 shrink-0" style={{ color: TYPE_COLORS[move.type] }} />
               </div>
+              {relay ? <p className="text-xs text-slate-300">{RELAY_MOVES[i]?.description}</p> : <>
               <div className="flex items-center gap-2">
                 <span
                   className="text-xs px-1.5 py-0.5 rounded font-bold"
@@ -424,14 +492,14 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
                 <span className="text-xs text-zinc-300">{move.power} power · {getTypeEffectiveness(move.type, opponentType)}×</span>
                 <span className="text-xs text-zinc-300 ml-auto">PP {move.pp}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-300">{move.pp <= 0 ? 'No uses remaining' : `${move.accuracy}% accuracy${move.statusEffect ? ` · ${Math.round((move.statusChance ?? 0) * 100)}% ${move.statusEffect}` : ''}`}</p>
+              <p className="mt-2 text-xs text-slate-300">{move.pp <= 0 ? 'No uses remaining' : `${move.accuracy}% accuracy${move.statusEffect ? ` · ${Math.round((move.statusChance ?? 0) * 100)}% ${move.statusEffect}` : ''}`}</p></>}
             </button>
           ))}
         </div>
 
         <button
           disabled={resolving}
-          onClick={() => setPhase('idle')}
+          onClick={() => relay ? onExit?.() : setPhase('idle')}
           className="text-xs text-zinc-400 hover:text-zinc-400 transition-colors w-full text-center"
         >
           Forfeit
@@ -444,26 +512,28 @@ export function BattleArena({ onWin, onExit }: BattleArenaProps = {}) {
   return (
     <div ref={sceneRef} className="living-world space-y-4 text-center py-4">
       <div className={`text-2xl font-bold ${resultMsg.startsWith('Victory') ? 'text-emerald-300' : 'text-rose-300'}`}>
-        {resultMsg.startsWith('Victory') ? '🏆 Victory!' : '💀 Defeated'}
+        {resultMsg.startsWith('Victory') ? <><VisualCue symbol="🏆" /> Victory!</> : <><VisualCue symbol="💀" /> Defeated</>}
       </div>
-      <div className="living-arena"><LivingCompanion geometry movement={reduceMotion ? "idle" : movement} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
+      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
       <p className="text-sm text-zinc-400" role="status">{resultMsg}</p>
-      <GeometryArcadeLauncher scene={sceneRef} />
+      {relay && <p className="text-sm text-cyan-100" role="status">{cue?.description}</p>}
+      {relay && resultMsg.startsWith("Victory") && <Button variant="ghost" onClick={() => setCue({
+        expression: "high-five", description: "Your pet gives you another victory high five.",
+      })}>Victory high five</Button>}
+      {!relay && <GeometryArcadeLauncher scene={sceneRef} />}
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Button onClick={() => startBattle(opponent)} variant="outline" className="gap-2">
           <Swords className="w-4 h-4" />
           Rematch
         </Button>
-        <Button onClick={() => setPhase('opponentSelect')} className="gap-2">
-          New Opponent
-        </Button>
+        {!relay && <Button onClick={() => setPhase('opponentSelect')} className="gap-2">New Opponent</Button>}
       </div>
-      <button
+      {!relay && <button
         onClick={() => setPhase('idle')}
         className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors block mx-auto"
       >
         Back to Arena
-      </button>
+      </button>}
       {onExit && (
         <button
           onClick={onExit}
