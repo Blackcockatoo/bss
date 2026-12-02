@@ -304,14 +304,27 @@ describe("proxy school profile boundary", () => {
     await expect(apiResponse.json()).resolves.toEqual({ error: "not_found" });
   });
 
-  it("keeps approved school and teacher routes available", async () => {
+  it("redirects the older /teachers and /teach hub to the school overview", async () => {
+    const { proxy } = await loadProxy("schools");
+    for (const pathname of [
+      "/teachers",
+      "/teachers/lessons/meet-your-metapet",
+      "/teach",
+      "/teach/pilot",
+    ]) {
+      const response = proxy(new NextRequest(`https://example.com${pathname}`));
+      expect(response.headers.get("location"), pathname).toBe(
+        "https://example.com/schools",
+      );
+    }
+  });
+
+  it("keeps approved school routes available", async () => {
     const { proxy } = await loadProxy("schools");
     for (const pathname of [
       "/schools",
       "/schools/field",
       "/school-game",
-      "/teachers",
-      "/teachers/lessons/meet-your-metapet",
       "/schools/docs/privacy-policy",
       "/legal/privacy",
       "/manifest.webmanifest",

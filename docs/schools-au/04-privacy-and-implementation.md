@@ -3,7 +3,7 @@
 
 **Audience:** ICT coordinators, digital learning leaders, assistant principals, principals
 
-This note keeps the classroom-facing language simple while giving leadership and ICT teams enough detail to approve a low-friction pilot.
+This note keeps the classroom-facing language simple while giving leadership and ICT teams enough detail to approve classroom use.
 
 ---
 
@@ -73,9 +73,9 @@ For family communication and leadership approval, the simplest points are:
 
 ---
 
-## Local Pilot Checklist
+## Local Setup Checklist
 
-Use this checklist before a pilot:
+Use this checklist before first classroom use:
 
 1. Confirm the devices to be used for the sequence.
 2. Confirm the preferred delivery format: individual or pairs.

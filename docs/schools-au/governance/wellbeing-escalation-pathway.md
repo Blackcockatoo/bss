@@ -16,7 +16,7 @@ Use this pathway if a student response during a `MetaPet School` session suggest
 1. Follow the school's existing wellbeing and safeguarding procedures.
 2. Notify the nominated staff member for wellbeing or child safety.
 3. Contact family according to school policy when required.
-4. Review whether the class or individual should continue with the pilot.
+4. Review whether the class or individual should continue with the lessons.
 
 ## Product rule
 

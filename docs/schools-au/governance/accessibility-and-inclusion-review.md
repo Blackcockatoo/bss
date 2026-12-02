@@ -2,7 +2,7 @@
 
 ## Current inclusion posture
 
-The pilot version is designed for short supervised sessions with plain language, low setup overhead, and multiple participation options.
+This version is designed for short supervised sessions with plain language, low setup overhead, and multiple participation options.
 
 ## Inclusion checks
 
@@ -19,6 +19,6 @@ The pilot version is designed for short supervised sessions with plain language,
 - Review wording for cognitive load and age-appropriate clarity
 - Test on classroom devices with common browser settings
 
-## Pilot note
+## Note for teachers
 
-Teachers should record any accessibility or inclusion barriers in the implementation fidelity notes so the pilot can be improved before broader adoption.
+Teachers should record any accessibility or inclusion barriers in the implementation fidelity notes so MetaPet School can be improved.
