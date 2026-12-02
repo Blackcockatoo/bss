@@ -299,19 +299,19 @@ export default function ClientBody({
         {(effectiveSchoolsMode || teacherWorkspace) && !fieldSurfaceActive ? (
           <a
             href="mailto:bluesssnakestudio@gmail.com?subject=MetaPet%20School%20enquiry"
-            className="mb-4 inline-block text-xs text-slate-400 underline hover:text-slate-300"
+            className="mb-4 inline-block text-xs text-slate-600 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-300"
           >
             School enquiry
           </a>
         ) : null}
         <nav
           aria-label="Legal"
-          className="mb-2 flex items-center justify-center gap-4 text-xs text-slate-400"
+          className="mb-2 flex items-center justify-center gap-4 text-xs text-slate-600 dark:text-slate-400"
         >
-          <Link href="/legal/privacy" className="underline hover:text-slate-300">
+          <Link href="/legal/privacy" className="underline hover:text-slate-900 dark:hover:text-slate-300">
             Privacy
           </Link>
-          <Link href="/legal/terms" className="underline hover:text-slate-300">
+          <Link href="/legal/terms" className="underline hover:text-slate-900 dark:hover:text-slate-300">
             Terms
           </Link>
         </nav>

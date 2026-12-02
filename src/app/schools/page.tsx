@@ -64,8 +64,11 @@ export default function SchoolsPage() {
   enforceChildSafeServerRoute("/schools");
   const docsBySlug = new Map(schoolPackageDocs.map((doc) => [doc.slug, doc]));
 
+  // `dark` scopes the dark colour tokens to this page, which is written in
+  // light-on-dark colours. Without it the school-only build (light
+  // `schools-theme` on the root) shows white text on a near-white page.
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="dark min-h-screen bg-background text-foreground">
       {/*
         Hero. One action, and nothing above the fold that asks a visitor to
         decode a business model before starting. The zero is in the button

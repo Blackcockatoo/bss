@@ -10,6 +10,10 @@ export default function SchoolsParentPage() {
   enforceChildSafeServerRoute("/schools/parents");
 
   return (
+    // This page is written in light-on-dark colours. The `dark` class scopes
+    // the dark colour tokens to it, so it stays readable in the school-only
+    // build, where the root element carries the light `schools-theme`.
+    <div className="dark min-h-screen bg-background text-foreground">
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12">
       <div className="space-y-3">
         <p className="text-xs uppercase tracking-[0.35em] text-emerald-300">
@@ -127,5 +131,6 @@ export default function SchoolsParentPage() {
         </a>
       </div>
     </main>
+    </div>
   );
 }
