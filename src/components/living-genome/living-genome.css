@@ -9,8 +9,6 @@
 .living-companion-form{width:520px;height:520px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.4);pointer-events:none}
 .living-companion figcaption{position:absolute;bottom:8px;font-size:13px;color:#cffafe}
 .living-rival{display:grid;place-items:center;gap:8px;min-width:0;text-align:center;padding:16px}
-.living-rival svg{width:100%;max-width:150px;height:150px;filter:drop-shadow(0 12px 18px #0008)}
-.living-rival span{font-size:13px}
 .living-arena .living-companion{--direction:1;--recoil:0px;--impact-opacity:1}
 .living-arena .living-rival{--direction:-1;--recoil:0px;--impact-opacity:1}
 .living-arena[data-player-damaged=true] .living-companion,.living-arena[data-opponent-damaged=true] .living-rival{--recoil:8px;--impact-opacity:.65}
@@ -30,7 +28,7 @@
 @keyframes living-first{15%{transform:translateX(calc(var(--direction) * -6px))}30%{transform:translateX(calc(var(--direction) * 18px))}45%{transform:none}75%{transform:translateX(calc(var(--direction) * var(--recoil) * -1));opacity:var(--impact-opacity)}100%{transform:none}}
 @keyframes living-second{30%{transform:translateX(calc(var(--direction) * var(--recoil) * -1));opacity:var(--impact-opacity)}45%{transform:none;opacity:1}60%{transform:translateX(calc(var(--direction) * -6px))}75%{transform:translateX(calc(var(--direction) * 18px))}100%{transform:none}}
 @keyframes living-depart{40%{transform:translateY(4px)}100%{transform:translateY(-10px)}}
-@media(max-width:480px){.living-arena{min-height:220px}.living-companion{height:210px}.living-companion-form{transform:translate(-50%,-50%) scale(.3)}.living-hangar{grid-template-columns:1fr 1fr}.living-hangar .living-companion{height:170px}.living-rival svg{height:110px}.living-world{font-size:14px}}
+@media(max-width:480px){.living-arena{min-height:220px}.living-companion{height:210px}.living-companion-form{transform:translate(-50%,-50%) scale(.3)}.living-hangar{grid-template-columns:1fr 1fr}.living-hangar .living-companion{height:170px}.living-world{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.living-world *, .living-world *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .living-move>div{flex-wrap:wrap}
 /* Lineage and registry share the arena's quiet cyan/gold materials. */
@@ -92,7 +90,6 @@
   .living-arena{min-height:185px}
   .living-companion{height:180px}
   .living-companion-form{transform:translate(-50%,-50%) scale(.28)}
-  .living-rival svg{height:100px}
   .living-vessel{max-height:140px}
   .registry-dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
 }
@@ -116,12 +113,93 @@
   border: 5px solid #334158;
   box-shadow: inset 0 0 0 1px #ede2ac70, inset 0 0 40px #020617aa;
 }
-.living-arena.relay-arena {
-  background: linear-gradient(0deg,#020617ee,#02061722), url('/metapet-scenes/relay.webp') center / cover, #071329;
-}
 .relay-arena[data-warning=true] .living-rival { background: radial-gradient(ellipse at 50% 85%, #f43f5e66, transparent 45%); }
 .living-arena[data-celebrate=true] .living-companion { animation: relay-celebrate .8s ease-out both; }
 @keyframes relay-celebrate {
   30% { transform: translateY(-14px) rotate(-5deg); filter: drop-shadow(0 0 16px #67e8f9); }
   65% { transform: translateY(-8px) rotate(4deg); }
+}
+
+.living-arena.battle-scene {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 16 / 9;
+  min-height: clamp(190px, 28vw, 270px);
+  border-color: #78a6ce64;
+  background:
+    linear-gradient(180deg, #02061722 0%, #02061710 41%, #020617b3 100%),
+    url('/metapet-scenes/battle/consciousness-arena.webp') center / cover,
+    #071329;
+}
+
+.living-arena.battle-scene.relay-arena {
+  border-color: #d1ad6673;
+  background:
+    linear-gradient(180deg, #02061722 0%, #02061710 41%, #020617b3 100%),
+    url('/metapet-scenes/battle/mirror-chamber.webp') center / cover,
+    #071329;
+}
+
+.battle-scene::before { display: none; }
+
+.battle-scene-copy {
+  min-width: 0;
+  margin: 0 clamp(8px, 2.6vw, 24px);
+  padding: clamp(10px, 2vw, 20px);
+  border: 1px solid #a4ccf24a;
+  border-radius: 16px;
+  background: #061024dc;
+}
+
+.battle-stage-portrait {
+  display: block;
+  width: min(100%, clamp(136px, 29vw, 248px));
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px #020617c9);
+}
+
+.battle-scene .living-rival {
+  margin: 0;
+  padding: 8px;
+}
+
+/* Let the arena replace the geometry renderer's standalone backdrop. */
+.battle-scene [data-geometry-sprite] svg > rect[fill$="-bg)"] {
+  fill: none;
+}
+
+.battle-scene .living-companion-form:not(.living-geometry-form) {
+  mask-image: radial-gradient(ellipse at center, #000 38%, transparent 70%);
+}
+
+.battle-scene .living-companion,
+.battle-scene .living-rival {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.battle-scene .living-rival .battle-stage-portrait {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: min(90%, 248px);
+  max-height: 78%;
+  transform: translate(-50%, -50%);
+}
+
+.battle-scene :is(.living-rival, .living-companion) figcaption {
+  position: absolute;
+  inset: auto 6px 8px;
+  width: fit-content;
+  margin-inline: auto;
+  max-width: calc(100% - 12px);
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: #ecfeff;
+  background: #020617e0;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
