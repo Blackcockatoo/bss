@@ -32,7 +32,7 @@ export default function SchoolGamePage() {
   enforceChildSafeServerRoute("/school-game");
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="dark min-h-screen bg-background text-foreground">
       <TeacherOnboarding />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12 md:gap-10 md:py-16">
         <header className="rounded-3xl border border-amber-300/20 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 shadow-[0_0_0_1px_rgba(251,191,36,0.05)] md:p-8">

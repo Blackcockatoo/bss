@@ -355,7 +355,7 @@ export default function SchoolsPage() {
                         </Link>
                         <a
                           aria-label={`Download ${doc.title}`}
-                          className="text-sm text-slate-500 hover:text-slate-300"
+                          className="text-sm text-slate-400 hover:text-slate-300"
                           download
                           href={doc.href}
                         >
@@ -446,7 +446,7 @@ export default function SchoolsPage() {
                         </Link>
                         <a
                           aria-label={`Download ${doc.title}`}
-                          className="text-sm text-slate-500 hover:text-slate-300"
+                          className="text-sm text-slate-400 hover:text-slate-300"
                           download
                           href={doc.href}
                         >
