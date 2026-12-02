@@ -1,5 +1,6 @@
 'use client';
 
+import Image from "next/image";
 import { VisualCue } from "@/components/VisualCue";
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { companionSignature } from "@/lib/moss60/living/creature";
@@ -62,7 +63,12 @@ function TypeBadge({ type }: { type: ConsciousnessType }) {
   );
 }
 
-function HpBar({ hp, maxHp, color }: { hp: number; maxHp: number; color: string }) {
+function BattlePortrait({ name, className }: { name: string; className: string }) {
+  const slug = name.toLowerCase().replaceAll(" ", "-");
+  return <Image unoptimized src={`/metapet-scenes/battle/${slug}.webp`} alt="" width={320} height={320} className={className} />;
+}
+
+function HpBar({ hp, maxHp }: { hp: number; maxHp: number }) {
   const pct = maxHp > 0 ? Math.min(100, Math.max(0, (hp / maxHp) * 100)) : 0;
   const barColor = pct > 50 ? '#34d399' : pct > 25 ? '#fbbf24' : '#f87171';
   return (
@@ -292,9 +298,14 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
 
   if (relay && phase === 'idle') {
     return <div className="living-world space-y-3">
-      <h3 className="text-lg font-bold text-white">Mirror Warden</h3>
-      <p className="text-sm text-slate-200">Read the Warden’s signal, then choose your move.</p>
-      <Button onClick={() => startBattle(MIRROR_WARDEN)}>Challenge the Warden</Button>
+      <div className="living-arena battle-scene relay-arena">
+        <div className="battle-scene-copy space-y-2">
+          <h3 className="text-lg font-bold text-white">Mirror Warden</h3>
+          <p className="text-sm text-slate-200">Read the Warden’s signal, then choose your move.</p>
+          <Button className="h-auto whitespace-normal" onClick={() => startBattle(MIRROR_WARDEN)}>Challenge the Warden</Button>
+        </div>
+        <BattlePortrait name={MIRROR_WARDEN} className="battle-stage-portrait mx-auto" />
+      </div>
       <Button variant="ghost" onClick={onExit}>Return to cockpit</Button>
     </div>;
   }
@@ -328,7 +339,15 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
           </div>
         </div>
 
-        <div className="living-arena"><LivingCompanion geometry movement="wave" /><div className="p-4 text-sm text-cyan-100"><p className="text-xs uppercase tracking-widest text-cyan-300 mb-2">Living Genome</p>Challenge. Adapt. Return stronger.</div></div>
+        <div className="living-arena battle-scene">
+          <LivingCompanion geometry movement="wave" />
+          <div className="battle-scene-copy">
+            <Button onClick={() => setPhase('opponentSelect')} className="h-auto gap-2 whitespace-normal">
+              <Swords aria-hidden="true" className="size-4 shrink-0" />
+              Enter Arena
+            </Button>
+          </div>
+        </div>
         <GeometryArcadeLauncher scene={sceneRef} />
         <div className="rounded-2xl border border-slate-700 bg-slate-900/60 p-4 space-y-3">
           <div className="flex items-center gap-3">
@@ -340,10 +359,6 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
               <p className="text-xs text-zinc-400">Your type this battle: <TypeBadge type={pType} /></p>
             </div>
           </div>
-          <Button onClick={() => setPhase('opponentSelect')} className="w-full gap-2">
-            <Swords className="w-4 h-4" />
-            Enter Arena
-          </Button>
         </div>
       </div>
     );
@@ -354,12 +369,12 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
     return (
       <div className="living-world space-y-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => setPhase('idle')} aria-label="Back to arena" className="text-zinc-400 hover:text-white transition-colors">
+          <button onClick={() => setPhase('idle')} aria-label="Back to arena" className="inline-flex min-w-11 items-center justify-center rounded-lg text-zinc-400 hover:text-white transition-colors">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <h2 className="text-lg font-bold text-white">Choose Your Opponent</h2>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {OPPONENTS.map(name => {
             const t = OPPONENT_TYPES[name] ?? 'Echo';
             const lore = OPPONENT_LORE[name];
@@ -367,15 +382,18 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
               <button
                 key={name}
                 onClick={() => startBattle(name)}
-                className="rounded-xl border border-slate-700 bg-slate-900/60 p-3 text-left hover:border-slate-500 hover:bg-slate-800/60 transition-all"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 text-left transition-colors hover:border-cyan-300/70"
               >
-                <p className="text-sm font-semibold text-white mb-1">{name}</p>
-                <TypeBadge type={t} />
-                {lore && (
-                  <p className="text-xs text-zinc-400 mt-2 leading-snug">
-                    <span className="text-zinc-300">{lore.title}:</span> {lore.legend}
-                  </p>
-                )}
+                <div className="w-full overflow-hidden border-b border-slate-700/60" style={{ background: `radial-gradient(ellipse at center, ${TYPE_COLORS[t]}32, transparent 78%)` }}>
+                  <BattlePortrait name={name} className="mx-auto aspect-square w-full max-w-40 object-contain p-2 motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+                </div>
+                <div className="w-full space-y-1.5 p-3">
+                  <p className="break-words text-sm font-semibold text-white">{name}</p>
+                  <TypeBadge type={t} />
+                  {lore && <p className="text-xs leading-snug text-slate-300">
+                    <strong className="font-medium text-slate-100">{lore.title}.</strong> {lore.legend}
+                  </p>}
+                </div>
               </button>
             );
           })}
@@ -403,7 +421,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
               </span>
             )}
           </div>
-          <HpBar hp={opponentHp} maxHp={opponentMaxHp} color="#f87171" />
+          <HpBar hp={opponentHp} maxHp={opponentMaxHp} />
         </div>
 
         {/* Player row */}
@@ -419,25 +437,15 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
               </span>
             )}
           </div>
-          <HpBar hp={playerHp} maxHp={playerMaxHp} color="#34d399" />
+          <HpBar hp={playerHp} maxHp={playerMaxHp} />
         </div>
 
         </div>
-        <div className={relay ? "living-arena relay-arena" : "living-arena"} data-warning={incoming?.name === "Mirror Beam" && !resolving} data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0} style={relay ? undefined : { backgroundImage: `radial-gradient(ellipse at 75% 55%, ${TYPE_COLORS[opponentType]}22, transparent 65%)` }}>
+        <div className={relay ? "living-arena battle-scene relay-arena" : "living-arena battle-scene"} data-warning={incoming?.name === "Mirror Beam" && !resolving} data-resolving={resolving} data-player-first={playerSpd >= opponentSpd} data-player-damaged={damage.player > 0} data-opponent-damaged={damage.opponent > 0}>
           <LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} />
           {resolving && <div className="living-damage" aria-hidden="true"><span>{damage.player > 0 ? `−${damage.player} HP` : ''}</span><span>{damage.opponent > 0 ? `−${damage.opponent} HP` : ''}</span></div>}
           <figure className="living-rival" aria-label={`${opponent} ${opponentType} signal`}>
-            <svg viewBox="0 0 160 160" role="img" aria-label={`${opponentType} opponent sigil`}>
-              <ellipse cx="80" cy="137" rx="55" ry="9" fill={TYPE_COLORS[opponentType]} opacity=".15" />
-              {relay && <g fill="#111a31" stroke="#d1ad66">
-                <path d="M44 41L24 55L16 127L36 92Z M116 41L136 55L144 127L124 92Z" />
-                <path d="M80 8L113 47L99 103L80 132L61 103L47 47Z" />
-              </g>}
-              {!relay && <path d="M80 12L130 42L145 95L112 128H48L15 95L30 42Z" fill={`${TYPE_COLORS[opponentType]}22`} stroke={TYPE_COLORS[opponentType]} strokeWidth="2" />}
-              <path d="M80 30L110 80L80 120L50 80Z" fill={`${TYPE_COLORS[opponentType]}55`} stroke={TYPE_COLORS[opponentType]} />
-              <circle cx="80" cy="78" r="16" fill={TYPE_COLORS[opponentType]} />
-              <path d="M64 77H96M80 62V94" stroke="#fff" strokeWidth="2" />
-            </svg>
+            <BattlePortrait name={opponent} className="battle-stage-portrait" />
             <figcaption>{opponent}</figcaption>
           </figure>
         </div>
@@ -477,12 +485,12 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
               disabled={resolving || move.pp <= 0 || (relay && move.name === 'Sync' && !syncReady)}
               className="living-move rounded-xl border border-slate-700 bg-slate-900/60 p-3 text-left hover:bg-slate-800/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
-              <div className="flex items-center justify-between mb-1">
+              <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-white">{move.name}</span>
                 <Zap className="w-3 h-3 shrink-0" style={{ color: TYPE_COLORS[move.type] }} />
               </div>
               {relay ? <p className="text-xs text-slate-300">{RELAY_MOVES[i]?.description}</p> : <>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
                   className="text-xs px-1.5 py-0.5 rounded font-bold"
                   style={{ backgroundColor: TYPE_COLORS[move.type] + '22', color: TYPE_COLORS[move.type] }}
@@ -514,7 +522,7 @@ export function BattleArena({ onWin, onExit, relay = false }: BattleArenaProps =
       <div className={`text-2xl font-bold ${resultMsg.startsWith('Victory') ? 'text-emerald-300' : 'text-rose-300'}`}>
         {resultMsg.startsWith('Victory') ? <><VisualCue symbol="🏆" /> Victory!</> : <><VisualCue symbol="💀" /> Defeated</>}
       </div>
-      <div className={relay ? "living-arena relay-arena" : "living-arena"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="p-4 text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
+      <div className={relay ? "living-arena battle-scene relay-arena" : "living-arena battle-scene"} data-celebrate={resultMsg.startsWith("Victory")}><LivingCompanion geometry={!relay} movement={reduceMotion ? "idle" : movement} cue={relay ? cue : undefined} /><p className="battle-scene-copy text-sm text-cyan-100">{resultMsg.startsWith('Victory') ? 'Challenge complete.' : 'Rest, care and try again.'}</p></div>
       <p className="text-sm text-zinc-400" role="status">{resultMsg}</p>
       {relay && <p className="text-sm text-cyan-100" role="status">{cue?.description}</p>}
       {relay && resultMsg.startsWith("Victory") && <Button variant="ghost" onClick={() => setCue({
