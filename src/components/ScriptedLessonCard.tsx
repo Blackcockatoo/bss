@@ -113,7 +113,7 @@ export function ScriptedLessonCard({
             <div className="border-t border-slate-800 px-4 pb-4 pt-3 space-y-4">
               {/* Steps */}
               <div className="space-y-2">
-                <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   <ListOrdered className="h-3.5 w-3.5" />
                   Steps
                 </h4>
@@ -133,7 +133,7 @@ export function ScriptedLessonCard({
                               {step.durationMinutes} min
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-[11px] text-slate-400 mt-0.5">
                             Students: {step.studentAction}
                           </p>
                         </div>
