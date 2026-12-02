@@ -71,7 +71,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "02-lesson-cards",
     title: "7 Lesson Cards",
     description:
-      "Seven 20-minute lesson snapshots with one clear outcome, one activity, one prompt and light evidence.",
+      "Seven 15\u201320 minute lesson snapshots with one clear outcome, one activity, one prompt and light evidence.",
     audience: "Classroom teachers",
     href: "/docs/schools-au/02-lesson-cards.md",
     category: "Core Pack",
@@ -98,9 +98,18 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
     slug: "teacher-guide",
     title: "Teacher Guide",
     description:
-      "One-page setup, supervision, lesson pacing, and deletion guidance for classroom delivery.",
+      "Quick facts (time, devices, printing, evidence), setup, supervision and deletion guidance for classroom delivery.",
     audience: "Classroom teachers",
     href: "/docs/schools-au/teacher-pack/teacher-guide.md",
+    category: "Teacher Pack",
+  },
+  {
+    slug: "behind-the-picture",
+    title: "Behind the Picture (optional pack)",
+    description:
+      "Five optional, paper-only lessons of about 50 minutes on pictures, hidden details, permission, credit and patterns, with curriculum codes and sources.",
+    audience: "Classroom teachers",
+    href: "/docs/schools-au/teacher-pack/behind-the-picture.md",
     category: "Teacher Pack",
   },
   {
@@ -502,6 +511,7 @@ export const reviewerPathways: ReviewerPathway[] = [
       "teacher-guide",
       "02-lesson-cards",
       "03-assessment-and-reflection",
+      "behind-the-picture",
       "teacher-supervision-model",
       "teacher-dry-run-checklist",
       "pilot-runbook",
