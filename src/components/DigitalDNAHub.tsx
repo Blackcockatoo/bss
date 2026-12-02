@@ -18,6 +18,7 @@
  *  journey  – Guided step-by-step setup that feeds all other modes.
  */
 
+import Link from "next/link";
 import { VisualCue } from "@/components/VisualCue";
 import {
   useState,
@@ -2737,6 +2738,13 @@ export default function DigitalDNAHub({
               <span className="mr-1" aria-hidden>3️⃣</span> Try a quest
             </div>
           </div>
+          {!lessonContext && (
+            <Link href="/digital-dna/play"
+              className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl border border-cyan-300/50 bg-cyan-400/15 px-5 font-bold text-cyan-50 hover:bg-cyan-400/25 focus-visible:outline focus-visible:outline-cyan-300">
+              <span aria-hidden="true"><VisualCue symbol="🎨" /></span>
+              Play together
+            </Link>
+          )}
           {lessonContext && (
             <p className="text-xs text-cyan-300 mt-1">
               Lesson mode — student:{" "}
