@@ -19,6 +19,21 @@ describe("Field-owned support pages", () => {
     expect(screen.getByText(/After the lesson/i)).toBeInTheDocument();
   });
 
+  it("gives a teacher the quick facts: time, devices, accounts, printing, evidence", () => {
+    render(<FieldTeacherGuidePage />);
+
+    expect(
+      screen.getByRole("heading", { name: /^Quick facts$/i }),
+    ).toBeInTheDocument();
+    for (const label of ["Time per lesson", "Devices", "Accounts", "What to print", "Evidence"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+    expect(screen.getByText(/Students never sign in/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Behind the Picture pack/i }),
+    ).toHaveAttribute("href", "/schools/field/print/behind-the-picture");
+  });
+
   it("keeps safeguarding, retention and parent information offline", () => {
     render(<FieldSafetyPage />);
 

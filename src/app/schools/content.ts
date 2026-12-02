@@ -105,7 +105,7 @@ export const schoolPackageDocs: SchoolPackageDoc[] = ([
   },
   {
     slug: "behind-the-picture",
-    title: "Behind the Picture (optional pack)",
+    title: "Behind the Picture pack",
     description:
       "Five optional, paper-only lessons of about 50 minutes on pictures, hidden details, permission, credit and patterns, with curriculum codes and sources.",
     audience: "Classroom teachers",
