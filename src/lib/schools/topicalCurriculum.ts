@@ -52,7 +52,7 @@ export const OFFICIAL_Y56_CONTENT_DESCRIPTIONS = {
   AC9TDI6P01: {
     code: "AC9TDI6P01",
     wording:
-      "define problems with given or codeveloped design criteria and by creating user stories",
+      "define problems with given or co-developed design criteria and by creating user stories",
   },
   AC9TDI6P02: {
     code: "AC9TDI6P02",

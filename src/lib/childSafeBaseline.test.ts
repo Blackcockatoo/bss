@@ -15,6 +15,14 @@ describe("declarative Field Mode route policy", () => {
     expect(getPolicyFallbackPathname("field")).toBe(FIELD_MODE_HOME_PATH);
   });
 
+  it("lets a school-only build open the Field Mode home without a bounce", () => {
+    expect(isPathnameAllowedByPolicy("/schools/field", "schools")).toBe(true);
+    expect(isPathnameAllowedByPolicy("/schools/field/lessons", "schools")).toBe(true);
+    // The widening is scoped: consumer routes stay blocked in the school policy.
+    expect(isPathnameAllowedByPolicy("/shop", "schools")).toBe(false);
+    expect(isPathnameAllowedByPolicy("/expressions", "schools")).toBe(false);
+  });
+
   it("isolates the Forge prototype from both school policies", () => {
     expect(isPathnameAllowedByPolicy("/project-forge", "core")).toBe(true);
     expect(isPathnameAllowedByPolicy("/project-forge", "schools")).toBe(false);
