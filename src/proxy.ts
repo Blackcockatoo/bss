@@ -19,6 +19,8 @@ import {
   APP_PROFILE,
   ENFORCE_CHILD_SAFE_BOUNDARY,
 } from "@/lib/env/features";
+import { isMirrorWorldPreview } from "@/lib/env/mirrorWorld";
+import { MIRROR_WORLD } from "@/lib/metapetFeatures";
 import { fieldPrintAliasTarget } from "@/lib/schools/printAliases";
 import {
   CSP_NONCE_HEADER,
@@ -284,6 +286,10 @@ function routeRequest(
   }
 
   const policyId = activePolicyId(request);
+
+  if (pathname === MIRROR_WORLD && (!policyId || policyId === "core") && !isMirrorWorldPreview()) {
+    return new NextResponse(null, { status: 404 });
+  }
 
   if (!policyId) return next();
 

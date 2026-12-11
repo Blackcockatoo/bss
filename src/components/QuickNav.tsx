@@ -9,7 +9,6 @@ import {
   Hammer,
   Backpack,
   Home,
-  Compass,
   PawPrint,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +27,7 @@ import {
   ENABLE_CHILD_SAFE_BASELINE,
   IS_SCHOOLS_PROFILE,
 } from "@/lib/env/features";
+import { METAPET_HOME } from "@/lib/metapetFeatures";
 import { isTeacherWorkspace } from "@/lib/productSurfaces";
 import { appCopyFor, useAppLocale } from "@/lib/appCopy";
 import { triggerHaptic } from "@/lib/haptics";
@@ -39,9 +39,9 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 export const CORE_QUICK_NAV_ITEMS = [
+  { href: METAPET_HOME, label: "Home", icon: Home },
   { href: "/pet", label: "Pet", icon: PawPrint },
   { href: "/app/activities?tab=games", label: "Play", icon: Gamepad2 },
-  { href: "/app/activities", label: "Discover", icon: Compass },
   { href: "/body-forge", label: "Create", icon: Hammer },
   { href: "/app/passport", label: "Passport", icon: Backpack },
 ];
@@ -169,7 +169,7 @@ export function QuickNav() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4"
     >
       <div className="mx-auto max-w-2xl">
-        <div className={`pointer-events-auto flex items-center justify-between rounded-2xl border px-1.5 py-1.5 backdrop-blur-lg sm:px-2 sm:py-2 ${effectiveSchoolsMode ? "border-border bg-background/95 shadow-lg shadow-black/5" : "border-slate-700/70 bg-slate-950/90 shadow-lg shadow-slate-950/60"}`}>
+        <div className={`pointer-events-auto relative flex items-center justify-between rounded-2xl border px-1.5 py-1.5 backdrop-blur-lg sm:px-2 sm:py-2 ${effectiveSchoolsMode ? "border-border bg-background/95 shadow-lg shadow-black/5" : "border-slate-700/70 bg-slate-950/90 shadow-lg shadow-slate-950/60"}`}>
           {/* Back button */}
           <Button
             type="button"
@@ -201,7 +201,7 @@ export function QuickNav() {
                   <div
                     className={`
                       flex flex-col items-center justify-center gap-0.5
-                      min-w-[42px] h-11 px-1 rounded-xl
+                      min-w-11 h-11 px-1 rounded-xl
                       transition-all duration-200
                       touch-manipulation
                       sm:min-w-[52px] sm:h-12 sm:px-2
@@ -233,13 +233,13 @@ export function QuickNav() {
           {/* Install button */}
           {showInstall && (
             <>
-              <div className="h-8 w-px bg-slate-700/50" />
+              <div className="hidden h-8 w-px bg-slate-700/50 min-[370px]:block" />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={handleInstall}
-                className="h-11 w-11 rounded-xl text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300 touch-manipulation sm:h-12 sm:w-12"
+                className="h-11 w-11 rounded-xl text-emerald-400 hover:bg-emerald-500/20 hover:text-emerald-300 touch-manipulation max-[369px]:absolute max-[369px]:bottom-full max-[369px]:right-0 max-[369px]:mb-2 max-[369px]:border max-[369px]:border-slate-700 max-[369px]:bg-slate-950 sm:h-12 sm:w-12"
                 aria-label={appCopyFor(locale).nav.install}
               >
                 <ArrowDownToLine className="h-5 w-5" />
