@@ -62,7 +62,7 @@ export interface AppCopy {
     label: string;
     back: string;
     install: string;
-    items: Record<"/pet" | "/app/activities?tab=games" | "/app/activities" | "/body-forge" | "/app/passport", string>;
+    items: Record<"/pet" | "/app/activities?tab=games" | "/app" | "/body-forge" | "/app/passport", string>;
   };
   hud: {
     fullness: string;
@@ -123,7 +123,7 @@ const EN: AppCopy = {
     items: {
       "/pet": "Pet",
       "/app/activities?tab=games": "Play",
-      "/app/activities": "Discover",
+      "/app": "Home",
       "/body-forge": "Create",
       "/app/passport": "Passport",
     },
@@ -196,7 +196,7 @@ const JA: AppCopy = {
     items: {
       "/pet": "ペット",
       "/app/activities?tab=games": "遊ぶ",
-      "/app/activities": "見つける",
+      "/app": "ホーム",
       "/body-forge": "つくる",
       "/app/passport": "パスポート",
     },
@@ -269,7 +269,7 @@ const HI: AppCopy = {
     items: {
       "/pet": "पेट",
       "/app/activities?tab=games": "खेलें",
-      "/app/activities": "खोजें",
+      "/app": "होम",
       "/body-forge": "बनाएँ",
       "/app/passport": "पासपोर्ट",
     },

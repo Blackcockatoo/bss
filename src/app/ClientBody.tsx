@@ -65,6 +65,7 @@ import {
   IS_SCHOOLS_PROFILE,
 } from "@/lib/env/features";
 import { useIdentityProfileStore } from "@/lib/identity/profile";
+import { MIRROR_WORLD } from "@/lib/metapetFeatures";
 import { normalizePetForm, PET_FORM_STORAGE_KEY } from "@/lib/petForms";
 import { SCHOOLS_LOCAL_DATA_RETENTION_DAYS } from "@/lib/schools/storage";
 import { useStore } from "@/lib/store";
@@ -78,6 +79,7 @@ export default function ClientBody({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const mirrorWorld = pathname === MIRROR_WORLD;
   const expressionStudio = pathname === "/expressions";
   const teacherWorkspace = isTeacherWorkspace(pathname ?? "/");
   const refreshIdentityProfile = useIdentityProfileStore(
@@ -155,7 +157,7 @@ export default function ClientBody({
   // Body Forge (or any session) never silently reverts the renderer.
   // Restored after hydration to keep server markup deterministic.
   useEffect(() => {
-    if (!fieldUiResolved || effectiveSchoolsMode || expressionStudio) return;
+    if (!fieldUiResolved || effectiveSchoolsMode || expressionStudio || mirrorWorld) return;
     try {
       const stored = window.localStorage.getItem(PET_FORM_STORAGE_KEY);
       if (stored) {
@@ -172,12 +174,12 @@ export default function ClientBody({
         // Non-fatal: the session keeps working without the preference.
       }
     });
-  }, [effectiveSchoolsMode, fieldUiResolved, expressionStudio]);
+  }, [effectiveSchoolsMode, fieldUiResolved, expressionStudio, mirrorWorld]);
 
   useEffect(() => {
-    if (!fieldUiResolved || effectiveSchoolsMode || expressionStudio) return;
+    if (!fieldUiResolved || effectiveSchoolsMode || expressionStudio || mirrorWorld) return;
     refreshIdentityProfile();
-  }, [effectiveSchoolsMode, fieldUiResolved, expressionStudio, refreshIdentityProfile]);
+  }, [effectiveSchoolsMode, fieldUiResolved, expressionStudio, mirrorWorld, refreshIdentityProfile]);
 
   useEffect(() => {
     if (!childSafeBlocked || !pathname) {
@@ -189,6 +191,7 @@ export default function ClientBody({
 
   useEffect(() => {
     if (
+      mirrorWorld ||
       typeof window === "undefined" ||
       !("serviceWorker" in navigator)
     ) {
@@ -209,7 +212,7 @@ export default function ClientBody({
     };
 
     registerServiceWorker();
-  }, [isFieldPath]);
+  }, [isFieldPath, mirrorWorld]);
 
   if (childSafeBlocked) {
     return (
@@ -226,6 +229,8 @@ export default function ClientBody({
       </div>
     );
   }
+
+  if (mirrorWorld) return children;
 
   return (
     <div
