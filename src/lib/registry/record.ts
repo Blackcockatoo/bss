@@ -101,6 +101,8 @@ export interface PetRecordV2 {
   vitals: Vitals;
   /** Mutable progression, optional for records minted before this bridge. */
   progress?: PetProgress;
+  /** Resume a timed care pose without replaying the player's action on load. */
+  carePose?: { action: "feed" | "sleep"; at: number };
   lineage: PetLineage;
   mutationLog: MutationLogEntry[];
 }
@@ -109,7 +111,7 @@ export const PET_PROGRESS_KEYS = [
   "essence", "achievements", "battle", "miniGames", "vimana",
   "ritualProgress", "rewardHistory", "lastReward", "lastRewardSource",
   "lastRewardAmount", "mirrorMode", "witness", "petOntology",
-  "systemState", "sealedAt", "invariantIssues",
+  "systemState", "sealedAt", "invariantIssues", "petType",
 ] as const;
 
 export type PetProgress = Pick<MetaPetState, typeof PET_PROGRESS_KEYS[number]>;

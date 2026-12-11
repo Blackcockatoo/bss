@@ -203,11 +203,6 @@ export function AuraliaCreature({
   const resting = careAppearance === "cocoon";
   const performed = nativePerformance && sample && !resting ? weightedFrame(sample) : null;
   const showMotion = live && !reducedMotion && !resting;
-  const bodyScale = careAppearance === "sated" ? "scale(1.14 .94)"
-    : careAppearance === "hungry" ? "scale(.9 .97)"
-      : careAppearance === "lively" ? "scale(1.08 1.05)"
-        : "";
-
   const stageUpgrade = getCumulativeEvolutionUpgrade(evolutionState);
   const stagePalette = resolveStagePalette(evolutionState, traits);
   const STAGE_ANCHOR = {
@@ -271,7 +266,7 @@ export function AuraliaCreature({
       >
         {anatomy ? <g className={showMotion && !performed ? "breathe-anim" : undefined} style={{
           transformOrigin: "200px 210px",
-          transform: `scale(${1 - orbDeformation.intensity * 0.1})${bodyScale ? ` ${bodyScale}` : ""}`,
+          transform: `scale(${1 - orbDeformation.intensity * 0.1})`,
           transition: reducedMotion ? "none" : "transform 0.2s ease-out",
         }}>
           <path d={anatomicalContour(anatomy, 200, 210, torso[0], torso[1])} {...bodyProps} />
@@ -307,7 +302,7 @@ export function AuraliaCreature({
           className={showMotion && !performed ? "breathe-anim" : undefined}
           style={{
             transformOrigin: "200px 210px",
-            transform: `scale(${1 - orbDeformation.intensity * 0.1})${bodyScale ? ` ${bodyScale}` : ""}`,
+            transform: `scale(${1 - orbDeformation.intensity * 0.1})`,
             transition: "all 0.2s ease-out",
           }}
         />
