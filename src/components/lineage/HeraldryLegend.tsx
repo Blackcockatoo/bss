@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import { HeraldicChargeGlyph } from "./CoatOfArmsRenderer";
-import type { HeraldCharge } from "@/lib/lineage";
+import { HeraldicChargeGlyph, HeraldicDivisionGlyph } from "./CoatOfArmsRenderer";
+import type { HeraldCharge, HeraldDivision } from "@/lib/lineage";
 import "../living-genome/living-genome.css";
 
 const TINCTURES = [
@@ -58,61 +58,67 @@ const TINCTURES = [
 ];
 
 const CHARGES = [
-  { name: "Star", description: "Divine guidance or hope", symbol: "★" },
-  { name: "Moon", description: "Serenity, dreams, or protection", symbol: "☽" },
-  { name: "Sun", description: "Enlightenment, glory, or truth", symbol: "☀" },
-  { name: "Cross", description: "Faith, virtue, or redemption", symbol: "+" },
+  { name: "Star", description: "Divine guidance or hope" },
+  { name: "Moon", description: "Serenity, dreams, or protection" },
+  { name: "Sun", description: "Enlightenment, glory, or truth" },
+  { name: "Cross", description: "Faith, virtue, or redemption" },
   {
     name: "Chevron",
     description: "Protection, achievement, or victory",
-    symbol: "⋀",
   },
-  { name: "Lion", description: "Courage, strength, or nobility", symbol: "🦁" },
-  { name: "Eagle", description: "Power, vision, or dominion", symbol: "🦅" },
-  { name: "Tree", description: "Growth, life, or wisdom", symbol: "🌲" },
-  { name: "Flower", description: "Beauty, grace, or fertility", symbol: "❀" },
+  { name: "Lion", description: "Courage, strength, or nobility" },
+  { name: "Eagle", description: "Power, vision, or dominion" },
+  { name: "Tree", description: "Growth, life, or wisdom" },
+  { name: "Flower", description: "Beauty, grace, or fertility" },
   {
     name: "Crown",
     description: "Sovereignty, authority, or honor",
-    symbol: "♔",
   },
-  { name: "Key", description: "Trust, opening, or knowledge", symbol: "🗝" },
-  { name: "Sword", description: "War, justice, or protection", symbol: "⚔" },
-  { name: "Book", description: "Wisdom, learning, or truth", symbol: "📖" },
-  { name: "Orb", description: "Power, dominion, or perfection", symbol: "◯" },
+  { name: "Key", description: "Trust, opening, or knowledge" },
+  { name: "Sword", description: "War, justice, or protection" },
+  { name: "Book", description: "Wisdom, learning, or truth" },
+  { name: "Orb", description: "Power, dominion, or perfection" },
 ];
 
-const DIVISIONS = [
+const DIVISIONS: { id: HeraldDivision; name: string; description: string }[] = [
   {
+    id: "plain",
     name: "Plain",
     description: "Single unified color - foundation of any lineage",
   },
   {
+    id: "per-pale",
     name: "Per Pale",
     description: "Divided vertically - represents balance of two forces",
   },
   {
+    id: "per-fess",
     name: "Per Fess",
     description: "Divided horizontally - represents harmony and equality",
   },
   {
+    id: "per-bend",
     name: "Per Bend",
     description: "Divided diagonally - represents dynamic change and flow",
   },
   {
+    id: "per-saltire",
     name: "Per Saltire",
     description: "Divided in X pattern - represents crossing paths and destiny",
   },
   {
+    id: "quarterly",
     name: "Quarterly",
     description: "Four quarters - represents unity of multiple lineages",
   },
   {
+    id: "chevron",
     name: "Chevron",
     description:
       "Shaped like an inverted V - represents protection and ascension",
   },
   {
+    id: "canton",
     name: "Canton",
     description: "Small section in corner - represents added distinction",
   },
@@ -193,13 +199,14 @@ export function HeraldryLegend() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {DIVISIONS.map((division) => (
             <div
-              key={division.name}
-              className="p-3 bg-slate-900/60 rounded-xl border border-slate-800"
+              key={division.id}
+              className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3"
             >
-              <p className="font-semibold text-gray-200">{division.name}</p>
-              <p className="text-gray-400 text-sm mt-1">
-                {division.description}
-              </p>
+              <HeraldicDivisionGlyph division={division.id} />
+              <div>
+                <p className="font-semibold text-gray-200">{division.name}</p>
+                <p className="mt-1 text-sm text-gray-400">{division.description}</p>
+              </div>
             </div>
           ))}
         </div>

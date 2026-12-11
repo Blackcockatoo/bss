@@ -29,3 +29,18 @@ describe("CoatOfArmsRenderer", () => {
     }
   });
 });
+
+it("embeds the illustrated charges and inherited markers in the printable shield", () => {
+  const coat = generateFounderCoatOfArms("illustrated", 45);
+  coat.charges = [{ charge: "eagle", tincture: "azure", position: { x: 46, y: 49, scale: 1.1, rotation: 25 } }];
+  coat.lineageMarkers = [{ charge: "moon", tincture: "or", position: "top-left", generation: 0, side: "left" }];
+  const { container, rerender } = render(<CoatOfArmsRenderer coatOfArms={coat} />);
+  const images = [...container.querySelectorAll("svg.coat-of-arms image")];
+  expect(images).toHaveLength(2);
+  for (const image of images) expect(image).toHaveAttribute("href", expect.stringMatching(/^data:image\/webp;base64,/));
+  expect(images[0].getAttribute("filter")).toMatch(/-relief-azure\)$/);
+  expect(images[0].parentElement).toHaveAttribute("transform", "translate(46, 49) scale(1.1) rotate(25)");
+  expect(images[1].closest(".lineage-markers")).not.toBeNull();
+  rerender(<CoatOfArmsRenderer coatOfArms={coat} showMarkers={false} />);
+  expect(container.querySelector(".lineage-markers")).toBeNull();
+});

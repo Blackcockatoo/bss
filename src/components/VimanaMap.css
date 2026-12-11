@@ -1,0 +1,12 @@
+.vimana-workspace > .vimana-atlas {
+  background:
+    radial-gradient(ellipse at center, #02061736 30%, #02061773 100%),
+    url('/metapet-scenes/vimana/atlas.webp') center / cover,
+    #030711;
+}
+
+.vimana-unknown-field {
+  background:
+    radial-gradient(ellipse at center, #0f2643 0%, #020617b8 82%),
+    repeating-radial-gradient(circle, #94a3b860 0 1px, transparent 2px 20px);
+}
