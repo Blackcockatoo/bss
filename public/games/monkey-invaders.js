@@ -3736,62 +3736,6 @@
             }
         }
 
-        function bindHold(button, keyCode) {
-            if (!button) return;
-            let down = false;
-            let activePointerId = null;
-            const set = value => {
-                down = value;
-                keys[keyCode] = value;
-                button.classList.toggle('pressed', value);
-            };
-            const removeGlobalListeners = () => {
-                window.removeEventListener('pointerup', onUp);
-                window.removeEventListener('pointercancel', onUp);
-                window.removeEventListener('blur', onUp);
-            };
-            const onDown = event => {
-                event.preventDefault();
-                if (down) return;
-                ensureAudio();
-                if (keyCode === 'Space' && gameRunning && !paused && !levelTransition) {
-                    tapShotUntil = performance.now() + 240;
-                } else if (keyCode !== 'Space') triggerHaptic('button');
-                activePointerId = event.pointerId;
-                window.addEventListener('pointerup', onUp, { passive: false });
-                window.addEventListener('pointercancel', onUp, { passive: false });
-                window.addEventListener('blur', onUp);
-                try {
-                    if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
-                } catch (error) {
-                    void error;
-                }
-                set(true);
-            };
-            const onUp = event => {
-                if (event && activePointerId !== null && 'pointerId' in event && event.pointerId !== activePointerId) return;
-                if (event && event.preventDefault) event.preventDefault();
-                removeGlobalListeners();
-                activePointerId = null;
-                if (!down) return;
-                set(false);
-            };
-            if (window.PointerEvent) {
-                button.addEventListener('pointerdown', onDown, { passive: false });
-                button.addEventListener('pointerup', onUp, { passive: false });
-                button.addEventListener('pointercancel', onUp, { passive: false });
-                button.addEventListener('lostpointercapture', onUp, { passive: false });
-            } else {
-                button.addEventListener('touchstart', event => { event.preventDefault(); set(true); }, { passive: false });
-                button.addEventListener('touchend', onUp, { passive: false });
-                button.addEventListener('touchcancel', onUp, { passive: false });
-                button.addEventListener('mousedown', event => { event.preventDefault(); set(true); });
-                button.addEventListener('mouseup', onUp);
-                button.addEventListener('mouseleave', onUp);
-            }
-            button.addEventListener('contextmenu', event => event.preventDefault());
-        }
-
         function bindCanvasTouch() {
             canvas.addEventListener('pointerdown', event => {
                 if (event.pointerType !== 'touch' || canvasDrag || !gameRunning || paused || levelTransition) return;
@@ -3828,6 +3772,60 @@
             canvas.addEventListener('pointerup', finish);
             canvas.addEventListener('pointercancel', finish);
             canvas.addEventListener('lostpointercapture', finish);
+        }
+
+        function bindHold(button, keyCode) {
+            if (!button) return;
+            let down = false;
+            let activePointerId = null;
+            const set = value => {
+                down = value;
+                keys[keyCode] = value;
+                button.classList.toggle('pressed', value);
+            };
+            const removeGlobalListeners = () => {
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                window.removeEventListener('blur', onUp);
+            };
+            const onDown = event => {
+                event.preventDefault();
+                if (down) return;
+                ensureAudio();
+                if (keyCode !== 'Space') triggerHaptic('button');
+                activePointerId = event.pointerId;
+                window.addEventListener('pointerup', onUp, { passive: false });
+                window.addEventListener('pointercancel', onUp, { passive: false });
+                window.addEventListener('blur', onUp);
+                try {
+                    if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
+                } catch (error) {
+                    void error;
+                }
+                set(true);
+            };
+            const onUp = event => {
+                if (event && activePointerId !== null && 'pointerId' in event && event.pointerId !== activePointerId) return;
+                if (event && event.preventDefault) event.preventDefault();
+                removeGlobalListeners();
+                activePointerId = null;
+                if (!down) return;
+                set(false);
+            };
+            if (window.PointerEvent) {
+                button.addEventListener('pointerdown', onDown, { passive: false });
+                button.addEventListener('pointerup', onUp, { passive: false });
+                button.addEventListener('pointercancel', onUp, { passive: false });
+                button.addEventListener('lostpointercapture', onUp, { passive: false });
+            } else {
+                button.addEventListener('touchstart', event => { event.preventDefault(); set(true); }, { passive: false });
+                button.addEventListener('touchend', onUp, { passive: false });
+                button.addEventListener('touchcancel', onUp, { passive: false });
+                button.addEventListener('mousedown', event => { event.preventDefault(); set(true); });
+                button.addEventListener('mouseup', onUp);
+                button.addEventListener('mouseleave', onUp);
+            }
+            button.addEventListener('contextmenu', event => event.preventDefault());
         }
 
         function bindPressAction(button, handler, options = {}) {
@@ -4216,7 +4214,11 @@
             if (startButton) startButton.textContent = 'Tap Level To Start';
             bindHold(document.getElementById('btnLeft'), 'ArrowLeft');
             bindHold(document.getElementById('btnRight'), 'ArrowRight');
-            bindHold(document.getElementById('btnFire'), 'Space');
+            const fireButton = document.getElementById('btnFire');
+            bindHold(fireButton, 'Space');
+            fireButton?.addEventListener('pointerdown', () => {
+                if (gameRunning && !paused && !levelTransition) tapShotUntil = performance.now() + 240;
+            });
         }
 
         bnnTickerContent.textContent = bnnTickerLines[currentTickerIndex];
