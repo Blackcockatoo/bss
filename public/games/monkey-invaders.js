@@ -82,6 +82,8 @@
         const PHONE_HINT_DISMISS_MS = 5000;
         const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
         const keys = {};
+        let canvasDrag = null;
+        let tapShotUntil = 0;
         const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const INITIAL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const actionBindings = new WeakSet();
@@ -2328,6 +2330,8 @@
         }
 
         function resetTransientState() {
+            canvasDrag = null;
+            tapShotUntil = 0;
             monkey.x = 370;
             monkey.throwCooldown = 0;
             bananas = [];
@@ -3177,13 +3181,19 @@
                 monkey.x += speed;
                 if (monkey.powerups.doubleMonkey) secondMonkey.x += speed;
             }
+            if (canvasDrag?.moved && !leftPressed && !rightPressed) {
+                const shift = Math.max(-speed * 1.8, Math.min(speed * 1.8, canvasDrag.targetX - monkey.x));
+                monkey.x += shift;
+                if (monkey.powerups.doubleMonkey) secondMonkey.x += shift;
+            }
             monkey.x = Math.max(0, Math.min(canvas.width - monkey.width, monkey.x));
             if (monkey.powerups.doubleMonkey) {
                 secondMonkey.x = Math.max(0, Math.min(canvas.width - monkey.width, secondMonkey.x));
             }
             if (monkey.throwCooldown > 0) monkey.throwCooldown -= dt;
-            if (keys.Space) {
+            if (keys.Space || performance.now() < tapShotUntil) {
                 const canShoot = monkey.throwCooldown <= 0;
+                if (canShoot) tapShotUntil = 0;
                 throwBanana(monkey.x + monkey.width / 2);
                 if (monkey.powerups.doubleMonkey && canShoot) throwBanana(secondMonkey.x + monkey.width / 2, true);
             }
@@ -3574,6 +3584,8 @@
         function pauseGame(silent = false) {
             if (!gameRunning || paused || levelTransition || bossRewardPending) return;
             paused = true;
+            canvasDrag = null;
+            tapShotUntil = 0;
             setCabinetState('pause');
             setMascotMood('idle', 1200);
             pauseOverlay.style.display = 'flex';
@@ -3656,6 +3668,8 @@
         function nextLevel() {
             level += 1;
             levelTransition = true;
+            canvasDrag = null;
+            tapShotUntil = 0;
             keys.ArrowLeft = false;
             keys.ArrowRight = false;
             keys.KeyA = false;
@@ -3716,6 +3730,44 @@
             if (isNewRecord) {
                 openInitialsEntry();
             }
+        }
+
+        function bindCanvasTouch() {
+            canvas.addEventListener('pointerdown', event => {
+                if (event.pointerType !== 'touch' || canvasDrag || !gameRunning || paused || levelTransition) return;
+                const width = canvas.getBoundingClientRect().width;
+                if (!width) return;
+                event.preventDefault();
+                canvas.setPointerCapture(event.pointerId);
+                canvasDrag = {
+                    id: event.pointerId,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    anchor: monkey.x,
+                    factor: canvas.width / width,
+                    targetX: monkey.x,
+                    moved: false,
+                };
+            });
+            canvas.addEventListener('pointermove', event => {
+                if (canvasDrag?.id !== event.pointerId) return;
+                const dx = event.clientX - canvasDrag.startX;
+                const dy = event.clientY - canvasDrag.startY;
+                if (!canvasDrag.moved && Math.hypot(dx, dy) < 7) return;
+                canvasDrag.moved = true;
+                const target = canvasDrag.anchor + dx * canvasDrag.factor;
+                canvasDrag.targetX = Math.max(0, Math.min(canvas.width - monkey.width, target));
+            });
+            const finish = event => {
+                if (canvasDrag?.id !== event.pointerId) return;
+                if (event.type === 'pointerup' && !canvasDrag.moved && gameRunning && !paused && !levelTransition) {
+                    tapShotUntil = performance.now() + 240;
+                }
+                canvasDrag = null;
+            };
+            canvas.addEventListener('pointerup', finish);
+            canvas.addEventListener('pointercancel', finish);
+            canvas.addEventListener('lostpointercapture', finish);
         }
 
         function bindHold(button, keyCode) {
@@ -4153,11 +4205,16 @@
 
         if (hasTouch && touchControls) {
             touchControls.style.display = 'flex';
+            if (window.PointerEvent) bindCanvasTouch();
             const startButton = document.getElementById('startButton');
             if (startButton) startButton.textContent = 'Tap Level To Start';
             bindHold(document.getElementById('btnLeft'), 'ArrowLeft');
             bindHold(document.getElementById('btnRight'), 'ArrowRight');
-            bindHold(document.getElementById('btnFire'), 'Space');
+            const fireButton = document.getElementById('btnFire');
+            bindHold(fireButton, 'Space');
+            fireButton?.addEventListener('pointerdown', () => {
+                if (gameRunning && !paused && !levelTransition) tapShotUntil = performance.now() + 240;
+            });
         }
 
         bnnTickerContent.textContent = bnnTickerLines[currentTickerIndex];
