@@ -81,12 +81,26 @@ try {
     throw new Error(`QR export produced no downloadable PNG. UI status ${JSON.stringify(status)}. Browser errors ${JSON.stringify(errors)}.`, { cause: error });
   }
 
+  const artworkPath = join(temporary, "test-artwork.png");
+  await a.getByText("Printable B$S artwork", { exact: true }).click();
+  const [artwork] = await Promise.all([
+    a.waitForEvent("download"),
+    click(a, "Artwork PNG with readable QR"),
+  ]);
+  await artwork.saveAs(artworkPath);
+
   await b.reload();
   await click(b, "Decrypt");
   await click(b, "Open local reader");
   await click(b, "Start rear camera");
   await b.getByText("Camera unavailable.", { exact: false }).waitFor();
   await b.getByLabel("Upload a QR image or envelope").setInputFiles(qrPath);
+  await b.getByRole("button", { name: "Open local reader", exact: true }).waitFor();
+  assert.equal(await b.getByLabel("Paste the envelope").inputValue(), wire);
+  await b.getByLabel("Paste the envelope").clear();
+  await click(b, "Open local reader");
+  await b.getByLabel("Upload a QR image or envelope").setInputFiles(artworkPath);
+  await b.getByRole("button", { name: "Open local reader", exact: true }).waitFor();
   assert.equal(await b.getByLabel("Paste the envelope").inputValue(), wire);
   await click(b, "Authenticate and decrypt");
   await b.getByText(sample, { exact: true }).waitFor();
@@ -99,7 +113,10 @@ try {
   await android.setOffline(true);
   await a.getByLabel("Message", { exact: true }).fill("Offline test packet");
   await click(a, "Encrypt locally");
-  await a.getByText("Encrypted locally. Ready to share.", { exact: true }).waitFor();
+  await a.waitForFunction((previous) => {
+    const output = document.querySelector('textarea[aria-label="Shareable payload"]');
+    return output?.value && output.value !== previous;
+  }, wire);
   await android.setOffline(false);
 
   const school = await classroom.newPage();
@@ -120,7 +137,7 @@ try {
     viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth,
   }))));
   assert.ok(widths.every(({ viewport, document }) => document <= viewport + 1), JSON.stringify(widths));
-  console.log(`QR PNG round-trip, permission denial, reload, replay, local plaintext clearing, offline send, school isolation, and ${outbound.length} request checks passed.`);
+  console.log(`Conventional and artwork QR PNG round-trips, permission denial, reload, replay, local plaintext clearing, offline send, school isolation, and ${outbound.length} request checks passed.`);
   console.log(`Chromium ${browser.version()} with Pixel 7 and iPhone 13 viewport emulation. ${JSON.stringify(widths)}`);
 } finally {
   await browser.close();

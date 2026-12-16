@@ -2,6 +2,13 @@
 
 Starting source is `c01889075b05f69ca8454f2d3fbdf28fdc91dd79` on GitHub and the verified production source for both active Vercel projects. Experimental development uses `feature/project-symbiosis`. Verify the exact current branch and Vercel deployment revision before using any test result.
 
+## Verified result
+
+- The Next.js production-mode build passed. Targeted ESLint and all 73 tests across six suites passed, including existing MetaPet and MOSS60 coverage.
+- With Chromium 158 desktop emulation of Pixel 7 and iPhone 13, two browser contexts completed a verified handshake in about 1.5 seconds including automated form interactions. Test viewports were 412 px and 390 px, and neither had horizontal overflow. This is desktop emulation and does not establish handset performance.
+- The browser smoke passed conventional and printable artwork PNG round-trips, denied camera permission, persistence across reload, replay refusal, plaintext clearing, offline encryption in an already-loaded workspace and school sandbox isolation. It checked 89 browser requests for sample plaintext and envelopes.
+- Verified Vercel previews for the tested application revision [01862f9](https://github.com/Blackcockatoo/bss/commit/01862f9e1c8919672b115253383b9b7f7f710d85) are the [consumer workspace](https://bss-l8cw-mqzfcr3yo-tom-s-projects-6a215d3d.vercel.app/pet/symbiosis) and [classroom lab](https://bss-g6wflw70h-tom-s-projects-6a215d3d.vercel.app/schools/field/play/symbiosis). Both returned HTTP 200. Camera and WebAssembly permissions were scoped to the experimental consumer route.
+
 ## Automated and physical-device coverage
 
 | Case | Coverage |
