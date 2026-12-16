@@ -249,7 +249,7 @@ describe('Monkey Invaders smoke checks', () => {
     expect(html).toContain("width: 84px;");
     expect(html).toContain("width: 72px;");
     expect(html).toContain("font-size: 10px;");
-    expect(html).toContain('Hold ◀/▶ to move, hold 🍌 to fire. Landscape recommended.');
+    expect(html).toContain('Drag on the playfield to steer. Tap to fire, or hold 🍌.');
   });
 
   it('freezes player input during level transitions before boss spawns', () => {
