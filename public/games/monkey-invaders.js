@@ -1832,11 +1832,7 @@
             const pad = window.innerWidth < 520 ? 14 : 24;
             const availW = Math.max(220, window.innerWidth - pad);
             const availH = Math.max(220, window.innerHeight - getTopReserve() - getBottomReserve() - (window.innerHeight < 740 ? 4 : 12));
-            const scale = Math.min(
-                availW / (hasTouch ? BASE_WIDTH : CABINET_WIDTH),
-                availH / (hasTouch ? BASE_HEIGHT : CABINET_HEIGHT),
-                1,
-            );
+            const scale = Math.min(availW / CABINET_WIDTH, availH / CABINET_HEIGHT, 1);
             window.currentScale = scale;
             gameWrapper.style.width = `${Math.max(220, Math.floor(BASE_WIDTH * scale))}px`;
             gameWrapper.style.height = `${Math.max(180, Math.floor(BASE_HEIGHT * scale))}px`;
