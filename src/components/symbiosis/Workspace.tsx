@@ -7,6 +7,7 @@ import { ChamberMap, Observatory, Orbits, chambers, type Tool as Module } from "
 import { comparisonCode, digest, encodeEnvelope, MAX_QR_BYTES, parseEnvelope, SymbiosisError, utf8 } from "@/lib/symbiosis/envelope";
 import type { Dashboard, RelationshipSummary, Symbiosis, Verification } from "@/lib/symbiosis/protocol";
 import styles from "./symbiosis.module.css";
+import { useHandshakeAudio } from "./useHandshakeAudio";
 
 const QrOutput = dynamic(() => import("./QrOutput").then((module) => module.QrOutput), { ssr: false });
 const QrReader = dynamic(() => import("./QrReader"), { ssr: false });
@@ -36,20 +37,25 @@ function useWorkspace() {
     return () => { active = false; };
   }, []);
 
-  async function operate<T>(action: () => Promise<T>, success: string, receive?: (result: T) => void) {
+  async function operate<T>(action: () => Promise<T>, success: string, receive?: (result: T) => void): Promise<boolean> {
     setBusy(true);
     setNotice("");
     try {
       const result = await action();
       receive?.(result);
-      if (service) setView(await service.dashboard());
+      if (service) {
+        try { setView(await service.dashboard()); }
+        catch { /* A refresh failure does not undo a committed action. */ }
+      }
       setNotice(success);
+      return true;
     } catch (error) {
       setNotice(error instanceof SymbiosisError ? error.message : "Operation failed. Check browser storage or the imported data and try again.");
       if (service) {
         try { setView(await service.dashboard()); }
         catch { setView(undefined); }
       }
+      return false;
     } finally {
       setBusy(false);
     }
@@ -113,25 +119,45 @@ function Identity({ service, view, operate, reduced }: {
   </form>;
 }
 
-function HandshakePanel({ service, view, operate }: {
-  service: Symbiosis; view: Dashboard; operate: ReturnType<typeof useWorkspace>["operate"];
+function HandshakePanel({ service, view, operate, reduced }: {
+  service: Symbiosis; view: Dashboard; operate: ReturnType<typeof useWorkspace>["operate"]; reduced: boolean;
 }) {
   const [input, setInput] = useState("");
   const [method, setMethod] = useState<Verification | "">("");
   const [receipt, setReceipt] = useState("");
   const pending = view.handshake;
+  const [complete, setComplete] = useState("");
+  const audio = useHandshakeAudio(reduced);
+  const sound = <div className={styles.actions}>
+    <button type="button" aria-pressed={audio.enabled} disabled={reduced} onClick={() => void audio.toggle()}>Handshake sound</button>
+    <span>{reduced ? "Silent in reduced sensory mode" : audio.enabled ? "On for this visit to Intersection" : "Off"}</span>
+    {audio.unavailable && <p role="status">Audio is unavailable on this device.</p>}
+  </div>;
+
+  function resolveHarmony() {
+    if (!pending?.fingerprint || !pending.peerFingerprint) return;
+    setComplete(pending.fingerprint);
+    audio.play(view.fingerprint, pending.peerFingerprint, pending.fingerprint);
+  }
+
   if (!pending) {
     const latestReceipt = receipt || view.relationships.findLast((item) => item.handshakeReceipt)?.handshakeReceipt;
     return <>
+      {complete && <figure className={styles.packet} data-packet="opened">
+        <div><Organism fingerprint={complete} generator="Clifford torus"/></div>
+        <figcaption>Two identities. One verified relationship.</figcaption>
+      </figure>}
+      {sound}
       {latestReceipt && <Output value={latestReceipt} title="Send this receipt to finish on the other device" />}
       <p>Begin a new handshake or import an invitation. Agree who starts before you exchange envelopes.</p>
-      <button onClick={() => { setReceipt(""); setInput(""); setMethod(""); void operate(service.beginHandshake, "Invitation ready."); }}>Create invitation</button>
+      <button onClick={() => { setReceipt(""); setInput(""); setMethod(""); setComplete(""); void operate(service.beginHandshake, "Invitation ready."); }}>Create invitation</button>
       <Import value={input} setValue={setInput} />
-      <button disabled={!input.trim()} onClick={() => operate(() => service.respond(input), "Response ready. Compare the entire verification code.", () => setInput(""))}>Accept invitation</button>
+      <button disabled={!input.trim()} onClick={() => operate(() => service.respond(input), "Response ready. Compare the entire verification code.", () => { setInput(""); setComplete(""); })}>Accept invitation</button>
     </>;
   }
   const needsComparison = Boolean(pending.code && pending.next !== "receipt");
   return <>
+    {sound}
     <p className={styles.eyebrow}>{pending.role === "initiator" ? "Initiating device" : "Responding device"} · Invitation {pending.id}</p>
     <p>Expires at {new Date(pending.expires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} on this device.</p>
     <Output value={pending.output} title={pending.next === "response" ? "Send this to the other device" : pending.next === "receipt" ? "Send your signed confirmation" : pending.role === "responder" ? "Return this response to the initiator" : "Original invitation"} />
@@ -158,9 +184,9 @@ function HandshakePanel({ service, view, operate }: {
         if (method) void operate(() => service.confirm(method), "Send your confirmation. Then import the other device’s receipt.");
       }}>Confirm matching code</button>}
       {pending.next === "confirm" && <button disabled={!method || !input.trim()} onClick={() => {
-        if (method) void operate(() => service.acceptProof(input, method), "HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED. Send the receipt.", (wire) => { setReceipt(wire ?? ""); setInput(""); });
+        if (method) void operate(() => service.acceptProof(input, method), "HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED. Send the receipt.", (wire) => { setReceipt(wire ?? ""); setInput(""); resolveHarmony(); });
       }}>Verify and create receipt</button>}
-      {pending.next === "receipt" && <button disabled={!input.trim()} onClick={() => operate(() => service.acceptProof(input), "HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED", () => setInput(""))}>Import receipt and finish</button>}
+      {pending.next === "receipt" && <button disabled={!input.trim()} onClick={() => operate(() => service.acceptProof(input), "HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED", () => { setInput(""); resolveHarmony(); })}>Import receipt and finish</button>}
       <button onClick={() => operate(service.cancelHandshake, "Invitation cancelled.", () => { setInput(""); setMethod(""); })}>Cancel invitation</button>
     </div>
   </>;
@@ -207,21 +233,44 @@ function Garden({ view, service, operate, onHandshake }: {
   </div></>;
 }
 
-function TransmissionMark({ wire, opened = false }: { wire: string; opened?: boolean }) {
-  const [seed, setSeed] = useState("");
+type PacketPhase = "awaiting" | "sealing" | "sealed" | "authenticating" | "opened" | "rejected";
+
+const packetLabel: Record<PacketPhase, string> = {
+  awaiting: "Ciphertext received · awaiting authentication",
+  sealing: "Encrypting and saving locally",
+  sealed: "Encrypted transmission ready",
+  authenticating: "Checking authenticity",
+  opened: "Authenticated transmission",
+  rejected: "Transmission rejected",
+};
+
+function TransmissionMark({ wire, phase, relationship }: { wire: string; phase: PacketPhase; relationship?: string }) {
+  const [visual, setVisual] = useState<{ wire: string; seed: string }>();
   useEffect(() => {
     let active = true;
-    // Only a validated ciphertext envelope reaches the visual digest.
+    // Parse before hashing. Drafts, invalid imports and plaintext never enter the renderer.
     try {
       const envelope = parseEnvelope(wire);
       if (envelope.kind === "message") {
-        void digest("visual/transmission/v1", wire).then((value) => { if (active) setSeed(value); }).catch(() => undefined);
+        const publicEnvelope = encodeEnvelope(envelope);
+        void digest("visual/transmission/v1", publicEnvelope).then((seed) => {
+          if (active) setVisual({ wire, seed });
+        }).catch(() => undefined);
       }
-    } catch { /* Invalid and partial inputs have no public artwork. */ }
+    } catch { /* An invalid import has no ciphertext artwork. */ }
     return () => { active = false; };
   }, [wire]);
-  return seed ? <figure className={styles.packet}><Organism fingerprint={seed} generator={opened ? "Rose" : "Clifford torus"}/>
-    <figcaption>{opened ? "Authenticated transmission" : "Ciphertext geometry"}</figcaption></figure> : null;
+  const seed = visual && visual.wire === wire ? visual.seed : "";
+  return <figure className={styles.packet} data-packet={phase} aria-label={packetLabel[phase]}>
+    <div key={phase} className={styles.packetMotion} aria-hidden="true">
+      {relationship && (phase === "authenticating" || phase === "rejected") && <div className={styles.approach}>
+        <Organism fingerprint={relationship} generator="Fourier"/>
+      </div>}
+      {seed ? <Organism fingerprint={seed} generator={phase === "opened" ? "Rose" : "Clifford torus"}/>
+        : <div className={styles.packetSignal}/>}
+    </div>
+    <figcaption>{packetLabel[phase]}</figcaption>
+  </figure>;
 }
 
 function EncryptPanel({ relationships, service, operate }: {
@@ -230,41 +279,59 @@ function EncryptPanel({ relationships, service, operate }: {
   const [selected, setSelected] = useState("");
   const [text, setText] = useState("");
   const [wire, setWire] = useState("");
+  const [phase, setPhase] = useState<PacketPhase>();
   const verified = relationships.filter(({ status }) => status === "verified");
   const relationship = verified.find(({ id }) => id === selected) ?? verified[0];
   if (!relationship) return <p>Finish a handshake to create an encrypted message.</p>;
   return <>
     <form onSubmit={(event) => {
       event.preventDefault();
-      void operate(() => service.encrypt(relationship.id, text), "Encrypted locally. Ready to share.", (value) => { setText(""); setWire(value); });
+      setWire("");
+      setPhase("sealing");
+      void operate(() => service.encrypt(relationship.id, text), "Encrypted locally. Ready to share.", (value) => {
+        setText(""); setWire(value); setPhase("sealed");
+      }).then((success) => { if (!success) setPhase("rejected"); });
     }}>
-      <label>Verified relationship<select value={relationship.id} onChange={(event) => { setSelected(event.target.value); setWire(""); setText(""); }}>
+      <label>Verified relationship<select value={relationship.id} onChange={(event) => { setSelected(event.target.value); setWire(""); setText(""); setPhase(undefined); }}>
         {verified.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
       </select></label>
       <label>Message<textarea value={text} rows={5} maxLength={4096} spellCheck={false} autoComplete="off" onChange={(event) => setText(event.target.value)} /></label>
       <p>{utf8.encode(text).length} / 4,096 bytes · Plain text, links or short structured data.</p>
       <button disabled={!text || utf8.encode(text).length > 4096}>Encrypt locally</button>
     </form>
-    {wire ? <><TransmissionMark key={wire} wire={wire}/><Output value={wire} title="Encrypted message" /></>
-      : relationship.latestEnvelope && parseEnvelope(relationship.latestEnvelope).kind === "message"
+    {phase && <TransmissionMark wire={wire} phase={phase}/>}
+    {wire ? <Output value={wire} title="Encrypted message" />
+      : phase !== "sealing" && relationship.latestEnvelope && parseEnvelope(relationship.latestEnvelope).kind === "message"
         ? <Output value={relationship.latestEnvelope} title="Share the last encrypted envelope again" /> : null}
   </>;
 }
 
-function DecryptPanel({ service, operate }: { service: Symbiosis; operate: ReturnType<typeof useWorkspace>["operate"] }) {
+function DecryptPanel({ service, operate, relationships }: { service: Symbiosis; operate: ReturnType<typeof useWorkspace>["operate"]; relationships: RelationshipSummary[] }) {
   const [imported, setImported] = useState("");
   const [plaintext, setPlaintext] = useState("");
   const [opened, setOpened] = useState("");
+  const [phase, setPhase] = useState<PacketPhase>("awaiting");
+  let relationship: string | undefined;
+  try {
+    const envelope = parseEnvelope(opened || imported);
+    if (envelope.kind === "message") relationship = relationships.find((item) => item.id === envelope.session)?.visual;
+  } catch { /* Invalid input has no matching visual relationship. */ }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     setPlaintext("");
     setOpened("");
-    void operate(() => service.decrypt(imported), "MESSAGE AUTHENTICATED", (text) => { setPlaintext(text); setOpened(imported); setImported(""); });
+    setPhase("authenticating");
+    void operate(() => service.decrypt(imported), "MESSAGE AUTHENTICATED", (text) => {
+      setPlaintext(text); setOpened(imported); setImported(""); setPhase("opened");
+    }).then((success) => { if (!success) setPhase("rejected"); });
   }
   return <>
-    <Import value={imported} setValue={setImported} />
+    <Import value={imported} setValue={(value) => {
+      setImported(value); setPlaintext(""); setOpened(""); setPhase("awaiting");
+    }} />
     <form onSubmit={submit}><button disabled={!imported.trim()}>Authenticate and decrypt</button></form>
-    {(opened || imported) && <TransmissionMark key={opened || imported} wire={opened || imported} opened={Boolean(opened)}/>}
+    {(opened || imported) && <TransmissionMark wire={opened || imported} phase={phase} relationship={relationship}/>}
     {plaintext && <div className={styles.output}><h3>Authenticated message</h3>
       <pre>{plaintext}</pre><button onClick={() => { setPlaintext(""); setOpened(""); }}>Clear plaintext</button>
     </div>}
@@ -357,13 +424,13 @@ export default function Workspace() {
   let content: ReactNode;
   switch (module) {
     case "My Identity": content = <Identity service={service} view={view} operate={operate} reduced={reduced} />; break;
-    case "The Handshake": content = service && view ? <HandshakePanel service={service} view={view} operate={operate} /> : operationOnly; break;
+    case "The Handshake": content = service && view ? <HandshakePanel service={service} view={view} operate={operate} reduced={reduced}/> : operationOnly; break;
     case "Relationship Garden": content = service && view ? <Garden service={service} view={view} operate={operate} onHandshake={(id) => {
       setModule("The Handshake");
       if (id) void operate(() => service.beginHandshake(id), "Reverification invitation ready. Share it with the same device.");
     }} /> : operationOnly; break;
     case "Encrypt": content = service && view ? <EncryptPanel service={service} relationships={view.relationships} operate={operate} /> : operationOnly; break;
-    case "Decrypt": content = service && view ? <DecryptPanel service={service} operate={operate} /> : operationOnly; break;
+    case "Decrypt": content = service && view ? <DecryptPanel service={service} operate={operate} relationships={view.relationships}/> : operationOnly; break;
     case "QR Creator": content = <QrCreator view={view} />; break;
     case "QR Reader": content = <QrReader />; break;
     case "Mathematics Observatory": content = <Observatory key={view?.fingerprint ?? "sample"} fingerprint={view?.fingerprint}/>; break;

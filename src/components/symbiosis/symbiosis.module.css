@@ -90,3 +90,32 @@
 .packet figcaption { color: #9ec6de; padding-block: .35rem; }
 .shell .sensory { display:flex; align-items:center; gap:.5rem; justify-content:center; }
 .chamber[data-reduced="true"] canvas { filter:saturate(.65); }
+
+.packetMotion { position: relative; isolation: isolate; overflow: hidden; border-radius: .6rem; }
+.packetSignal {
+  min-height: 5rem;
+  background: repeating-linear-gradient(90deg,transparent 0 18px,#598def22 18px 19px),
+    radial-gradient(ellipse at center,#3298bb40,transparent 65%),#071125;
+}
+.packet[data-packet="rejected"] { border-inline-start: 2px solid #ffb980; padding-inline-start: .7rem; }
+.packet[data-packet="rejected"] .packetMotion { filter: saturate(.55); }
+.packet[data-packet="sealed"] .packetMotion { animation: packet-seal .7s ease-out both; }
+.packet[data-packet="opened"] > div:first-child { animation: packet-open .75s ease-out both; }
+.packet[data-packet="authenticating"] .packetMotion, .packet[data-packet="sealing"] .packetMotion {
+  animation: packet-open .48s ease-out both;
+}
+.approach { position:absolute; bottom:0; left:0; width:37%; z-index:1; opacity:.76; pointer-events:none; }
+.packet[data-packet="authenticating"] .approach { animation: packet-approach .42s ease-out both; }
+.packet[data-packet="rejected"] .approach { animation: packet-separate .46s ease-out both; }
+@keyframes packet-seal {
+  from { clip-path: inset(40% 0); filter: brightness(1.6); }
+  to { clip-path: inset(0); filter: brightness(1); }
+}
+@keyframes packet-open {
+  from { clip-path: circle(14% at center); opacity:.45; }
+  to { clip-path: circle(75% at center); opacity:1; }
+}
+@keyframes packet-approach { from { translate: -40% 10%; } to { translate: 24% -8%; } }
+@keyframes packet-separate { from { translate: 24% -8%; } to { translate: -14% 0; } }
+.chamber[data-reduced="true"] .packet div { animation:none; }
+@media (prefers-reduced-motion: reduce) { .packet div { animation:none; } }

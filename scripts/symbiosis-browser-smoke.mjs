@@ -20,6 +20,14 @@ try {
   for (const page of [a, b]) {
     page.on("request", (request) => outbound.push({ url: request.url(), body: request.postData() }));
   }
+  for (const page of [a, b]) await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    window.__scoreStarts = 0;
+    OscillatorNode.prototype.start = function (...args) {
+      window.__scoreStarts++;
+      return start.apply(this,args);
+    };
+  });
   const errors = [];
   const consoleOutput = [];
   for (const page of [a, b]) page.setDefaultTimeout(15_000);
@@ -43,12 +51,17 @@ try {
     await click(page, "Create local identity");
     await page.getByRole("heading", { name: alias }).waitFor();
     await click(page, "Intersection");
+    assert.equal(await page.getByRole("button", { name:"Handshake sound" }).getAttribute("aria-pressed"),"false");
+    await click(page, "Handshake sound");
+    await page.getByRole("button", { name:"Handshake sound", pressed:true }).waitFor();
   }
   await click(a, "Create invitation");
   await paste(b, await payload(a));
   await click(b, "Accept invitation");
   await paste(a, await payload(b));
   await click(a, "Import response");
+  assert.equal(await a.evaluate(() => window.__scoreStarts),0);
+  assert.equal(await b.evaluate(() => window.__scoreStarts),0);
   const aCode = await a.locator("code").last().textContent();
   const bCode = await b.locator("code").last().textContent();
   assert.equal(aCode, bCode);
@@ -62,6 +75,10 @@ try {
   await paste(a, await payload(b));
   await click(a, "Import receipt and finish");
   await a.getByText("HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED", { exact: true }).waitFor();
+  await a.getByText("Two identities. One verified relationship.", { exact:true }).waitFor();
+  await b.getByText("Two identities. One verified relationship.", { exact:true }).waitFor();
+  assert.equal(await a.evaluate(() => window.__scoreStarts),7);
+  assert.equal(await b.evaluate(() => window.__scoreStarts),7);
   console.log(`Two isolated contexts completed handshake in ${Math.round(performance.now() - start)} ms including test interactions.`);
 
   await click(a, "Singularity");
@@ -75,6 +92,7 @@ try {
   await a.getByLabel("Message", { exact: true }).fill(sample);
   await click(a, "Encrypt locally");
   const wire = await payload(a);
+  await a.getByRole("figure",{name:"Encrypted transmission ready"}).waitFor();
   await click(a, "Show QR");
   await a.getByRole("button", { name: "QR PNG" }).waitFor();
   await a.waitForFunction(() => document.querySelector('canvas[aria-label="Machine-readable QR code"]')?.width > 300);
@@ -112,11 +130,14 @@ try {
   assert.equal(await b.getByLabel("Paste the envelope").inputValue(), wire);
   await click(b, "Authenticate and decrypt");
   await b.getByText(sample, { exact: true }).waitFor();
+  await b.getByRole("figure",{name:"Authenticated transmission"}).waitFor();
   await click(b, "Clear plaintext");
   assert.equal(await b.getByText(sample, { exact: true }).count(), 0);
   await paste(b, wire);
   await click(b, "Authenticate and decrypt");
   await b.getByText("MESSAGE ALREADY PROCESSED", { exact: true }).waitFor();
+  await b.getByRole("figure",{name:"Transmission rejected"}).waitFor();
+  assert.equal(await b.getByText(sample, { exact: true }).count(),0);
 
   await android.setOffline(true);
   await a.getByLabel("Message", { exact: true }).fill("Offline test packet");

@@ -20,3 +20,9 @@ The Canvas 2D renderer draws on interaction and uses a short, bounded Genesis se
 ## Observed results
 
 The production-mode Next.js build, targeted lint, and 77 tests across seven suites passed. Chromium 158 ran the two-device flow with 412 px Pixel 7 and 390 px iPhone 13 viewport emulation. The handshake completed in approximately 1.4 seconds including automated interactions. Both widths stayed within the viewport. The Hypercube Gate artwork and standard PNG both decoded to the original encrypted envelope. Camera denial, reload, replay, clearing plaintext, offline encryption in an open tab, and school isolation passed. The test checked 89 browser requests for message leakage. Native camera and share behaviour, physical-device frame rate, and independent cryptographic review remain open.
+
+## Integrated handshake sound and message phases
+
+Intersection keeps sound off on entry. The **Handshake sound** button opts in for the current visit and opens browser audio through a user gesture. The score orders both public identity fingerprints deterministically, derives two motifs from their visual genomes, and resolves to a transcript-derived chord. A device plays it only after the protocol commits its verified relationship. The receiving device must still return the receipt so the initiating device can finish. The eight-group comparison remains authoritative. Sound stops when leaving Intersection or entering reduced sensory mode.
+
+Transmission shows a neutral signal while encrypting. Its finished geometry uses only the serialized encrypted envelope and appears after the local commit succeeds. Resonance shows an unopened envelope, an approach while checking it, and a reveal only after authentication and storage commit. Failure leaves plaintext hidden and shows separation alongside the protocol error. Motion is finite and disabled by system reduced-motion or the workspace's reduced-sensory setting. Text and QR controls never wait for an animation.
