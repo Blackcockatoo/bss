@@ -21,7 +21,12 @@ try {
     page.on("request", (request) => outbound.push({ url: request.url(), body: request.postData() }));
   }
   const errors = [];
-  for (const page of [a, b]) page.on("pageerror", (error) => errors.push(error.message));
+  const consoleOutput = [];
+  for (const page of [a, b]) page.setDefaultTimeout(15_000);
+  for (const page of [a, b]) {
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (entry) => consoleOutput.push(entry.text()));
+  }
   const start = performance.now();
   const initial = await a.goto(base + route);
   await b.goto(base + route);
@@ -49,9 +54,11 @@ try {
   assert.equal(aCode, bCode);
   await choose(a, "in-person");
   await click(a, "Confirm matching code");
+  await a.getByRole("heading", { name: "Send your signed confirmation" }).waitFor();
   await paste(b, await payload(a));
   await choose(b, "trusted-remote");
   await click(b, "Verify and create receipt");
+  await b.getByRole("heading", { name: "Send this receipt to finish on the other device" }).waitFor();
   await paste(a, await payload(b));
   await click(a, "Import receipt and finish");
   await a.getByText("HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED", { exact: true }).waitFor();
@@ -62,10 +69,17 @@ try {
   await click(a, "Encrypt locally");
   const wire = await payload(a);
   await click(a, "Show QR");
-  const download = a.waitForEvent("download");
-  await click(a, "QR PNG");
+  await a.getByRole("button", { name: "QR PNG" }).waitFor();
+  await a.waitForFunction(() => document.querySelector('canvas[aria-label="Machine-readable QR code"]')?.width > 300);
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "QR export must fit the mobile screen");
   const qrPath = join(temporary, "test-qr.png");
-  await (await download).saveAs(qrPath);
+  try {
+    const [download] = await Promise.all([a.waitForEvent("download"), click(a, "QR PNG")]);
+    await download.saveAs(qrPath);
+  } catch (error) {
+    const status = await a.getByRole("status").allTextContents();
+    throw new Error(`QR export produced no downloadable PNG. UI status ${JSON.stringify(status)}. Browser errors ${JSON.stringify(errors)}.`, { cause: error });
+  }
 
   await b.reload();
   await click(b, "Decrypt");
@@ -99,10 +113,11 @@ try {
   const classroomDbs = await school.evaluate(() => indexedDB.databases());
   assert.ok(!classroomDbs.some((db) => db.name === "bss-symbiosis-v1"));
   assert.deepEqual(errors, []);
+  assert.ok(consoleOutput.every((value) => !value.includes(sample) && !value.includes(wire)));
   assert.ok(outbound.every(({ url, body }) => ![sample, encodeURIComponent(sample), wire].some((value) => (url + body).includes(value))));
   assert.ok(outbound.every(({ url }) => new URL(url).origin === new URL(base).origin));
   const widths = await Promise.all([a, b].map((page) => page.evaluate(() => ({
-    viewport: window.innerWidth, document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth,
   }))));
   assert.ok(widths.every(({ viewport, document }) => document <= viewport + 1), JSON.stringify(widths));
   console.log(`QR PNG round-trip, permission denial, reload, replay, local plaintext clearing, offline send, school isolation, and ${outbound.length} request checks passed.`);

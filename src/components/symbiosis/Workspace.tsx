@@ -90,9 +90,18 @@ function Identity({ service, view, operate }: {
   service?: Symbiosis; view?: Dashboard | null; operate: ReturnType<typeof useWorkspace>["operate"];
 }) {
   const [alias, setAlias] = useState("");
+  const [petName, setPetName] = useState("");
+  useEffect(() => {
+    let active = true;
+    void import("@/lib/registry/repository").then(async ({ createPetRepository }) => {
+      const pet = await createPetRepository().loadActiveRecord();
+      if (active && pet) setPetName(pet.name);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
   if (view) return <div className={styles.identity}>
     <Organism fingerprint={view.fingerprint} style="Geometric identity seal" />
-    <div><h3>{view.identity.alias}</h3><p>Local identity · Peers verify it during a handshake.</p>
+    <div><h3>{view.identity.alias}</h3>{petName && <p>MetaPet guardian · {petName}</p>}<p>Local identity · Peers verify it during a handshake.</p>
       <code className={styles.code}>{comparisonCode(view.fingerprint)}</code>
       <details><summary>Device details</summary><dl>
         <dt>Public device ID</dt><dd>{view.identity.device}</dd>
@@ -120,7 +129,7 @@ function HandshakePanel({ service, view, operate }: {
   const [receipt, setReceipt] = useState("");
   const pending = view.handshake;
   if (!pending) {
-    const latestReceipt = receipt || view.relationships.findLast((item) => item.latestEnvelope && parseEnvelope(item.latestEnvelope).kind === "receipt")?.latestEnvelope;
+    const latestReceipt = receipt || view.relationships.findLast((item) => item.handshakeReceipt)?.handshakeReceipt;
     return <>
       {latestReceipt && <Output value={latestReceipt} title="Send this receipt to finish on the other device" />}
       <p>Begin a new handshake or import an invitation. Agree who starts before you exchange envelopes.</p>

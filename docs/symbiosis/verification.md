@@ -8,8 +8,8 @@ Starting source is `c01889075b05f69ca8454f2d3fbdf28fdc91dd79` on GitHub and the 
 | --- | --- |
 | Two independent participants, matching fingerprints, Unicode, reply | Independent test vaults in automated protocol tests. Browser smoke uses two isolated Chromium contexts. |
 | Third party cannot decrypt, tampering, replays, expiry | Protocol tests. Browser smoke tests replay through the UI. |
-| Evolving state, isolation and out-of-order delivery | Protocol tests cover distinct ciphertext operations, bidirectional exchanges and a skipped-key case. No claim of extracting keys or proving cryptographic properties empirically. |
-| Failed inputs and interrupted writes | Protocol tests cover a failed authenticated receive, competing commits and safe retry. A power-loss or physical crash test remains open. |
+| Evolving state, isolation and out-of-order delivery | Protocol tests cover distinct ciphertext operations, bidirectional exchanges and a skipped-key case and a public ratchet-key change after a two-way exchange. No claim of extracting keys or proving cryptographic properties empirically. |
+| Failed inputs and interrupted writes | Protocol tests cover a failed authenticated receive, competing commits, an injected persistence failure before commit and safe retry. A power-loss or physical crash test remains open. |
 | Identity change and explicit replacement | Protocol tests. |
 | Reload, camera denial, QR image import, plaintext clearing, no message egress | Browser smoke. The local fixture uses an exported conventional PNG. |
 | School separation | School route/browser smoke and proxy regression tests. No operational identity UI, vault creation, camera or user-content controls in the classroom module. |

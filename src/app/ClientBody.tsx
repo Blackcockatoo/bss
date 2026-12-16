@@ -69,14 +69,17 @@ import { MIRROR_WORLD } from "@/lib/metapetFeatures";
 import { normalizePetForm, PET_FORM_STORAGE_KEY } from "@/lib/petForms";
 import { SCHOOLS_LOCAL_DATA_RETENTION_DAYS } from "@/lib/schools/storage";
 import { useStore } from "@/lib/store";
+import { SYMBIOSIS_LAB, SYMBIOSIS_PATH } from "@/lib/symbiosis/surface";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-export default function ClientBody({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ClientBody({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === SYMBIOSIS_PATH || pathname === SYMBIOSIS_LAB) return children;
+  return <AppShell>{children}</AppShell>;
+}
+
+function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const mirrorWorld = pathname === MIRROR_WORLD;

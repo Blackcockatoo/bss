@@ -25,6 +25,7 @@ type Relationship = {
   pickle?: string;
   seen: string[];
   latestEnvelope?: string;
+  handshakeReceipt?: string;
 };
 type Pending = {
   role: "initiator" | "responder";
@@ -129,6 +130,7 @@ async function establish(state: State, peer: PublicIdentity, id: string, visual:
       delete old.pickle;
       old.seen = [];
       delete old.latestEnvelope;
+      delete old.handshakeReceipt;
     }
   }
   state.relationships.push({
@@ -291,7 +293,7 @@ export function createSymbiosis(vault: Vault<State> = indexedVault(), clock = Da
         const cipher = pickCipher(session.encrypt(sessionControl("receipt", hash)));
         receipt = encodeEnvelope(await sign(signing, { kind: "receipt", id: proof.id, transcript: hash, cipher } satisfies Omit<Proof, "sig">));
         await establish(state, pending.invite.identity, proof.id, hash, session.pickle(), method, now);
-        state.relationships.at(-1)!.latestEnvelope = receipt;
+        state.relationships.at(-1)!.handshakeReceipt = receipt;
       } else {
         if (pending.role !== "initiator" || !pending.session || !pending.verification || proof.cipher.type !== 1) reject();
         await verify(proof, pending.response.identity);
@@ -372,6 +374,7 @@ export function createSymbiosis(vault: Vault<State> = indexedVault(), clock = Da
         item.status = action === "block" || item.status === "blocked" ? "blocked" : "archived";
         delete item.pickle;
         delete item.latestEnvelope;
+        delete item.handshakeReceipt;
         item.seen = [];
       }
       if (action === "block") {

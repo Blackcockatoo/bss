@@ -80,6 +80,18 @@ describe("content security policy", () => {
     expect(directive(header, "connect-src")).toEqual(["'self'"]);
   });
 
+  it("limits WebAssembly to the isolated experimental workspace", () => {
+    const maps = { ...prod, mapsEnabled: true, mapsForgeOrigin: "https://forge.example" };
+    const workspace = contentSecurityPolicyForPath("/pet/symbiosis", maps, { isolated: true, experimental: true }).header;
+    const school = contentSecurityPolicyForPath("/schools/field/play/symbiosis", maps, { isolated: true, experimental: false }).header;
+    expect(directive(workspace, "script-src")).toContain("'wasm-unsafe-eval'");
+    expect(directive(workspace, "script-src")).not.toContain("'unsafe-eval'");
+    expect(directive(workspace, "connect-src")).toEqual(["'self'"]);
+    expect(directive(workspace, "frame-ancestors")).toEqual(["'none'"]);
+    expect(school).not.toContain("wasm-unsafe-eval");
+    expect(school).not.toContain("forge.example");
+  });
+
   it("only relaxes for development and opt-in maps", () => {
     const dev = buildContentSecurityPolicy({ nonce: "abc", isDevelopment: true });
     expect(directive(dev, "script-src")).toContain("'unsafe-eval'");

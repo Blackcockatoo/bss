@@ -38,13 +38,14 @@ describe("Symbiosis experimental Olm transport", () => {
   it("establishes two independently confirmed peers and exchanges Unicode on persisted sessions", async () => {
     const a = participant("Blue"), b = participant("Amber"), c = participant("Violet");
     await Promise.all([a.ready, b.ready, c.ready]);
-    const { id } = await connect(a.client, b.client);
+    const { id, receipt } = await connect(a.client, b.client);
     const wire = await a.reload().encrypt(id, 'Bunurong 🐍\n{"place":"Frankston"}');
     expect(wire).not.toContain("Frankston");
     await expect(c.client.decrypt(wire)).rejects.toThrow("UNKNOWN RELATIONSHIP");
     await expect(b.reload().decrypt(wire)).resolves.toBe('Bunurong 🐍\n{"place":"Frankston"}');
     await expect(b.client.decrypt(wire)).rejects.toThrow("ALREADY PROCESSED");
     const reply = await b.reload().encrypt(id, "Reply");
+    expect((await b.reload().dashboard())?.relationships[0].handshakeReceipt).toBe(receipt);
     await expect(a.reload().decrypt(reply)).resolves.toBe("Reply");
     expect(JSON.stringify(await a.client.dashboard())).not.toMatch(/pickle|sessionKey|root_key|privateKey/);
     expect((await a.reload().dashboard())?.relationships[0].messages).toBe(2);
@@ -68,6 +69,53 @@ describe("Symbiosis experimental Olm transport", () => {
     await expect(b.client.decrypt(first)).resolves.toBe("one");
     await expect(b.client.decrypt(second)).resolves.toBe("two");
     expect(new Set([first, second, third]).size).toBe(3);
+  });
+
+  it("rotates its public ratchet key after two-way exchanges", async () => {
+    const a = participant("Blue"), b = participant("Amber");
+    await Promise.all([a.ready, b.ready]);
+    const { id } = await connect(a.client, b.client);
+    const ratchetPublic = (wire: string) => {
+      const message = parseEnvelope(wire);
+      if (message.kind !== "message" || message.cipher.type !== 1) throw new Error("Expected an Olm normal message");
+      // Olm v1 serializes a version byte followed by the 32-byte Curve25519 ratchet-key field.
+      const packet = Buffer.from(message.cipher.body, "base64");
+      expect(packet[1]).toBe(0x0a);
+      expect(packet[2]).toBe(32);
+      return packet.subarray(3, 35).toString("hex");
+    };
+    const first = await a.client.encrypt(id, "Sample");
+    const second = await a.client.encrypt(id, "Sample");
+    expect(first).not.toBe(second);
+    expect(ratchetPublic(first)).toBe(ratchetPublic(second));
+    await b.client.decrypt(first);
+    await b.client.decrypt(second);
+    await a.client.decrypt(await b.client.encrypt(id, "Ratchet reply"));
+    const next = await a.client.encrypt(id, "Sample");
+    expect(ratchetPublic(next)).not.toBe(ratchetPublic(second));
+    await expect(b.client.decrypt(next)).resolves.toBe("Sample");
+  });
+
+  it("withholds output when persistence fails and recovers from the prior committed state", async () => {
+    type Data = NonNullable<Parameters<typeof createSymbiosis>[0]> extends import("./vault").Vault<infer T> ? T : never;
+    const backing = indexedVault<Data>(`symbiosis-test-${++ids}`);
+    let fail = false;
+    const a = createSymbiosis({
+      read: backing.read,
+      async commit(...args) {
+        if (fail) throw new Error("Simulated write interruption");
+        await backing.commit(...args);
+      },
+    }, () => now);
+    const b = participant("Amber");
+    await Promise.all([a.createIdentity("Blue"), b.ready]);
+    const { id } = await connect(a, b.client);
+    fail = true;
+    await expect(a.encrypt(id, "Interrupted")).rejects.toThrow("Simulated write interruption");
+    expect((await a.dashboard())?.relationships[0].latestEnvelope).toBeUndefined();
+    expect((await a.dashboard())?.relationships[0].messages).toBe(0);
+    fail = false;
+    await expect(b.client.decrypt(await a.encrypt(id, "Retry"))).resolves.toBe("Retry");
   });
 
   it("prunes handshake material, rejects stale and replayed invitations and refuses unconfirmed proof", async () => {

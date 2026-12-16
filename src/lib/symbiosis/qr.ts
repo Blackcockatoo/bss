@@ -74,6 +74,10 @@ export async function renderQr(canvas: HTMLCanvasElement, payload: string, pixel
   // Integer module scaling keeps the borders sharp through PNG export.
   const modules = QRCode.create(payload, qrOptions).modules.size + 8;
   await QRCode.toCanvas(canvas, payload, { ...qrOptions, scale: Math.max(1, Math.floor(pixels / modules)) });
+  // qrcode sets inline pixel dimensions. Keep the backing image crisp while
+  // letting the responsive stylesheet size the visible preview.
+  canvas.style.removeProperty("width");
+  canvas.style.removeProperty("height");
 }
 
 export function renderQrSvg(payload: string) {
