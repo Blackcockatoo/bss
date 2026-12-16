@@ -6,7 +6,7 @@
 .core canvas { mask-image:radial-gradient(ellipse,#000 21%,#000c 43%,transparent 72%); }
 .origin { width:7px; height:7px; margin:auto; border-radius:50%; background:#e9ffff; box-shadow:0 0 12px 4px #4df4ff; }
 .map button.node { position:absolute; translate:-50% -50%; display:grid; justify-items:center; justify-content:center; gap:0;
-  width:clamp(65px,15.2vw,108px); aspect-ratio:1; border-radius:50%; font-size:clamp(.62rem,1.9vw,.83rem);
+  width:clamp(65px,15.2vw,108px); aspect-ratio:1; border-radius:50%; font-size:clamp(.55rem,1.55vw,.79rem); white-space:nowrap; letter-spacing:-.015em;
   color:#eefaff; background:radial-gradient(ellipse,#132b49 0%,#070e20 66%); border:1px solid var(--light);
   box-shadow:0 0 16px color-mix(in srgb,var(--light) 35%,transparent), inset 0 0 16px #050918; padding:.17rem; }
 .node span { color:var(--light); font-size:clamp(1.15rem,3.4vw,1.85rem); line-height:1.08; text-shadow:0 0 .45rem var(--light); }
@@ -22,4 +22,4 @@
   border-radius:50%; border:1px solid var(--light); box-shadow:0 0 10px var(--light); overflow:hidden; background:#0d1834; }
 .orbitGarden a canvas { height:100%; object-fit:cover; }
 @media (max-width:710px) { .observatory { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:385px) { .map button.node { font-size:.59rem; } }
+@media (max-width:385px) { .map button.node { font-size:.55rem; } }
