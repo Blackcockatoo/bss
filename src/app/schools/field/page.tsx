@@ -1,3 +1,4 @@
+import { SYMBIOSIS_LAB } from "@/lib/symbiosis/surface";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Printer, ShieldCheck } from "lucide-react";
@@ -150,6 +151,12 @@ export default function FieldModePage() {
               className="inline-flex min-h-14 items-center justify-center rounded-xl border border-slate-300 px-6 py-3 text-base font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               Browse the Years 7–8 bridge unit
+            </a>
+            <a
+              href={SYMBIOSIS_LAB}
+              className="inline-flex min-h-14 items-center justify-center rounded-xl border border-slate-300 px-6 py-3 text-base font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+            >
+              Symbiosis Security Laboratory
             </a>
           </div>
 

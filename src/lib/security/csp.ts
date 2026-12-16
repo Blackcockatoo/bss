@@ -46,9 +46,10 @@ export type CspOptions = {
   mapsEnabled?: boolean;
   mapsForgeOrigin?: string | null;
   frameAncestors?: string;
+  allowWasm?: boolean;
 };
 
-export function cspOptionsFromEnv(): Required<Omit<CspOptions, "nonce">> {
+export function cspOptionsFromEnv(): Required<Omit<CspOptions, "nonce" | "allowWasm">> {
   return {
     isDevelopment: process.env.NODE_ENV !== "production",
     mapsEnabled: toEnabled(process.env.NEXT_PUBLIC_ENABLE_MAPS),
@@ -66,6 +67,7 @@ export function buildContentSecurityPolicy(options: CspOptions = {}): string {
     mapsEnabled = false,
     mapsForgeOrigin = null,
     frameAncestors = "'self'",
+    allowWasm = false,
   } = options;
 
   const scriptSrc = new Set<string>(["'self'"]);
@@ -73,6 +75,7 @@ export function buildContentSecurityPolicy(options: CspOptions = {}): string {
     scriptSrc.add(`'nonce-${nonce}'`);
   }
   // React's dev build uses eval for error overlays and stack reconstruction.
+  if (allowWasm) scriptSrc.add("'wasm-unsafe-eval'");
   if (isDevelopment) scriptSrc.add("'unsafe-eval'");
 
   const styleSrc = new Set(["'self'", "'unsafe-inline'"]);
@@ -133,8 +136,10 @@ export function createCspNonce(): string {
 export function contentSecurityPolicyForPath(
   pathname: string,
   options: Omit<CspOptions, "nonce"> = cspOptionsFromEnv(),
+  route = { isolated: false, experimental: false },
 ): { nonce: string | null; header: string } {
   void pathname;
   const nonce = createCspNonce();
-  return { nonce, header: buildContentSecurityPolicy({ ...options, nonce }) };
+  const policy = route.isolated ? { ...options, mapsEnabled: false, frameAncestors: "'none'" } : options;
+  return { nonce, header: buildContentSecurityPolicy({ ...policy, allowWasm: route.experimental, nonce }) };
 }

@@ -1,3 +1,4 @@
+import { operationalPreview, SYMBIOSIS_LAB, SYMBIOSIS_PATH } from "@/lib/symbiosis/surface";
 import { METAPET_ORIGIN, isTeacherWorkspace } from "@/lib/productSurfaces";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -287,6 +288,10 @@ function routeRequest(
 
   const policyId = activePolicyId(request);
 
+  if (pathname === SYMBIOSIS_PATH && (policyId === "schools" || policyId === "field")) {
+    return NextResponse.redirect(sameHostUrl(request, SYMBIOSIS_LAB));
+  }
+
   if (pathname === MIRROR_WORLD && (!policyId || policyId === "core") && !isMirrorWorldPreview()) {
     return new NextResponse(null, { status: 404 });
   }
@@ -320,8 +325,15 @@ function routeRequest(
  * opts every page into dynamic rendering so the nonce is per request).
  */
 export function proxy(request: NextRequest) {
-  const csp = contentSecurityPolicyForPath(request.nextUrl.pathname);
+  const { pathname } = request.nextUrl;
+  const isWorkspace = pathname === SYMBIOSIS_PATH;
+  const policyId = isWorkspace ? activePolicyId(request) : null;
+  const isSymbiosis = isWorkspace || pathname === SYMBIOSIS_LAB;
+  const experimental = isWorkspace && policyId === null && operationalPreview();
+  const csp = contentSecurityPolicyForPath(pathname, undefined, { experimental, isolated: isSymbiosis });
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-bss-symbiosis-preview");
+  if (experimental) requestHeaders.set("x-bss-symbiosis-preview", "1");
   if (csp.nonce) {
     requestHeaders.set(CSP_NONCE_HEADER, csp.nonce);
     requestHeaders.set("Content-Security-Policy", csp.header);
@@ -331,6 +343,13 @@ export function proxy(request: NextRequest) {
     NextResponse.next({ request: { headers: requestHeaders } }),
   );
   response.headers.set("Content-Security-Policy", csp.header);
+  if (isSymbiosis) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Permissions-Policy", experimental
+      ? "camera=(self), microphone=(), geolocation=()"
+      : "camera=(), microphone=(), geolocation=()");
+  }
   return response;
 }
 

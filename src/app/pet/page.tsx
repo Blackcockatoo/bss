@@ -1,5 +1,6 @@
 "use client";
 
+import { SYMBIOSIS_PATH } from "@/lib/symbiosis/surface";
 import { CREEK_PATH } from "@/lib/moss60/living/habitat";
 import { PetPhysicsPlayground } from "@/components/PetPhysicsPlayground";
 import { PetMathRhythm } from "@/components/PetMathRhythm";
@@ -367,6 +368,7 @@ export default function PetPage() {
               <Link href="/app/activities?tab=games" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Gamepad2 aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.playGame}</Link>
               <Link href="/app/activities?tab=vimana" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Rocket aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.exploreTogether}</Link>
               <Link href="/project-forge" className={`${CONTROL_IDLE} flex items-center justify-center rounded-lg border px-3 py-2 font-semibold`}><Wrench aria-hidden="true" className="size-5 shrink-0 text-cyan-200" />{t.makeSomething}</Link>
+              {!IS_SCHOOLS_PROFILE && <a href={SYMBIOSIS_PATH} className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-cyan-400/75 bg-cyan-950 px-3 py-2 font-semibold tracking-wider text-cyan-100 hover:bg-cyan-900 sm:col-span-3"><Shield aria-hidden="true" className="size-5" />SYMBIOSIS</a>}
             </nav>
             <div className="mt-3 flex flex-wrap gap-2">
               {!IS_SCHOOLS_PROFILE && <Link href="/app/world-lab" className={`${CONTROL_IDLE} inline-flex items-center rounded-lg border px-3 py-2`}><Beaker aria-hidden="true" className="size-5 shrink-0 text-teal-200" /> Mathematical World Lab</Link>}

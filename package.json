@@ -26,6 +26,7 @@
     "check:expressions-visual": "node scripts/expressions-visual-baseline.mjs"
   },
   "dependencies": {
+    "@kinsh/vodozemac-wasm": "0.4.2",
     "@radix-ui/react-slot": "^1.2.4",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
