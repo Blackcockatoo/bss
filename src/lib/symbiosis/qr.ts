@@ -4,7 +4,9 @@ import { MAX_ENVELOPE, MAX_QR_BYTES, PREFIX, digest, parseEnvelope, reject, utf8
 export const ART_STYLES = [
   "Living barcode", "Recursive serpent", "Cryptographic mandala", "Digital DNA",
   "Geometric identity seal", "Retro-futuristic transmission", "Black-and-cyan security glyph",
-  "Printable cryptographic postcard",
+  "Printable cryptographic postcard", "MOSS60 Rosetta", "Living Seal",
+  "Serpent Transmission", "Symbiotic Codex", "Hypercube Gate", "Toroidal transmission",
+  "Möbius transmission", "Mathematical constellation",
 ] as const;
 export type ArtStyle = typeof ART_STYLES[number];
 const PART_SIZE = 1_200;

@@ -1,7 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import styles from "./symbiosis.module.css";
+
+const ClassroomMathematics = dynamic(() => import("./Cosmos").then((module) => module.Observatory));
 
 const trials = [
   { title: "Public and private keys", problem: "Blue’s public key is on a poster. Violet has Blue’s private key.", question: "Which key must Blue replace after the leak?", answers: ["The public and private key pair", "Only the poster image"], correct: 0, lesson: "The private key can be used to impersonate Blue. Replace the pair and verify the new fingerprint with contacts." },
@@ -65,12 +68,19 @@ export default function SecurityLaboratory() {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const trial = trials[index];
+  const [showMath, setShowMath] = useState(false);
 
   return <section className={styles.panel} aria-labelledby="lab-title">
     <p className={styles.eyebrow}>Classroom sandbox · Synthetic contacts</p>
     <h2 id="lab-title">Security Laboratory</h2>
     <p>THE CHILD MUST BECOME MORE CAPABLE THAN THE MACHINE.</p>
     <TamperBench />
+    <button aria-expanded={showMath} onClick={() => setShowMath(!showMath)}>{showMath ? "Close" : "Open"} classroom mathematics</button>
+    {showMath && <div className={styles.trial}>
+      <h3>A public pattern and a random key</h3>
+      <p>A fixed seed reproduces the shape. The demonstration above generates fresh random encryption material separately every time.</p>
+      <ClassroomMathematics/>
+    </div>}
     <label>Choose a scenario
       <select value={index} onChange={(event) => { setIndex(Number(event.target.value)); setChoice(null); }}>
         {trials.map(({ title }, i) => <option key={title} value={i}>{title}</option>)}

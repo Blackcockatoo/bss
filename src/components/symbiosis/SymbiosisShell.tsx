@@ -8,7 +8,7 @@ export function SymbiosisShell({ children, school = false }: { children: ReactNo
         <a className={styles.back} href={school ? "/schools/field" : "/pet"}>← {school ? "Field Mode" : "MetaPet"}</a>
         <p className={styles.eyebrow}>META<span>PET</span> / BLUE $NAKE STUDIO</p>
         <h1>Symbiosis</h1>
-        <p className={styles.tagline}>Living Identity. Evolving Encryption.</p>
+        <p className={styles.tagline}>The Mathematics of Mutual Existence</p>
       </div>
       <div className={styles.orbit} aria-hidden="true"><div /><div /><div /><div /></div>
     </header>

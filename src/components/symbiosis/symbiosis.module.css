@@ -84,3 +84,9 @@
 @media (prefers-reduced-motion: reduce) {
   .orbit div { animation: none; }
 }
+
+.chamber { max-width: 65rem; margin: 0 auto; }
+.packet { max-width: 34rem; margin: 1rem auto; }
+.packet figcaption { color: #9ec6de; padding-block: .35rem; }
+.shell .sensory { display:flex; align-items:center; gap:.5rem; justify-content:center; }
+.chamber[data-reduced="true"] canvas { filter:saturate(.65); }

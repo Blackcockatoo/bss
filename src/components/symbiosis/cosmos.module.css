@@ -1,0 +1,25 @@
+.navigation { max-width: 61rem; margin: 0 auto 1.4rem; }
+.map { width: min(100%, 49rem); aspect-ratio: 4 / 3; margin: 0 auto; position:relative; isolation:isolate;
+  background: radial-gradient(ellipse at 50% 48%, #132246 0%, #080f24 43%, transparent 71%); }
+.map .trace { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.core { position:absolute; top:49%; left:50%; translate:-50% -50%; width:38%; pointer-events:none; }
+.core canvas { mask-image:radial-gradient(ellipse,#000 21%,#000c 43%,transparent 72%); }
+.origin { width:7px; height:7px; margin:auto; border-radius:50%; background:#e9ffff; box-shadow:0 0 12px 4px #4df4ff; }
+.map button.node { position:absolute; translate:-50% -50%; display:grid; justify-items:center; justify-content:center; gap:0;
+  width:clamp(65px,15.2vw,108px); aspect-ratio:1; border-radius:50%; font-size:clamp(.62rem,1.9vw,.83rem);
+  color:#eefaff; background:radial-gradient(ellipse,#132b49 0%,#070e20 66%); border:1px solid var(--light);
+  box-shadow:0 0 16px color-mix(in srgb,var(--light) 35%,transparent), inset 0 0 16px #050918; padding:.17rem; }
+.node span { color:var(--light); font-size:clamp(1.15rem,3.4vw,1.85rem); line-height:1.08; text-shadow:0 0 .45rem var(--light); }
+.map button.node[aria-current], .map button.node:hover { background:radial-gradient(ellipse,#285079,#091325 70%); box-shadow:0 0 23px var(--light); }
+.tools { display:flex; flex-wrap:wrap; gap:.45rem; justify-content:center; margin-block:.5rem; }
+.tools [aria-current] { outline:2px solid #73eef5; outline-offset:2px; }
+.alternate { text-align:center; }
+.observatory { display:grid; grid-template-columns:minmax(0, 1.8fr) minmax(15rem,1fr); gap:1rem; }
+.instrument { min-width:0; }
+.formula,.digits { color:#a7f6ff; font:.9rem/1.65 ui-monospace,monospace; overflow-wrap:anywhere; }
+.orbitGarden { position:relative; max-width:42rem; margin:0 auto 1rem; }
+.orbitGarden a { position:absolute; translate:-50% -50%; display:block; width:clamp(44px,12vw,78px); aspect-ratio:1;
+  border-radius:50%; border:1px solid var(--light); box-shadow:0 0 10px var(--light); overflow:hidden; background:#0d1834; }
+.orbitGarden a canvas { height:100%; object-fit:cover; }
+@media (max-width:710px) { .observatory { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:385px) { .map button.node { font-size:.59rem; } }

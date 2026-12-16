@@ -1,0 +1,22 @@
+# The Architecture of Living Mathematics
+
+The recoverable base is commit `134e7a1c6d306fbc1411369a93f31c2c1f67a563`. The seven chambers are an interactive heptagon and heptagram. Their nodes open the existing vault, handshake, relationship, message and QR workflows. Text navigation provides the same actions. The centre is an unbound point until a local identity exists.
+
+## Data and mathematics
+
+- Genesis reads the existing domain-separated public identity fingerprint. The engine interprets all 256 public bits as a big-endian integer and writes it in 92 padded base-seven positions. The seven parameter positions near the end control inclination, frequency, symmetry, recursive depth, curvature or attractor amplitude, orbital phase and spectrum. The remaining digits stay inspectable. Visual version 1 uses the canonical blue MOSS60 strand for the public school sample and the barcode. Existing canonical sequences, Observatory, Pet Registry and saved games are preserved.
+- Intersection has a local two-public-fingerprint Fourier study and a separate transcript-derived tesseract shared by both devices. Swap order can alter the order of local interference traces. The entire existing eight-group comparison code remains the trust check. The dashboard computes the peer's public fingerprint through the existing fingerprint function.
+- Symbiosis plots local relationships on golden-angle orbits. Established relationship organisms use the existing relationship visual identifier. Layers respond to local activity, which stays local and can differ between devices. Layers do not represent cryptographic ratchet steps.
+- Transmission draws after the existing state commit succeeds. Resonance can draw a structurally valid ciphertext envelope before authentication and switches its geometry after the authenticated message is returned. Rejects use the existing status message without displaying plaintext. The art code receives only the ciphertext envelope. QR framing operates outside the QR symbol and its quiet zone.
+- Singularity exposes all generator equations and controls with a canonical reset. Two-dimensional coordinates, three-dimensional quaternion orientation, four-dimensional plane rotation and perspective, and radial normalization to S³ followed by stereographic projection are distinct controls. Near-pole projection is clipped. Clifford-torus curves are constant-parameter slices of the embedded torus in four-dimensional coordinates. Audio is opt-in, plays a short deterministic chord and can be silenced. It is not a trust check.
+- The school route uses the same public mathematics controls with a fixed sample. The encryption teaching demo generates its disposable Web Crypto material independently. It does not access the operational vault.
+
+Import `geometry`, `project`, `visualGenome`, `canonicalControls` and `generators` from `src/lib/symbiosis/mathematics.ts` for another renderer. Pass only public digests and bounded controls from trusted UI code. Use the existing versioned envelopes for transport. Frankston and BLKCK2 integration remain outside this preview.
+
+## Release and verification
+
+The Canvas 2D renderer draws on interaction and uses a short, bounded Genesis sequence. There is no persistent animation loop or new runtime dependency. Mobile viewport emulation exercises the QR workflow. It does not certify a 30 FPS physical-device target. The dependency register, threat model and rollback steps for the existing experimental Olm engine remain applicable. The installed binding still needs a build with the patched vodozemac version and independent review. Use test data only. Roll back by reverting the visual commit on the preview branch or selecting the previous experimental preview deployment. Production requires a separate release decision.
+
+## Observed results
+
+The production-mode Next.js build, targeted lint, and 77 tests across seven suites passed. Chromium 158 ran the two-device flow with 412 px Pixel 7 and 390 px iPhone 13 viewport emulation. The handshake completed in approximately 1.4 seconds including automated interactions. Both widths stayed within the viewport. The Hypercube Gate artwork and standard PNG both decoded to the original encrypted envelope. Camera denial, reload, replay, clearing plaintext, offline encryption in an open tab, and school isolation passed. The test checked 89 browser requests for message leakage. Native camera and share behaviour, physical-device frame rate, and independent cryptographic review remain open.

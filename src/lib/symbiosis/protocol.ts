@@ -51,6 +51,7 @@ type HandshakeSummary = {
   fingerprint?: string;
   code?: string;
   peer?: string;
+  peerFingerprint?: string;
   output: string;
   next: "response" | "confirm" | "receipt";
 };
@@ -174,11 +175,13 @@ export function createSymbiosis(vault: Vault<State> = indexedVault(), clock = Da
     let handshake: HandshakeSummary | undefined;
     if (pending && clock() < pending.invite.expires) {
       const hash = pending.response && await transcript(pending.invite, pending.response);
+      const peer = pending.role === "responder" ? pending.invite.identity : pending.response?.identity;
       handshake = {
         role: pending.role, next: pending.role === "responder" ? "confirm" : pending.session ? "receipt" : "response",
         id: pending.invite.id, expires: pending.invite.expires, output: pending.output,
         fingerprint: hash, code: hash && comparisonCode(hash),
-        peer: pending.role === "responder" ? pending.invite.identity.alias : pending.response?.identity.alias,
+        peer: peer?.alias,
+        peerFingerprint: peer && await publicFingerprint(peer),
       };
     }
     return {

@@ -42,7 +42,7 @@ try {
     await page.getByLabel("Public alias").fill(alias);
     await click(page, "Create local identity");
     await page.getByRole("heading", { name: alias }).waitFor();
-    await click(page, "The Handshake");
+    await click(page, "Intersection");
   }
   await click(a, "Create invitation");
   await paste(b, await payload(a));
@@ -64,7 +64,14 @@ try {
   await a.getByText("HANDSHAKE COMPLETE — RELATIONSHIP ESTABLISHED", { exact: true }).waitFor();
   console.log(`Two isolated contexts completed handshake in ${Math.round(performance.now() - start)} ms including test interactions.`);
 
-  await click(a, "Encrypt");
+  await click(a, "Singularity");
+  await click(a, "Mathematics Observatory");
+  await a.getByLabel("Generator").selectOption("Clifford torus");
+  await a.getByLabel("Projection").selectOption("stereographic");
+  await a.getByLabel("Rotation plane").selectOption("zw");
+  await click(a, "Restore canonical view");
+  assert.equal(await a.getByLabel("Generator").inputValue(),"Tesseract");
+  await click(a, "Transmission");
   await a.getByLabel("Message", { exact: true }).fill(sample);
   await click(a, "Encrypt locally");
   const wire = await payload(a);
@@ -83,6 +90,7 @@ try {
 
   const artworkPath = join(temporary, "test-artwork.png");
   await a.getByText("Printable B$S artwork", { exact: true }).click();
+  await a.getByLabel("Art style").selectOption("Hypercube Gate");
   const [artwork] = await Promise.all([
     a.waitForEvent("download"),
     click(a, "Artwork PNG with readable QR"),
@@ -90,7 +98,7 @@ try {
   await artwork.saveAs(artworkPath);
 
   await b.reload();
-  await click(b, "Decrypt");
+  await click(b, "Resonance");
   await click(b, "Open local reader");
   await click(b, "Start rear camera");
   await b.getByText("Camera unavailable.", { exact: false }).waitFor();

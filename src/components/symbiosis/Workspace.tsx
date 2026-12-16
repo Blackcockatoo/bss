@@ -2,11 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import {
-  ArrowDownToLine, ArrowUpFromLine, BookOpen, Fingerprint, FlaskConical, Handshake, Leaf,
-  QrCode, ScanLine, ShieldCheck, Vault,
-} from "lucide-react";
-import { comparisonCode, encodeEnvelope, MAX_QR_BYTES, parseEnvelope, SymbiosisError, utf8 } from "@/lib/symbiosis/envelope";
+import { ShieldCheck } from "lucide-react";
+import { ChamberMap, Observatory, Orbits, chambers, type Tool as Module } from "./Cosmos";
+import { comparisonCode, digest, encodeEnvelope, MAX_QR_BYTES, parseEnvelope, SymbiosisError, utf8 } from "@/lib/symbiosis/envelope";
 import type { Dashboard, RelationshipSummary, Symbiosis, Verification } from "@/lib/symbiosis/protocol";
 import styles from "./symbiosis.module.css";
 
@@ -14,14 +12,7 @@ const QrOutput = dynamic(() => import("./QrOutput").then((module) => module.QrOu
 const QrReader = dynamic(() => import("./QrReader"), { ssr: false });
 const Organism = dynamic(() => import("./Art").then((module) => module.Organism), { ssr: false });
 const SecurityLaboratory = dynamic(() => import("./SecurityLaboratory"));
-const modules = [
-  { name: "My Identity", icon: Fingerprint }, { name: "The Handshake", icon: Handshake },
-  { name: "Relationship Garden", icon: Leaf }, { name: "Encrypt", icon: ArrowUpFromLine },
-  { name: "Decrypt", icon: ArrowDownToLine }, { name: "QR Creator", icon: QrCode },
-  { name: "QR Reader", icon: ScanLine }, { name: "Key Vault", icon: Vault },
-  { name: "Security Laboratory", icon: FlaskConical }, { name: "Protocol Information", icon: BookOpen },
-] as const;
-type Module = typeof modules[number]["name"];
+const Interference = dynamic(() => import("./Art").then((module) => module.Interference), { ssr: false });
 
 function useWorkspace() {
   const [service, setService] = useState<Symbiosis>();
@@ -86,8 +77,8 @@ function ReaderPanel({ setValue }: { setValue: (value: string) => void }) {
   </>;
 }
 
-function Identity({ service, view, operate }: {
-  service?: Symbiosis; view?: Dashboard | null; operate: ReturnType<typeof useWorkspace>["operate"];
+function Identity({ service, view, operate, reduced }: {
+  service?: Symbiosis; view?: Dashboard | null; operate: ReturnType<typeof useWorkspace>["operate"]; reduced?: boolean;
 }) {
   const [alias, setAlias] = useState("");
   const [petName, setPetName] = useState("");
@@ -100,10 +91,11 @@ function Identity({ service, view, operate }: {
     return () => { active = false; };
   }, []);
   if (view) return <div className={styles.identity}>
-    <Organism fingerprint={view.fingerprint} style="Geometric identity seal" />
+    <Organism fingerprint={view.fingerprint} style="Recursive serpent" birth={!reduced} />
     <div><h3>{view.identity.alias}</h3>{petName && <p>MetaPet guardian · {petName}</p>}<p>Local identity · Peers verify it during a handshake.</p>
       <code className={styles.code}>{comparisonCode(view.fingerprint)}</code>
       <details><summary>Device details</summary><dl>
+        <dt>Public signing key</dt><dd>{view.identity.signingKey}</dd>
         <dt>Public device ID</dt><dd>{view.identity.device}</dd>
         <dt>Created</dt><dd>{new Date(view.identity.created).toLocaleString()}</dd>
         <dt>Version</dt><dd>Symbiosis 1</dd>
@@ -145,8 +137,11 @@ function HandshakePanel({ service, view, operate }: {
     <Output value={pending.output} title={pending.next === "response" ? "Send this to the other device" : pending.next === "receipt" ? "Send your signed confirmation" : pending.role === "responder" ? "Return this response to the initiator" : "Original invitation"} />
     {needsComparison && <div className={styles.verification}>
       <div className={styles.convergence} aria-hidden="true">
-        <Organism fingerprint={view.fingerprint} /><Organism fingerprint={pending.fingerprint ?? ""} style="Cryptographic mandala" />
+        <Organism fingerprint={view.fingerprint}/><Organism fingerprint={pending.peerFingerprint ?? ""}/>
       </div>
+      {pending.peerFingerprint && <Interference first={view.fingerprint} second={pending.peerFingerprint}/>}
+      <figure><Organism fingerprint={pending.fingerprint ?? ""} generator="Tesseract"/>
+        <figcaption>Shared transcript geometry. Compare the full code below.</figcaption></figure>
       <h3>Compare with {pending.peer}</h3>
       <code className={styles.code}>{pending.code}</code>
       <p>Read all eight groups together, in person or through a trusted call. If any part differs, cancel and start again.</p>
@@ -178,8 +173,10 @@ function Garden({ view, service, operate, onHandshake }: {
   const [label, setLabel] = useState("");
   const [confirm, setConfirm] = useState<{ id: string; action: "archive" | "block" | "delete" }>();
   if (!view.relationships.length) return <><p>Your garden grows with each verified relationship.</p><button onClick={() => onHandshake()}>Open The Handshake</button></>;
-  return <div className={styles.garden}>
-    {view.relationships.map((relationship) => <article className={styles.relationship} key={relationship.id}>
+  return <>
+    <Orbits relationships={view.relationships} fingerprint={view.fingerprint}/>
+    <div className={styles.garden}>
+    {view.relationships.map((relationship) => <article id={`relationship-${relationship.id}`} className={styles.relationship} key={relationship.id}>
       <Organism fingerprint={relationship.visual} stage={relationship.messages % 7} />
       <h3>{relationship.label}</h3>
       <p>{relationship.status} · {relationship.method === "in-person" ? "Verified in person" : "Verified remotely"}</p>
@@ -207,7 +204,24 @@ function Garden({ view, service, operate, onHandshake }: {
         </div>
       </div>}
     </article>)}
-  </div>;
+  </div></>;
+}
+
+function TransmissionMark({ wire, opened = false }: { wire: string; opened?: boolean }) {
+  const [seed, setSeed] = useState("");
+  useEffect(() => {
+    let active = true;
+    // Only a validated ciphertext envelope reaches the visual digest.
+    try {
+      const envelope = parseEnvelope(wire);
+      if (envelope.kind === "message") {
+        void digest("visual/transmission/v1", wire).then((value) => { if (active) setSeed(value); }).catch(() => undefined);
+      }
+    } catch { /* Invalid and partial inputs have no public artwork. */ }
+    return () => { active = false; };
+  }, [wire]);
+  return seed ? <figure className={styles.packet}><Organism fingerprint={seed} generator={opened ? "Rose" : "Clifford torus"}/>
+    <figcaption>{opened ? "Authenticated transmission" : "Ciphertext geometry"}</figcaption></figure> : null;
 }
 
 function EncryptPanel({ relationships, service, operate }: {
@@ -231,7 +245,7 @@ function EncryptPanel({ relationships, service, operate }: {
       <p>{utf8.encode(text).length} / 4,096 bytes · Plain text, links or short structured data.</p>
       <button disabled={!text || utf8.encode(text).length > 4096}>Encrypt locally</button>
     </form>
-    {wire ? <Output value={wire} title="Encrypted message" />
+    {wire ? <><TransmissionMark key={wire} wire={wire}/><Output value={wire} title="Encrypted message" /></>
       : relationship.latestEnvelope && parseEnvelope(relationship.latestEnvelope).kind === "message"
         ? <Output value={relationship.latestEnvelope} title="Share the last encrypted envelope again" /> : null}
   </>;
@@ -240,16 +254,19 @@ function EncryptPanel({ relationships, service, operate }: {
 function DecryptPanel({ service, operate }: { service: Symbiosis; operate: ReturnType<typeof useWorkspace>["operate"] }) {
   const [imported, setImported] = useState("");
   const [plaintext, setPlaintext] = useState("");
+  const [opened, setOpened] = useState("");
   function submit(event: FormEvent) {
     event.preventDefault();
     setPlaintext("");
-    void operate(() => service.decrypt(imported), "MESSAGE AUTHENTICATED", (text) => { setPlaintext(text); setImported(""); });
+    setOpened("");
+    void operate(() => service.decrypt(imported), "MESSAGE AUTHENTICATED", (text) => { setPlaintext(text); setOpened(imported); setImported(""); });
   }
   return <>
     <Import value={imported} setValue={setImported} />
     <form onSubmit={submit}><button disabled={!imported.trim()}>Authenticate and decrypt</button></form>
+    {(opened || imported) && <TransmissionMark key={opened || imported} wire={opened || imported} opened={Boolean(opened)}/>}
     {plaintext && <div className={styles.output}><h3>Authenticated message</h3>
-      <pre>{plaintext}</pre><button onClick={() => setPlaintext("")}>Clear plaintext</button>
+      <pre>{plaintext}</pre><button onClick={() => { setPlaintext(""); setOpened(""); }}>Clear plaintext</button>
     </div>}
   </>;
 }
@@ -333,11 +350,13 @@ function ProtocolInformation() {
 
 export default function Workspace() {
   const [module, setModule] = useState<Module>("My Identity");
+  const [reduced, setReduced] = useState(false);
+  const chamber = chambers.find(({tools}) => (tools as readonly string[]).includes(module));
   const { service, view, notice, busy, operate } = useWorkspace();
   const operationOnly = <p>Set up your local identity in My Identity to use this section.</p>;
   let content: ReactNode;
   switch (module) {
-    case "My Identity": content = <Identity service={service} view={view} operate={operate} />; break;
+    case "My Identity": content = <Identity service={service} view={view} operate={operate} reduced={reduced} />; break;
     case "The Handshake": content = service && view ? <HandshakePanel service={service} view={view} operate={operate} /> : operationOnly; break;
     case "Relationship Garden": content = service && view ? <Garden service={service} view={view} operate={operate} onHandshake={(id) => {
       setModule("The Handshake");
@@ -347,22 +366,18 @@ export default function Workspace() {
     case "Decrypt": content = service && view ? <DecryptPanel service={service} operate={operate} /> : operationOnly; break;
     case "QR Creator": content = <QrCreator view={view} />; break;
     case "QR Reader": content = <QrReader />; break;
+    case "Mathematics Observatory": content = <Observatory key={view?.fingerprint ?? "sample"} fingerprint={view?.fingerprint}/>; break;
     case "Key Vault": content = <KeyVault service={service} view={view} operate={operate} />; break;
     case "Protocol Information": content = <ProtocolInformation />; break;
     case "Security Laboratory": content = <SecurityLaboratory />; break;
   }
   return <>
     <aside className={styles.warning}><ShieldCheck aria-hidden="true" /><p><strong>Experimental preview.</strong> Use test data only. Independent security review is pending.</p></aside>
-    <div className={styles.dashboard}>
-      <div><span>Identity</span><strong>{view?.identity.alias ?? "Create on this device"}</strong></div>
-      <div><span>Verified relationships</span><strong>{view?.relationships.filter(({ status }) => status === "verified").length ?? 0}</strong></div>
-      <div><span>Storage</span><strong>{service ? "Local browser vault" : "Checking availability"}</strong></div>
-    </div>
-    <div className={styles.workspace}>
-      <nav className={styles.nav} aria-label="Symbiosis modules">
-        {modules.map(({ name, icon: Icon }) => <button key={name} aria-current={module === name ? "page" : undefined} onClick={() => setModule(name)}><Icon aria-hidden="true" />{name}</button>)}
-      </nav>
+    <label className={styles.sensory}><input type="checkbox" checked={reduced} onChange={(event) => setReduced(event.target.checked)}/> Reduced sensory mode</label>
+    <ChamberMap selected={module} onSelect={setModule} fingerprint={view?.fingerprint ?? ""}/>
+    <div className={styles.chamber} data-reduced={reduced}>
       {module === "Security Laboratory" ? content : <section className={styles.panel} aria-labelledby="module-title">
+        <p className={styles.eyebrow}>{chamber?.name}</p>
         <h2 id="module-title">{module}</h2>
         <fieldset disabled={busy} className={styles.fieldset}>{content}</fieldset>
       </section>}
