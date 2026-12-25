@@ -6,6 +6,7 @@ import { GeometryAvatarRenderer } from '@/components/GeometryAvatarRenderer';
 import { VisualDNAPet } from '@/components/VisualDNAPet';
 import { PetRuntimeDiagnostics } from '@/components/dev/PetRuntimeDiagnostics';
 import { AliveControls } from "@/pet/alive/AliveControls";
+import { ENFORCE_CHILD_SAFE_BOUNDARY } from "@/lib/env/features";
 import { AliveProvider, SceneCuePlayer } from "@/pet/alive/AliveContext";
 import { usePetRegistryStore } from "@/lib/registry/runtime";
 import { useStore } from '@/lib/store';
@@ -77,7 +78,9 @@ export function PetRuntimeStage({
   const careAppearance = resolveCareAppearance(vitals, recent);
 
   function withPerformance(children: React.ReactNode) {
-    if (!interactivePerformance || !record) return children;
+    if (!interactivePerformance || !record || ENFORCE_CHILD_SAFE_BOUNDARY ||
+      !/^\/pet\/?$/.test(window.location.pathname) ||
+      /(^|\.)metapet\.school\.?$/i.test(window.location.hostname)) return children;
     return <AliveProvider key={`${record.petId}:${petType}:${record.genomeHash?.redHash ?? ""}:${record.genomeHash?.blueHash ?? ""}:${record.genomeHash?.blackHash ?? ""}`} record={record} form={petType} editing={Boolean(addonEditMode)}
       resting={careAppearance === "cocoon"} controls={<AliveControls petId={record.petId} />}>
       <SceneCuePlayer cue={sceneCue} />

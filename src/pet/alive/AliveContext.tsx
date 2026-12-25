@@ -13,12 +13,14 @@ import { usePetRegistryStore } from "@/lib/registry/runtime";
 import type { PetForm } from "@/lib/petForms";
 import { CreatureMath } from "@/components/living-math/CreatureMath";
 import { companionSignature } from "@/lib/moss60/living/creature";
-import { chooseWeighted, sampleMath } from "@/lib/moss60/living/core";
+import { blank, favourite, habitat, initial, nextMoment, rituals, type Activity } from "./genesis";
+import { habitStore } from "./habits";
+import { Habitat, Habits } from "./Habitat";
 import { deriveMoss60Embodiment } from "@/lib/moss60/embodiment";
 import { seedFor } from "@/lib/expressions/studio";
 import { getGenomeVisualFingerprint } from "@/visual-dna/bodyForgeAdapter";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { CUE_PRIORITY, createDirector, idleDelayMs, idleExpression, type Director } from "./director";
+import { CUE_PRIORITY, createDirector, idleDelayMs, type Director } from "./director";
 import { readGreetingHabit, rememberedGreetingSide, updateGreetingHabit, writeGreetingHabit } from "./greetingHabit";
 import type { SceneCue } from "./sceneCue";
 import { CARE_RESPONSE_MS, careCue, directorVoicesCare } from "./careCues";
@@ -134,6 +136,22 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   }
   const clock = useRef({ stage: record.evolution.state, ceremonyUntil: 0, editing });
   const signature = companionSignature(record.genome);
+  const [store] = useState(() => habitStore(record.petId));
+  const recent = useRef<Activity | null>(null);
+  const scene = useRef({ garden, drawing, resting });
+  useEffect(() => { scene.current = { garden, drawing, resting }; }, [garden, drawing, resting]);
+  const [moment, setMoment] = useState(initial);
+  const [time, setTime] = useState(() => new Date());
+  useEffect(() => {
+    const update = () => { if (!document.hidden) setTime(new Date()); };
+    const timer = window.setInterval(update, 60_000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  const place = habitat(signature.seed, time.getHours(), time.getMonth(), garden);
   const [director] = useState(() => createDirector({
     signature,
     form, personality: record.traits.personality, embodiment: deriveMoss60Embodiment(record.genome), seed: seedFor(getGenomeVisualFingerprint(record.genome)),
@@ -147,6 +165,15 @@ export function AliveProvider({ record, form, editing, children, controls, resti
         (!directorVoicesCare(form) && !!state.lastAction && now - state.lastActionAt < CARE_RESPONSE_MS);
     },
     reduced: () => guardian.current || matchMedia("(prefers-reduced-motion: reduce)").matches,
+    onActivity: activity => {
+      if (scene.current.resting || scene.current.drawing) return;
+      recent.current = activity;
+      void store.change({ activity, garden: scene.current.garden });
+    },
+    learnedReply: activity => {
+      if (scene.current.resting || useStore.getState().vitals.energy < 40) return;
+      return favourite(store.read().memory ?? blank) === activity ? rituals[activity].reply : undefined;
+    },
     onGreeting: side => {
       const score = habit.current;
       if (score === null) return;
@@ -157,6 +184,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       }
     },
   }));
+  const paused = useSyncExternalStore(director.subscribePolicy, director.isPaused, off);
   const trace = useFigureEight(matched => {
     if (!matched) {
       setStageStatus("Draw two sideways eights in one stroke, starting near the centre.");
@@ -199,13 +227,16 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   const welcome = useCallback(() => {
     const direction = rememberedGreetingSide(habit.current);
     const playful = director.personality.playfulness >= 60;
-    director.play(direction ? "curious" : playful ? "hello" : "peace", {
+    if (scene.current.resting || useStore.getState().vitals.energy < 40) return;
+    const best = director.getMode() === "playful" && favourite(store.read().memory ?? blank);
+    director.play(best ? rituals[best].greeting : direction ? "curious" : playful ? "hello" : "peace", {
       source: "ambient", intensity: playful ? .77 : .57,
       duration: direction ? 910 : playful ? 1350 : 1700,
       direction: direction || undefined,
     });
-  }, [director]);
+  }, [director, store]);
   useEffect(() => {
+    let previous = initial;
     let warmed = false;
     let away = 0;
     let index = 0;
@@ -219,9 +250,21 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       if (!visible.current || document.hidden || reduced || director.isPaused()) return;
       timeout = window.setTimeout(() => {
         const { vitals } = useStore.getState();
-        const variation = chooseWeighted(signature.behaviourWeights, sampleMath(signature.seed, index));
-        const id = idleExpression(director.seed, 4 * index + variation, director.getMode(), vitals.energy < 33, director.personality.curiosity);
-        if (director.play(id, { source: "ambient", intensity: .65 + director.personality.energy / 380 })) index++;
+        const now = new Date();
+        const next = nextMoment(previous, {
+          personality: director.personality, signature, memory: store.read().memory ?? blank,
+          place: habitat(signature.seed, now.getHours(), now.getMonth(), scene.current.garden),
+          mode: director.getMode(), energy: vitals.energy, mood: vitals.mood, resting: scene.current.resting,
+          evolution: clock.current.stage, recent: recent.current, index,
+        });
+        if (!scene.current.drawing && director.play(next.expression, {
+          source: "ambient", intensity: next.intensity, direction: next.direction, duration: next.duration,
+        })) {
+          index++;
+          previous = next;
+          setMoment(next);
+          recent.current = null;
+        }
         schedule();
       }, idleDelayMs(director.seed, index, director.getMode()) * (director.embodiment?.idleRest ?? 1));
     }
@@ -255,7 +298,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       document.removeEventListener("visibilitychange", onVisibility);
       director.stop();
     };
-  }, [director, reduced, signature, welcome]);
+  }, [director, reduced, signature, store, welcome]);
   return <Context.Provider value={director}>
     <MotionContext.Provider value={{ guardianReduced, setGuardianReduced }}>
     <SceneContext.Provider value={{ garden, toggleGarden: () => setGarden(open => !open), setRhythmStatus: setStageStatus }}>
@@ -295,12 +338,21 @@ export function AliveProvider({ record, form, editing, children, controls, resti
               onPointerUpCapture={trace.end}
               onPointerCancel={trace.cancel}
               onLostPointerCapture={trace.cancel}>
-              <CreatureMath signature={signature} form={form} petId={record.petId} inert={editing} resting={resting} reduced={reduced || !stageVisible || drawing}>{children}</CreatureMath>
-              {garden && stageVisible && <MoonlitGarden director={director} />}
+              <CreatureMath signature={signature} form={form} petId={record.petId} inert={editing} resting={resting} reduced={reduced || paused || !stageVisible || drawing}>{children}</CreatureMath>
+              {!resting && !editing && !drawing && <Habitat place={place} moment={moment}
+                still={paused || reduced || !stageVisible} inspect={() => {
+                  const cue = place.rain ? "splash" : place.light === "moonlight" ? "stargazing" : "discovery";
+                  const played = director.play(cue, { source: "touch", direction: moment.direction, record: false });
+                  if (played) director.experience("explore");
+                  setStageStatus(played ? (place.rain ? "A little splash!" : place.light === "moonlight"
+                    ? "Your pet followed the firefly." : "Your pet inspected the seed.") : "Your pet is settling.");
+                }} />}
+              {garden && !resting && stageVisible && <MoonlitGarden director={director} />}
             </div>
             {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
           {controls}
+          <Habits store={store} moment={moment} onErase={() => { recent.current = null; }} />
         </div>
       </HabitContext.Provider>
     </SceneContext.Provider>

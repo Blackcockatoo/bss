@@ -19,7 +19,7 @@ export function RouteTutorialControls({
 
   return (
     <>
-      <OnboardingTutorial scope={scope} forceShowToken={forceShowToken} />
+      {(scope !== "pet" || forceShowToken > 0) && <OnboardingTutorial scope={scope} forceShowToken={forceShowToken} />}
       <Button
         type="button"
         variant="ghost"

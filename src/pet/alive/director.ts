@@ -1,3 +1,4 @@
+import { activityOf, type Activity } from "./genesis";
 import { TAU, wave, type MathSignature } from "@/lib/moss60/living/core";
 import type { Moss60Embodiment } from "@/lib/moss60/embodiment";
 import type { PersonalityTraits } from "@/genome/types";
@@ -71,6 +72,8 @@ type DirectorConfig = {
   blocked: () => boolean; reduced: () => boolean; clock?: Clock;
   embodiment?: Moss60Embodiment;
   signature?: MathSignature;
+  onActivity?: (activity: Activity) => void;
+  learnedReply?: (activity: Activity) => string | undefined;
   onGreeting?: (side: GreetingSide) => void;
 };
 const clock: Clock = {
@@ -89,6 +92,7 @@ export function createDirector(config: DirectorConfig) {
   let lastTick = -Infinity;
   let stillUntil = 0;
   let paused = false;
+  let pendingPair = false;
   let mode: AliveMode = "playful";
   let intensity = 1;
   let exaggeration = .8;
@@ -186,10 +190,19 @@ export function createDirector(config: DirectorConfig) {
       stageTapListeners.add(listener);
       return () => { stageTapListeners.delete(listener); };
     },
+    finishPair() {
+      if (pendingPair && !paused && !recording && !config.blocked()) config.onActivity?.("play");
+      pendingPair = false;
+    },
     clearStageTaps() {
+      pendingPair = false;
       for (const listener of stageTapListeners) listener(null);
     },
+    experience(activity: Activity) {
+      if (!paused && !recording && !config.blocked()) config.onActivity?.(activity);
+    },
     gesture(gesture: Gesture) {
+      if (gesture.kind !== "hover") pendingPair = false;
       if (gesture.tapAt !== undefined && !config.blocked()) {
         for (const listener of stageTapListeners) {
           if (listener(gesture.tapAt)) return true;
@@ -210,12 +223,19 @@ export function createDirector(config: DirectorConfig) {
       const options = touchVariations[gesture.kind];
       const variation = count % 2 === 1 && options && mode === "playful" && !config.reduced()
         ? options[(Math.floor(count / 2) + config.seed % options.length) % options.length] : undefined;
-      const accepted = play(variation ?? gestureExpression(gesture, mode, config.personality), {
+      const activity = activityOf(gesture.kind);
+      const learned = activity && !recording && mode === "playful" && !config.reduced() && count % 2 === 0
+        ? config.learnedReply?.(activity) : undefined;
+      const accepted = play(learned ?? variation ?? gestureExpression(gesture, mode, config.personality), {
         source: "touch", direction: gesture.direction,
         intensity: .79 + clamp(gesture.intensity, 0, 1) * .46,
         duration: gesture.kind === "release" ? 830 : undefined,
       });
       if (accepted) {
+        // Let the beat recogniser disambiguate a pair from the first two taps of a rhythm.
+        if (activity === "play" && gesture.tapAt !== undefined && stageTapListeners.size) {
+          pendingPair = !recording;
+        } else if (activity && !recording) config.onActivity?.(activity);
         gestures.set(gesture.kind, count + 1);
         if (gesture.kind === "tap" && gesture.greetingSide) config.onGreeting?.(gesture.greetingSide);
       }
@@ -230,14 +250,14 @@ export function createDirector(config: DirectorConfig) {
     isPaused: () => paused,
     setPaused(next: boolean) {
       paused = next;
-      if (next) stop();
+      if (next) { pendingPair = false; stop(); }
       for (const listener of policyListeners) listener();
     },
     getMode: () => mode,
     tune(nextMode: AliveMode, nextIntensity: number, nextExaggeration: number) {
       mode = nextMode; intensity = nextIntensity; exaggeration = nextExaggeration;
     },
-    startTake() { stop(); recording = { start: timer.now(), cues: [] }; },
+    startTake() { pendingPair = false; stop(); recording = { start: timer.now(), cues: [] }; },
     finishTake(): PerformanceTake | null {
       const cues = recording?.cues;
       recording = null;

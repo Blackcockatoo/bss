@@ -34,6 +34,7 @@ export function BeatReply({ director, controlClass, onStageStatus }: {
       seededUnit(director.seed, round.current++, 33) < .24;
     const count = extra ? 4 : 3;
     const finish = () => {
+      director.experience("rhythm");
       replying.current = false;
       setMarkers(Array.from({ length: count }, (_, index) => index + 1));
       report(`Reply: three beats${extra ? " and one extra beat" : ""}.`);
@@ -87,12 +88,13 @@ export function BeatReply({ director, controlClass, onStageStatus }: {
     if (fromStage) onStageStatus?.("");
     setMarkers(Array.from({ length: taps.current.length }, (_, index) => index + 1));
     timeout.current = setTimeout(() => {
+      if (fromStage && taps.current.length === 2) director.finishPair();
       taps.current = [];
       setMarkers([]);
       if (!fromStage) setStatus("Start again when you’re ready.");
     }, MAX_BEAT_GAP + 20);
     return false;
-  }, [onStageStatus, play]);
+  }, [director, onStageStatus, play]);
 
   useEffect(() => {
     const unsubscribe = director.subscribeStageTap(at => tap(at, true));

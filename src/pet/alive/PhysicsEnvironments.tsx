@@ -66,6 +66,7 @@ export function PhysicsEnvironments({ director }: { director: Director }) {
         const event = eventBetween(setup, previous, next, director.personality.playfulness >= 60);
         if (event) {
           const replied = director.play(event.expression, { source: "touch", direction: event.direction, record: false });
+          if (replied) director.experience("explore");
           setStatus(replied ? `${event.result} ${event.reply}` : event.result);
         }
         const motion = Math.abs(previous.angle - next.angle) + Math.abs(previous.position - next.position);
