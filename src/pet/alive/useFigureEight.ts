@@ -32,7 +32,7 @@ export function useFigureEight(onFinish: (matched: boolean) => void, enabled: bo
   function move(event: PointerEvent) {
     const active = trace.current;
     if (active?.pointerId !== event.pointerId) return;
-    if (event.timeStamp - active.startedAt > 8000 || active.points.length === 1024) {
+    if (event.timeStamp - active.startedAt > 20000 || active.points.length === 1024) {
       trace.current = null;
       return;
     }
@@ -46,7 +46,7 @@ export function useFigureEight(onFinish: (matched: boolean) => void, enabled: bo
     if (active?.pointerId !== event.pointerId) return;
     trace.current = null;
     active.points.push(sample(event, active));
-    onFinish(event.timeStamp - active.startedAt <= 8000 && isRepeatedFigureEight(active.points));
+    onFinish(event.timeStamp - active.startedAt <= 20000 && isRepeatedFigureEight(active.points));
   }
 
   function cancel(event: PointerEvent) {

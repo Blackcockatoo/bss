@@ -65,7 +65,7 @@ const touchVariations: Partial<Record<Gesture["kind"], readonly string[]>> = {
   swipe: ["spin-out", "blue-streak", "wobbly"],
 };
 
-type CueOptions = { source: CueSource; duration?: number; intensity?: number; direction?: -1 | 1; record?: boolean; replay?: Pick<PerformanceCue, "intensity" | "exaggeration"> };
+type CueOptions = { travel?: number; source: CueSource; duration?: number; intensity?: number; direction?: -1 | 1; record?: boolean; replay?: Pick<PerformanceCue, "intensity" | "exaggeration"> };
 type Clock = { now: () => number; request: (f: FrameRequestCallback) => number; cancel: (id: number) => void };
 type DirectorConfig = {
   form: PetForm; personality: PersonalityTraits; seed: number;
@@ -83,6 +83,7 @@ const clock: Clock = {
 /** Presentation-only channel. Subscribers wake only while a cue is changing. */
 export function createDirector(config: DirectorConfig) {
   const timer = config.clock ?? clock;
+  const travel = new WeakMap<PerformanceCue, number>();
   const timeline: PerformanceTake = { version: 1, form: config.form, cues: [] };
   const listeners = new Set<() => void>();
   const policyListeners = new Set<() => void>();
@@ -132,9 +133,11 @@ export function createDirector(config: DirectorConfig) {
         const phase = TAU * (now - pose.cue.at) / signature.periodMs;
         const sway = wave(signature.harmonics, phase);
         const breath = wave(signature.harmonics, phase + Math.PI / 2);
+        const reach = (travel.get(pose.cue) ?? 0) * Math.sin(Math.PI * (now - pose.cue.at) / pose.cue.duration);
         publish({ ...pose, frame: {
           ...pose.frame,
-          x: pose.frame.x + 7 * sway,
+          x: pose.frame.x + 7 * sway + reach,
+          gazeX: clamp(pose.frame.gazeX + reach / 32, -1, 1),
           y: pose.frame.y + 6 * breath,
           squash: clamp(pose.frame.squash + .035 * breath, -.25, .25),
         } });
@@ -167,6 +170,7 @@ export function createDirector(config: DirectorConfig) {
       now - recording.start <= TAKE_LIMIT_MS) {
       recording.cues.push({ ...cue, at: Math.round(now - recording.start) });
     }
+    if (options.source === "ambient" && options.travel) travel.set(cue, options.travel);
     timeline.cues = current ? [current, cue] : [cue];
     stillUntil = now + Math.min(650, cue.duration);
     if (!request) request = timer.request(tick);

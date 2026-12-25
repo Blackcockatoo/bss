@@ -1,3 +1,4 @@
+import { consumerWorker } from "./consumer";
 import {
   FIELD_MODE_HOME_PATH,
   FIELD_MODE_LESSONS_PATH,
@@ -16,7 +17,7 @@ export interface ServiceWorkerSourceOptions {
 
 function emergencyNoopSource(): string {
   return String.raw`
-const CACHE_PREFIXES = ["meta-pet-shell-", "meta-pet-field-pack-"];
+const CACHE_PREFIXES = ["meta-pet-shell-", "meta-pet-field-pack-", "meta-pet-consumer-"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -78,6 +79,8 @@ function canonicalRequest(path) {
   url.hash = "";
   return new Request(url.href, { credentials: "same-origin" });
 }
+
+${consumerWorker}
 
 async function readMeta(path) {
   const cache = await caches.open(FIELD_META_CACHE);
@@ -420,7 +423,14 @@ async function assetResponse(request) {
     if (cached) return cached;
   }
 
-  return fetch(request);
+  try { return await fetch(request); }
+  catch (error) {
+    if (petAsset(url) && await permitted()) {
+      const cached = await (await caches.open(PET_CACHE)).match(request);
+      if (cached) return cached;
+    }
+    throw error;
+  }
 }
 
 self.addEventListener("fetch", (event) => {
@@ -430,7 +440,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname === FIELD_HOME_PATH || url.pathname.startsWith(FIELD_HOME_PATH + "/")) {
+    event.waitUntil(revokePet().catch(()=>{}));
+  }
   if (request.mode === "navigate") {
+    if (url.href === PET) {
+      event.respondWith(petNavigation(event));
+      return;
+    }
     if (
       url.pathname === FIELD_HOME_PATH ||
       url.pathname.startsWith(FIELD_HOME_PATH + "/")

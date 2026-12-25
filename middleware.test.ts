@@ -558,3 +558,23 @@ describe("content security policy header", () => {
     expect(response.headers.get("content-security-policy")).toContain("default-src 'self'");
   });
 });
+
+describe("consumer offline reload", () => {
+  it("requires an allowed online shell and expires it on Field entry", async () => {
+    const { proxy } = await loadProxy("core");
+    const headers = { "X-Pet-Shell": "warm" };
+    const granted = proxy(new NextRequest("https://example.com/pet", { headers }));
+    expect(granted.headers.get("X-Pet-Shell")).toBe("consumer");
+    expect(granted.cookies.get("metapet-pet-window")?.value).toBe("open");
+    const field = await fieldRequest("/pet");
+    field.headers.set("X-Pet-Shell", "warm");
+    for (const request of [field, new NextRequest("https://metapet.school/pet",{headers}),
+      new NextRequest("https://example.com/schools/field",{headers})]) {
+      const response = proxy(request);
+      expect(response.headers.has("X-Pet-Shell")).toBe(false);
+      expect(response.cookies.get("metapet-pet-window")?.value).toBe("");
+    }
+    const schools = await loadProxy("schools");
+    expect(schools.proxy(new NextRequest("https://example.com/pet",{headers})).headers.has("X-Pet-Shell")).toBe(false);
+  });
+});

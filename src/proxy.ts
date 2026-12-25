@@ -330,6 +330,17 @@ export function proxy(request: NextRequest) {
   const response = routeRequest(request, () =>
     NextResponse.next({ request: { headers: requestHeaders } }),
   );
+  // A short positive signal for offline reload. The HTTP-only policy remains authoritative.
+  if (isFieldModePathname(request.nextUrl.pathname) || fieldCookieIsActive(request)) {
+    response.cookies.delete("metapet-pet-window");
+  } else if (request.nextUrl.pathname === "/pet" && request.method === "GET" &&
+    !activePolicyId(request) && !isPrefetchRequest(request) && !request.headers.has("rsc") &&
+    request.headers.get("X-Pet-Shell") === "warm" && response.status === 200) {
+    response.headers.set("X-Pet-Shell", "consumer");
+    response.cookies.set("metapet-pet-window", "open", {
+      path: "/", secure: request.nextUrl.protocol === "https:", sameSite: "strict", maxAge: 3600,
+    });
+  }
   response.headers.set("Content-Security-Policy", csp.header);
   return response;
 }

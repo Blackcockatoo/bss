@@ -24,3 +24,12 @@
 @keyframes drift { from { translate: -5px -14px; opacity: .2 } to { translate: 8px 20px; opacity: .8 } }
 @keyframes fall { from { translate: 0 -50px; opacity: 0 } 40% { opacity: .65 } to { translate: -12px 76px; opacity: 0 } }
 @keyframes bob { to { translate: 3px -7px; rotate: 18deg; } }
+.pool {
+  position: absolute; width: 22%; bottom: 10%; height: 5%; border-radius: 50%;
+  background: radial-gradient(ellipse, transparent 33%, currentColor 40%, transparent 51%);
+  opacity: .35; animation: ripple 2.4s ease-out infinite;
+}
+.air[data-intent="investigate"] .seed span { box-shadow: 0 0 0 9px #fff2, 0 0 30px currentColor; }
+.air[data-intent="retreat"] .halo { opacity: .06; }
+@keyframes ripple { from { scale: .2; opacity: .65; } to { scale: 1.2; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pool { animation: none; } }

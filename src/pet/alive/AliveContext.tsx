@@ -13,8 +13,9 @@ import { usePetRegistryStore } from "@/lib/registry/runtime";
 import type { PetForm } from "@/lib/petForms";
 import { CreatureMath } from "@/components/living-math/CreatureMath";
 import { companionSignature } from "@/lib/moss60/living/creature";
-import { blank, favourite, habitat, initial, nextMoment, rituals, type Activity } from "./genesis";
+import { blank, favourite, habitat, rituals, type Activity } from "./genesis";
 import { habitStore } from "./habits";
+import { decide, mimic, signatureOf, start } from "./instinct";
 import { Habitat, Habits } from "./Habitat";
 import { deriveMoss60Embodiment } from "@/lib/moss60/embodiment";
 import { seedFor } from "@/lib/expressions/studio";
@@ -113,6 +114,18 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   record: PetRecordV2; form: PetForm; editing: boolean; children: ReactNode; controls: ReactNode; resting?: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!navigator.serviceWorker || !navigator.onLine || process.env.NODE_ENV !== "production") return;
+    let active = true;
+    void navigator.serviceWorker.ready.then(reg => {
+      if (!active || !navigator.onLine) return;
+      const assets = performance.getEntriesByType("resource").map(entry => new URL(entry.name))
+        .filter(url => url.origin === location.origin && url.pathname.startsWith("/_next/static/"))
+        .map(url => url.href);
+      reg.active?.postMessage({ type: "PREPARE_PET", assets });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const habit = useRef<number | null>(null);
   const [habitEnabled, setHabitEnabled] = useState(false);
   const [garden, setGarden] = useState(false);
@@ -140,7 +153,18 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   const recent = useRef<Activity | null>(null);
   const scene = useRef({ garden, drawing, resting });
   useEffect(() => { scene.current = { garden, drawing, resting }; }, [garden, drawing, resting]);
-  const [moment, setMoment] = useState(initial);
+  const sequence = useRef<Activity[]>([]);
+  const [moment, setMoment] = useState(start);
+  const previous = useRef(start);
+  const resetEpisode = useCallback(() => {
+    sequence.current = [];
+    recent.current = null;
+    previous.current = start;
+    setMoment(start);
+  }, []);
+  useEffect(() => store.subscribe(() => {
+    if (!store.read().memory) resetEpisode();
+  }), [store, resetEpisode]);
   const [time, setTime] = useState(() => new Date());
   useEffect(() => {
     const update = () => { if (!document.hidden) setTime(new Date()); };
@@ -168,6 +192,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
     onActivity: activity => {
       if (scene.current.resting || scene.current.drawing) return;
       recent.current = activity;
+      sequence.current = [...sequence.current.slice(-2), activity];
       void store.change({ activity, garden: scene.current.garden });
     },
     learnedReply: activity => {
@@ -236,7 +261,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
     });
   }, [director, store]);
   useEffect(() => {
-    let previous = initial;
+
     let warmed = false;
     let away = 0;
     let index = 0;
@@ -251,17 +276,29 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       timeout = window.setTimeout(() => {
         const { vitals } = useStore.getState();
         const now = new Date();
-        const next = nextMoment(previous, {
+        const next = decide(previous.current, {
           personality: director.personality, signature, memory: store.read().memory ?? blank,
           place: habitat(signature.seed, now.getHours(), now.getMonth(), scene.current.garden),
           mode: director.getMode(), energy: vitals.energy, mood: vitals.mood, resting: scene.current.resting,
           evolution: clock.current.stage, recent: recent.current, index,
         });
+        const echo = mimic(sequence.current, signature);
+        if (echo && next.intent !== "retreat" && next.mood !== "resting" && previous.current.mood !== "resting" &&
+            next.drives.stimulation < 69 && !previous.current.quietTurns &&
+            director.getMode() === "playful" && vitals.mood >= 35 && echo !== previous.current.expression) {
+          next.expression = echo;
+          next.intent = "ritual";
+          next.travel = 0;
+          next.quietTurns = 1;
+          next.mood = "playing";
+        }
         if (!scene.current.drawing && director.play(next.expression, {
+          travel: next.travel,
           source: "ambient", intensity: next.intensity, direction: next.direction, duration: next.duration,
         })) {
           index++;
-          previous = next;
+          previous.current = next;
+          sequence.current = [];
           setMoment(next);
           recent.current = null;
         }
@@ -352,7 +389,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
             {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
           {controls}
-          <Habits store={store} moment={moment} onErase={() => { recent.current = null; }} />
+          <Habits store={store} moment={moment} favouriteObject={signatureOf(signature).object} onErase={resetEpisode} />
         </div>
       </HabitContext.Provider>
     </SceneContext.Provider>

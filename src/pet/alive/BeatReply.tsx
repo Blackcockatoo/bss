@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signatureOf } from "./instinct";
 import { seededUnit } from "@/pet/movement/movementScheduler";
 import type { Director } from "./director";
 import { beatGaps, continuesBeat, MAX_BEAT_GAP, MIN_BEAT_GAP } from "./gestureMath";
@@ -32,6 +33,7 @@ export function BeatReply({ director, controlClass, onStageStatus }: {
     replying.current = true;
     const extra = director.getMode() !== "calm" && director.personality.playfulness >= 65 &&
       seededUnit(director.seed, round.current++, 33) < .24;
+    const accent = director.signature ? signatureOf(director.signature).accent : 0;
     const count = extra ? 4 : 3;
     const finish = () => {
       director.experience("rhythm");
@@ -48,7 +50,7 @@ export function BeatReply({ director, controlClass, onStageStatus }: {
       }
       if (director.isPaused() || director.isReduced()) { finish(); return; }
       const delay = gaps[Math.min(index, gaps.length - 1)] ?? 360;
-      if (!director.play(reply.cue, { source: "touch", duration: Math.min(delay, 460), intensity: .88, record: false })) {
+      if (!director.play(reply.cue, { source: "touch", duration: Math.min(delay, 460), intensity: index === accent ? 1.02 : .78, record: false })) {
         replying.current = false;
         report("The reply paused while your companion settles.");
         return;
