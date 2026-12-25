@@ -16,7 +16,9 @@ try {
   await geometryStage.waitFor();
   const skip=page.getByRole("button",{name:"Skip tutorial",exact:true});
   if(await skip.isVisible()) await skip.click();
-  await geometryStage.evaluate(el=>el.scrollIntoView({block:"center"}));
+  await page.waitForTimeout(1800);
+  await geometryStage.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  await geometryStage.tap({trial:true});
   const stageStatus=page.locator("[data-stage-gesture-status]");
   const centre=await geometryStage.boundingBox();
   for(let n=0;n<3;n++){
@@ -46,6 +48,10 @@ try {
   await page.getByRole("button",{name:"Run twin experiment"}).tap();
   const lab=page.getByRole("region",{name:"Twin experiment"});
   await lab.waitFor();
+  assert.equal(await lab.locator("svg rect").count(),360);
+  assert.ok((await lab.boundingBox()).height<1200);
+  await page.setViewportSize({width:390,height:1600});
+  await lab.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   await lab.screenshot({path:dir+"/twins.png"});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   const initial=await lab.innerText();
