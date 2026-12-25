@@ -1,4 +1,4 @@
-# Second Genesis · B$S-CV100
+# Second Genesis · Blue Snake Studios CV100
 
 ## For Tom
 
