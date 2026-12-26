@@ -203,44 +203,83 @@ try {
   quiet.setDefaultTimeout(20_000);
   quiet.on("pageerror", error => problems.push(error.message));
   async function distinctFrames(form) {
-    await touch(quiet, form).click();
-    await quiet.locator("[data-alive-cue]").first().waitFor();
-    const frames = new Set();
-    for (let index = 0; index < 4; index++) {
-      // Sample only the layers the performance director owns: Auralia's SVG motion group (transform,
-      // aura and particles) and Geometry's motion wrapper (transform and aura ring). Touch ripples and
-      // the locked Geometry renderer's own OS-governed idle are not part of the director's policy.
-      frames.add(await touch(quiet, form).evaluate(node => {
-        const stage = node.closest("[data-alive-stage]");
-        return [...stage.querySelectorAll("[data-alive-cue]")].map(layer => {
-          const own = [...layer.children].filter(child => child.matches("[aria-hidden], g[pointer-events]"));
-          return `${layer.getAttribute("transform") ?? ""}|${layer.getAttribute("style") ?? ""}|${own.map(child => child.outerHTML).join()}`;
-        }).join();
-      }));
-      await quiet.waitForTimeout(140);
-    }
+    // Capture the whole active cue in the page. Remote polling could miss the
+    // 650 ms still entirely, or count its removal as a second pose.
+    const surface = touch(quiet, form);
+    await surface.evaluate(node => {
+      const stage = node.closest("[data-alive-stage]");
+      node.addEventListener("pointerdown", () => {
+        const frames = new Set();
+        let count = 0;
+        const deadline = performance.now() + 10000;
+        function sample() {
+          const layers = [...stage.querySelectorAll("[data-alive-cue]")];
+          if (!layers.length && count) {
+            node.dataset.motionSamples = JSON.stringify([count, frames.size]);
+            return;
+          }
+          if (performance.now() >= deadline) return;
+          if (layers.length) {
+            count++;
+            frames.add(layers.map(layer => {
+              const own = [...layer.children].filter(child => child.matches("[aria-hidden], g[pointer-events]"));
+              return `${layer.getAttribute("transform") ?? ""}|${layer.getAttribute("style") ?? ""}|${own.map(child => child.outerHTML).join()}`;
+            }).join());
+          }
+          requestAnimationFrame(sample);
+        }
+        delete node.dataset.motionSamples;
+        requestAnimationFrame(sample);
+      }, { once: true });
+    });
+    await surface.click();
+    await quiet.locator("[data-alive-touch][data-motion-samples]").first().waitFor();
+    const [count, distinct] = JSON.parse(await surface.getAttribute("data-motion-samples"));
+    assert.ok(count >= 4, "need at least four active frames before cue removal");
     await quiet.locator("[data-alive-cue]").first().waitFor({ state: "detached" });
-    return frames.size;
+    return distinct;
   }
   await quiet.goto(origin + "/pet");
   await touch(quiet, "auralia").waitFor();
   await dismissTutorial(quiet);
   assert.ok(await distinctFrames("auralia") > 1, "the performance should move before the switch is on");
   await quiet.getByRole("button", { name: /Advanced \/ Mechanics Lab/ }).click();
+  const settingsLab = quiet.getByRole("dialog", { name: /Mechanics Lab/ });
+  await settingsLab.getByRole("button", { name: "Systems", exact: true }).click();
+  await settingsLab.getByRole("button", { name: "Pet tools", exact: true }).click();
   const reduceSwitch = quiet.getByRole("switch", { name: "Toggle reduce motion" });
   await reduceSwitch.click();
   assert.equal(await reduceSwitch.getAttribute("aria-checked"), "true");
   assert.equal(await distinctFrames("auralia"), 1);
   // The saved switch also applies to forms without a switch of their own.
-  await quiet.evaluate(key => localStorage.setItem(key, "geometry"), settings);
+  await quiet.getByRole("button", { name: /Advanced.*Mechanics Lab/ }).click();
+  await settingsLab.getByRole("button", { name: "Form", exact: true }).click();
+  await settingsLab.getByRole("button", { name: "Geometry / Sri Yantra", exact: true }).click();
+  await settingsLab.getByRole("button", { name: "Close", exact: true }).click();
+  await touch(quiet, "geometry").waitFor();
+  // The registered pet's progress supersedes the local presentation hint.
+  // Wait for its real write before reloading the saved preference fixtures.
+  await quiet.waitForFunction(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("MetaPetRegistryDB", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const request = db.transaction("petRecords").objectStore("petRecords").getAll();
+        request.onsuccess = () => resolve(request.result[0]?.progress?.petType === "geometry");
+        request.onerror = () => reject(request.error);
+      });
+    } finally { db.close(); }
+  });
   await quiet.evaluate(() => localStorage.removeItem("auralia_guardian_state"));
   await quiet.reload();
   await touch(quiet, "geometry").waitFor();
   assert.ok(await distinctFrames("geometry") > 1, "Geometry's performance should move without the saved switch");
-  await quiet.evaluate(key => {
-    localStorage.setItem(key, "geometry");
+  await quiet.evaluate(() => {
     localStorage.setItem("auralia_guardian_state", JSON.stringify({ accessibility: { reduceMotion: true, highContrast: false, audioOffByDefault: true } }));
-  }, settings);
+  });
   await quiet.reload();
   await touch(quiet, "geometry").waitFor();
   assert.equal(await distinctFrames("geometry"), 1);
