@@ -31,16 +31,28 @@ async function preparePet(assets) {
   const cache = await caches.open(PET_CACHE);
   // Publish HTML last. Failed installation cannot replace a functioning shell.
   const queue = [...urls];
-  while (queue.length && ticket === generation) {
-    await Promise.all(queue.splice(0,8).map(async url => {
-      if (await cache.match(url)) return;
-      const response = await fetch(url,{redirect:"error"});
-      if (!response.ok || response.headers.get("content-type")?.includes("html")) throw Error("Asset missing");
-      await cache.put(url,response);
-    }));
+  const added = [];
+  let published = false;
+  try {
+    while (queue.length && ticket === generation) {
+      // Wait for every sibling before cleanup. An early rejection can otherwise
+      // leave a late cache.put behind even after a new warm-up starts.
+      const batch = await Promise.allSettled(queue.splice(0,8).map(async url => {
+        if (await cache.match(url)) return;
+        const response = await fetch(url,{redirect:"error"});
+        if (!response.ok || response.headers.get("content-type")?.includes("html")) throw Error("Asset missing");
+        await cache.put(url,response);
+        added.push(url);
+      }));
+      const failure = batch.find(item => item.status === "rejected");
+      if (failure) throw failure.reason;
+    }
+    if (!(await permitted()) || ticket !== generation) return;
+    await cache.put(PET,page);
+    published = true;
+  } finally {
+    if (!published) await Promise.allSettled(added.map(url => cache.delete(url)));
   }
-  if (!(await permitted()) || ticket !== generation) return;
-  await cache.put(PET,page);
   for (const key of await cache.keys()) {
     if (key.url !== PET && !urls.has(key.url)) await cache.delete(key);
   }

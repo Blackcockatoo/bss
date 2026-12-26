@@ -213,6 +213,7 @@ export function parseFieldBackup(source: string): FieldBackupFile {
 
   const parsed = parseJson(source, "Backup file") as Partial<FieldBackupFile>;
   if (
+    !parsed ||
     parsed.kind !== FIELD_BACKUP_KIND ||
     parsed.schemaVersion !== FIELD_BACKUP_SCHEMA_VERSION ||
     parsed.product !== "MetaPet Field Mode — Australian Schools" ||
@@ -270,20 +271,34 @@ export function applyFieldBackup(
   ];
   for (const key of managedKeys) snapshot.set(key, storage.getItem(key));
 
+  // Storage operations are individually atomic. Reversing only successful
+  // mutations walks back through states that already fitted the quota.
+  const changed: string[] = [];
   try {
     for (const key of FIELD_BACKUP_STORAGE_KEYS) {
-      const value = backup.entries[key];
-      if (typeof value === "string") storage.setItem(key, value);
-      else storage.removeItem(key);
+      const value = backup.entries[key] ?? null;
+      if (snapshot.get(key) === value) continue;
+      if (value === null) storage.removeItem(key);
+      else storage.setItem(key, value);
+      changed.push(key);
     }
     storage.setItem(
       SCHOOLS_LOCAL_STATE_META_STORAGE_KEY,
       JSON.stringify({ updatedAt: now }),
     );
   } catch (error) {
-    for (const [key, value] of snapshot) {
-      if (value === null) storage.removeItem(key);
-      else storage.setItem(key, value);
+    let incomplete = false;
+    for (const key of changed.reverse()) {
+      const prior = snapshot.get(key);
+      try {
+        if (prior == null) storage.removeItem(key);
+        else storage.setItem(key, prior);
+      } catch {
+        incomplete = true;
+      }
+    }
+    if (incomplete) {
+      throw new Error("Restore stopped. Some previous records could not be recovered. Keep your backup and check this device before continuing.");
     }
     throw error;
   }

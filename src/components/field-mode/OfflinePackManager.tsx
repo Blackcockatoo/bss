@@ -96,15 +96,18 @@ export function OfflinePackManager() {
       const blob = new Blob([serializeFieldBackup(backup)], {
         type: "application/json",
       });
+      if (blob.size > FIELD_BACKUP_MAX_BYTES) {
+        throw new Error("This backup exceeds the 5 MB restore limit. No records were changed. Keep this device available.");
+      }
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
       anchor.download = `metapet-field-backup-${backup.createdAt.slice(0, 10)}.json`;
       anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice({
         tone: "success",
-        message: "Local classroom backup downloaded. Keep it in a teacher-controlled location.",
+        message: "Check your downloads for the backup. Keep it in a teacher-controlled location.",
       });
     } catch (error) {
       setNotice({
@@ -122,9 +125,11 @@ export function OfflinePackManager() {
         throw new Error("This backup is larger than the 5 MB safety limit.");
       }
       const backup = parseFieldBackup(await file.text());
+      const count = Object.keys(backup.entries).length;
+      if (!count) throw new Error("This file contains no classroom records. Nothing was changed.");
       if (
         !window.confirm(
-          "Replace the current Field classroom records on this device with this backup?",
+          `Restore ${count} record groups from ${backup.createdAt.slice(0, 10)}? This replaces Field records on this device and removes any groups missing from the backup. Download a copy of current records first.`,
         )
       ) {
         return;
@@ -314,7 +319,7 @@ export function OfflinePackManager() {
               <Download className="h-5 w-5" />
               Download local backup
             </button>
-            <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-cyan-300 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-950">
+            <label className="focus-within:ring-4 focus-within:ring-cyan-600 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-cyan-300 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-950">
               <Upload className="h-5 w-5" />
               Restore backup
               <input

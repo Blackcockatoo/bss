@@ -1,7 +1,7 @@
 import { blank, learn, type Activity, type Affinities } from "./genesis";
 
 type Change = "enable" | "erase" | { activity: Activity; garden: boolean };
-export type Snapshot = { memory: Affinities | null; error: string };
+export type Snapshot = { memory: Affinities | null; error: string; retryEnable?: boolean };
 const off: Snapshot = { memory: null, error: "" };
 const keys = Object.keys(blank) as (keyof Affinities)[];
 
@@ -38,7 +38,7 @@ export function habitStore(id: string) {
     try {
       if (!navigator.locks) {
         if (action === "erase") { localStorage.removeItem(key); refresh(); return; }
-        publish({ memory: null, error: "Saving needs a browser with Web Locks." });
+        publish({ memory: null, error: "Saving needs a browser with Web Locks.", retryEnable: true });
         return;
       }
       await navigator.locks.request(key, () => {
@@ -53,7 +53,17 @@ export function habitStore(id: string) {
         refresh();
       });
     } catch {
-      publish({ memory: null, error: "Storage change failed. Saved habits may remain. Retry erasing here." });
+      if (typeof action !== "string") {
+        // Re-read under failure rather than treating an unsuccessful update as erasure.
+        refresh();
+        if (snapshot.memory) {
+          publish({ memory: snapshot.memory, error: "Could not save this interaction. Showing the last saved habits. Check device storage and try again." });
+        }
+        return;
+      }
+      publish({ memory: null, error: action === "erase"
+        ? "Could not erase habits. Check browser storage and retry."
+        : "Could not enable habits. Check browser storage and try again.", retryEnable: action === "enable" });
     }
   }
   return {

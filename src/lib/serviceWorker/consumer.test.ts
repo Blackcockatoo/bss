@@ -55,3 +55,41 @@ it("refuses a cached pet on expired permission, Field entry or School and rotate
   expect(rows.get("meta-pet-field-pack-v1")).toBe("school");
   expect((await visit()).status).toBe(503);
 });
+
+it("discards partially downloaded assets after interruption and preserves the last working page",async()=>{
+  const origin="https://example.com";
+  const page=origin+"/pet";
+  const old=origin+"/_next/static/old.js";
+  const next=origin+"/_next/static/next.js";
+  const css=origin+"/_next/static/next.css";
+  const entries=new Map([[page,"prior"],[old,"prior"]]);
+  const worker={
+    location:{origin,hostname:"example.com"},
+    cookieStore:{get:async(name:string)=>name==="metapet-pet-window"?{value:"open"}:null},
+    addEventListener:vi.fn(),
+  };
+  const cache={
+    match:async(url:string)=>entries.get(url),
+    put:async(url:string)=>{await new Promise(resolve=>setTimeout(resolve,3)); entries.set(url,"new");},
+    delete:async(request:Request|string)=>entries.delete(typeof request==="string"?request:request.url),
+    keys:async()=>[...entries.keys()].map(url=>({url})),
+  };
+  let interrupted=true;
+  const network=async(url:string)=>{
+    if(url===css && interrupted)throw Error("disconnected");
+    if(url===page)return {ok:true,url,headers:new Headers({"X-Pet-Shell":"consumer","content-type":"text/html"}),
+      clone:()=>({text:async()=>"<html></html>"})};
+    return new Response("asset");
+  };
+  const prepare=new Function("self","caches","fetch",generateServiceWorkerSource({emergencyNoop:false})+"\nreturn preparePet;")(
+    worker,{open:async()=>cache},network);
+  await expect(prepare([next,css])).rejects.toThrow();
+  await new Promise(resolve=>setTimeout(resolve,15));
+  expect([...entries]).toEqual([[page,"prior"],[old,"prior"]]);
+  interrupted=false;
+  await prepare([next,css]);
+  expect(entries.get(page)).toBe("new");
+  expect(entries.has(old)).toBe(false);
+  expect(entries.get(next)).toBe("new");
+  expect(entries.get(css)).toBe("new");
+});

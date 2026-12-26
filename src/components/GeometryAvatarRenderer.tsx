@@ -15,10 +15,9 @@ import {
 } from "@/lib/geometry/projection";
 import { deriveHeptaProfile, type HeptaProfileV2 } from "@/lib/heptaProfile";
 import { usePetRegistryStore, type PetRecordV2 } from "@/lib/registry";
-import { useAlive, useAliveActive, useAlivePaused } from "@/pet/alive/AliveContext";
+import { useAlive, useAliveActive, useAlivePaused, useAliveReducedMotion } from "@/pet/alive/AliveContext";
 import { AliveGeometryMotion } from "@/pet/alive/LiveEffects";
 import { useTouchNervousSystem } from "@/pet/interaction";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useGeometryBehavior } from "@/pet/behavior/useGeometryBehavior";
 import { DEFAULT_VITALS } from "@metapet/core/vitals";
 import { getCumulativeEvolutionUpgrade } from "@/evolution/stageUpgrades";
@@ -81,9 +80,9 @@ export function GeometryAvatarRenderer({
   const alive = useAlive();
   const paused = useAlivePaused();
   const performing = useAliveActive();
-  const osReduced = useReducedMotion();
+  const reduced = useAliveReducedMotion();
   const resting = careAppearance === "cocoon";
-  const reduceMotion = osReduced || paused || resting;
+  const reduceMotion = reduced || paused || resting;
   const aliveStage = useRef<HTMLDivElement>(null);
   const touch = useTouchNervousSystem({ stageRef: aliveStage, sealed: !alive || paused,
     reducedMotion: reduceMotion, onPerformanceGesture: alive?.gesture });
@@ -164,7 +163,7 @@ export function GeometryAvatarRenderer({
     reduceMotion,
     lastAction,
     lastActionAt,
-    paused: !animated || movement !== undefined,
+    paused: !animated || paused || movement !== undefined,
   });
 
   // Evolution presentation. The Sri Yantra engine is a checksum-locked sprite

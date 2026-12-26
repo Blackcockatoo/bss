@@ -157,3 +157,21 @@ it("reads inside the lock, honours erase and survives interrupted storage writes
   expect(data.size).toBe(0);
   expect(b.read().memory).toBeNull();
 });
+
+it("keeps the last saved habits visible after a failed update and allows retry", async () => {
+  let raw=JSON.stringify({...blank,play:6});
+  let full=true;
+  vi.stubGlobal("localStorage",{
+    getItem:()=>raw, setItem:(_:string,v:string)=>{if(full)throw Error("quota");raw=v;},
+  });
+  vi.stubGlobal("navigator",{locks:{request:async(_:string,task:()=>void)=>task()}});
+  const store=habitStore("synthetic");
+  await store.change("enable");
+  await store.change({activity:"play",garden:false});
+  expect(store.read().error).toBeTruthy();
+  expect(store.read().memory?.play).toBe(6);
+  full=false;
+  await store.change({activity:"play",garden:false});
+  expect(store.read().memory?.play).toBe(9);
+  expect(store.read().error).toBe("");
+});

@@ -34,7 +34,7 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
   favouriteObject: string; store: ReturnType<typeof habitStore>; moment: Instinct; onErase: () => void;
 }) {
   const [lab,setLab] = useState(false);
-  const { memory, error } = useSyncExternalStore(store.subscribe, store.read, store.server);
+  const { memory, error, retryEnable } = useSyncExternalStore(store.subscribe, store.read, store.server);
   const best = memory && favourite(memory);
   return <details className="mx-3 my-2 rounded-2xl border border-teal-200/20 bg-slate-950/80 px-4 text-sm text-slate-200" data-genesis="">
     <summary className="min-h-11 cursor-pointer py-3 font-medium text-teal-100">Pet habits
@@ -42,7 +42,7 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
     </summary>
     <p>Hold or stroke your pet, double tap, tap a beat or show it the floating light. Repeated play can shape greetings and quiet moments.</p>
     <p className="my-2 text-slate-300">Optional. Five preferences stay in this browser for this pet. No gesture history. Time away changes none of them.</p>
-    {error && <p role="status">{error}</p>}
+    {error && <p role="alert" className="my-2 text-amber-200">{error}</p>}
     {memory && <>
       <dl className="grid grid-cols-2 gap-2 py-2">
         {activities.map(key => <div key={key}>
@@ -61,9 +61,9 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
     </div>
     <button type="button" className="my-2 min-h-11 rounded-xl border border-teal-200/50 px-4 text-teal-100"
       onClick={() => {
-        if (memory || error) { onErase(); void store.change("erase"); }
+        if (memory || (error && !retryEnable)) { onErase(); void store.change("erase"); }
         else void store.change("enable");
-      }}>{memory || error ? "Erase and switch off habits" : "Remember pet habits"}</button>
+      }}>{memory || (error && !retryEnable) ? "Erase and switch off habits" : "Remember pet habits"}</button>
     <p className="mb-3 text-xs text-slate-300">Greeting side has its own switch in Living interactions above.</p>
     <button type="button" aria-expanded={lab} className="min-h-11 text-amber-200 underline" onClick={()=>setLab(!lab)}>
       {lab ? "Close twin experiment" : "Run twin experiment"}

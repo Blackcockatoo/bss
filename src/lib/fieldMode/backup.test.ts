@@ -167,3 +167,25 @@ describe("Field Mode local backup", () => {
     );
   });
 });
+
+it("restores the complete previous classroom when the final metadata write exceeds quota", () => {
+  const [roster, assignments] = FIELD_BACKUP_STORAGE_KEYS;
+  const old = JSON.stringify([{ id:"old",alias:"Gum",addedAt:1 }]);
+  const replacement = JSON.stringify([{ id:"new",title:"Patterns",createdAt:1 }]);
+  const storage = storageMock({[roster]:old, unrelated:"stay"});
+  const original = new Map(storage.state);
+  const quota = Math.max(old.length,replacement.length) + 4;
+  storage.setItem = (key,value) => {
+    const next = new Map(storage.state).set(key,value);
+    if ([...next.values()].join("").length > quota) throw new Error("quota");
+    storage.state.set(key,value);
+  };
+  const backup = createFieldBackup(storageMock());
+  backup.entries[assignments] = replacement;
+  expect(() => applyFieldBackup(storage,backup)).toThrow(/quota/);
+  expect(storage.state).toEqual(original);
+});
+
+it("rejects JSON null with the supported format guidance",()=>{
+  expect(()=>parseFieldBackup("null")).toThrow(/supported MetaPet/);
+});
