@@ -8,6 +8,7 @@ import { sampleTake, TAKE_LIMIT_CUES, TAKE_LIMIT_MS, type CueSource, type Perfor
 import { MovementPriority } from "@/pet/movement/movementVocabulary";
 import type { GreetingSide } from "./greetingHabit";
 import { seededUnit } from "@/pet/movement/movementScheduler";
+import { planSocialTurn, SOCIAL_START, type SocialAction, type SocialContext, type SocialReply } from "./social";
 
 export type AliveMode = "playful" | "calm" | "dance";
 export type Gesture = {
@@ -75,6 +76,7 @@ type DirectorConfig = {
   onActivity?: (activity: Activity) => void;
   learnedReply?: (activity: Activity) => string | undefined;
   onGreeting?: (side: GreetingSide) => void;
+  socialContext?: () => SocialContext;
 };
 const clock: Clock = {
   now: () => performance.now(), request: callback => requestAnimationFrame(callback), cancel: id => cancelAnimationFrame(id),
@@ -101,6 +103,12 @@ export function createDirector(config: DirectorConfig) {
   let last: PerformanceCue | null = null;
   let lastLook = -Infinity;
   const gestures = new Map<Gesture["kind"], number>();
+  let social = SOCIAL_START;
+  const socialListeners = new Set<() => void>();
+  function publishSocial(reply: SocialReply) {
+    social = reply.next;
+    for (const listener of socialListeners) listener();
+  }
 
   function publish(next: PerformanceSample | null) {
     if (sample !== next) {
@@ -152,6 +160,10 @@ export function createDirector(config: DirectorConfig) {
     const expression = getExpression(expressionId);
     if (!expression || paused || config.blocked() || (recording && options.source === "ambient")) return false;
     const now = timer.now();
+    // Give space is a temporary presentation boundary, never a care penalty.
+    if (options.source === "ambient" && config.socialContext &&
+        ((social.lastSignal === "space" && now - social.lastAt < 8000) ||
+         (social.stimulation >= 68 && now - social.lastAt < 4000))) return false;
     const current = timeline.cues.at(-1);
     // Intentional touches interrupt passive motion. Equal-priority gestures
     // can continue a rhythm. One active cue owns the performance channels.
@@ -205,6 +217,24 @@ export function createDirector(config: DirectorConfig) {
     experience(activity: Activity) {
       if (!paused && !recording && !config.blocked()) config.onActivity?.(activity);
     },
+    getSocial: () => social,
+    subscribeSocial(listener: () => void) {
+      socialListeners.add(listener);
+      return () => { socialListeners.delete(listener); };
+    },
+    resetSocial() {
+      social = SOCIAL_START;
+      for (const listener of socialListeners) listener();
+    },
+    socialAction(action: SocialAction) {
+      if (!config.socialContext || paused || recording || config.blocked()) return false;
+      const reply = planSocialTurn(social, action, .5, config.socialContext(), config.personality, config.seed, timer.now(), mode);
+      if (!reply || !play(reply.expression, { source: "touch", intensity: reply.intensity, record: false })) return false;
+      pendingPair = false;
+      for (const listener of stageTapListeners) listener(null);
+      publishSocial(reply);
+      return true;
+    },
     gesture(gesture: Gesture) {
       if (gesture.kind !== "hover") pendingPair = false;
       if (gesture.tapAt !== undefined && !config.blocked()) {
@@ -230,12 +260,25 @@ export function createDirector(config: DirectorConfig) {
       const activity = activityOf(gesture.kind);
       const learned = activity && !recording && mode === "playful" && !config.reduced() && count % 2 === 0
         ? config.learnedReply?.(activity) : undefined;
-      const accepted = play(learned ?? variation ?? gestureExpression(gesture, mode, config.personality), {
+      const context = !recording ? config.socialContext?.() : undefined;
+      const reply = context ? planSocialTurn(social, gesture.kind, gesture.intensity, context, config.personality, config.seed, timer.now(), mode) : null;
+      // Resting bodies must not be woken by a social performance.
+      if (context?.resting) return false;
+      // Persistent, opt-in activity habits still have a voice when the creature is receptive.
+      const useLearned = learned && reply && reply.next.stimulation < 55 &&
+        context && context.energy >= 40 && context.mood >= 35 &&
+        gesture.kind !== "swipe" && gesture.kind !== "release";
+      const expression = (useLearned ? learned : undefined) ?? reply?.expression ?? learned ?? variation ?? gestureExpression(gesture, mode, config.personality);
+      const accepted = play(expression, {
         source: "touch", direction: gesture.direction,
-        intensity: .79 + clamp(gesture.intensity, 0, 1) * .46,
+        intensity: reply?.intensity ?? .79 + clamp(gesture.intensity, 0, 1) * .46,
         duration: gesture.kind === "release" ? 830 : undefined,
       });
       if (accepted) {
+        if (reply) publishSocial(useLearned ? { ...reply, next: {
+          ...reply.next, recent: [expression, ...social.recent].slice(0, 2),
+          description: "A familiar response to an activity your pet has learned.",
+        } } : reply);
         // Let the beat recogniser disambiguate a pair from the first two taps of a rhythm.
         if (activity === "play" && gesture.tapAt !== undefined && stageTapListeners.size) {
           pendingPair = !recording;

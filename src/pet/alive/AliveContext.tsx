@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
 import { SoftSounds } from "./SoftSounds";
+import { SocialPlay } from "./SocialPlay";
 import { PhysicsEnvironments } from "./PhysicsEnvironments";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
 import { useWardrobeStore } from "@/lib/addons/wardrobeStore";
@@ -189,6 +190,10 @@ export function AliveProvider({ record, form, editing, children, controls, resti
         (!directorVoicesCare(form) && !!state.lastAction && now - state.lastActionAt < CARE_RESPONSE_MS);
     },
     reduced: () => guardian.current || matchMedia("(prefers-reduced-motion: reduce)").matches,
+    socialContext: () => {
+      const { vitals } = useStore.getState();
+      return { energy: vitals.energy, mood: vitals.mood, resting: scene.current.resting || scene.current.drawing };
+    },
     onActivity: activity => {
       if (scene.current.resting || scene.current.drawing) return;
       recent.current = activity;
@@ -388,6 +393,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
             </div>
             {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
+          {!editing && <SocialPlay director={director} disabled={paused || resting || drawing} />}
           {controls}
           <Habits store={store} moment={moment} favouriteObject={signatureOf(signature).object} onErase={resetEpisode} />
         </div>
