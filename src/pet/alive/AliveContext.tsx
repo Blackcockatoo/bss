@@ -4,6 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useFigureEight } from "./useFigureEight";
 import { MoonlitGarden } from "./MoonlitGarden";
 import { SoftSounds } from "./SoftSounds";
+import { createRuntime } from "../unfathomable/runtime";
+import { createMemory } from "../unfathomable/memory";
+import { MemoryControls } from "../unfathomable/MemoryControls";
+import { DreamLab } from "../unfathomable/DreamLab";
+import { Observatory } from "../unfathomable/Observatory";
 import { SocialPlay } from "./SocialPlay";
 import { PhysicsEnvironments } from "./PhysicsEnvironments";
 import { OLD_VIC_MANTLE_ID } from "@/lib/addons/oldVicMantle";
@@ -151,6 +156,9 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   const clock = useRef({ stage: record.evolution.state, ceremonyUntil: 0, editing });
   const signature = companionSignature(record.genome);
   const [store] = useState(() => habitStore(record.petId));
+  const [memory] = useState(() => createMemory(record.petId));
+  const [runtime] = useState(() => createRuntime({ signature, personality: record.traits.personality, memory }));
+  useEffect(() => memory.subscribe(() => { if (!memory.read()) runtime.reset(); }), [memory, runtime]);
   const recent = useRef<Activity | null>(null);
   const scene = useRef({ garden, drawing, resting });
   useEffect(() => { scene.current = { garden, drawing, resting }; }, [garden, drawing, resting]);
@@ -178,7 +186,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
   }, []);
   const place = habitat(signature.seed, time.getHours(), time.getMonth(), garden);
   const [director] = useState(() => createDirector({
-    signature,
+    signature, runtime,
     form, personality: record.traits.personality, embodiment: deriveMoss60Embodiment(record.genome), seed: seedFor(getGenomeVisualFingerprint(record.genome)),
     blocked: () => {
       const state = useStore.getState();
@@ -220,7 +228,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       setStageStatus("Draw two sideways eights in one stroke, starting near the centre.");
       return;
     }
-    const played = director.play("mirror-eight", { source: "touch", intensity: .68 });
+    const played = director.play("mirror-eight", { source: "touch", intensity: .68, stimulus: { signal: "shape", learn: true } });
     setStageStatus(played ? "Your companion echoed the figure eight." : "Figure eight recognised. Your companion is resting.");
     setDrawing(false);
   }, drawing && !editing);
@@ -260,7 +268,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
     if (scene.current.resting || useStore.getState().vitals.energy < 40) return;
     const best = director.getMode() === "playful" && favourite(store.read().memory ?? blank);
     director.play(best ? rituals[best].greeting : direction ? "curious" : playful ? "hello" : "peace", {
-      source: "ambient", intensity: playful ? .77 : .57,
+      source: "ambient", stimulus: { signal: "hello" }, intensity: playful ? .77 : .57,
       duration: direction ? 910 : playful ? 1350 : 1700,
       direction: direction || undefined,
     });
@@ -301,10 +309,24 @@ export function AliveProvider({ record, form, editing, children, controls, resti
           next.quietTurns = 1;
           next.mood = "playing";
         }
+        const improvise = !scene.current.resting && next.intent !== "ritual" && next.intent !== "retreat" &&
+          next.intent !== "rest" && !previous.current.quietTurns && previous.current.mood !== "resting" &&
+          next.drives.stimulation < 69 && director.getMode() === "playful" && vitals.mood >= 35;
+        const object = next.object === "firefly" ? "light" : next.object === "raindrop" ? "rain" : "seed";
         if (!scene.current.drawing && director.play(next.expression, {
+          stimulus: { signal: next.object !== previous.current.object ? object : "still", object, improvise },
           travel: next.travel,
           source: "ambient", intensity: next.intensity, direction: next.direction, duration: next.duration,
         })) {
+          const live = runtime.last();
+          if (live && improvise) {
+            const intent = live.pose.intent;
+            next.expression = live.played;
+            next.intent = intent === "settle" ? "rest" : intent === "echo" ? "ritual" : intent === "share" ? "approach" : intent;
+            next.mood = intent === "settle" ? "settling" : intent === "echo" || intent === "play" ? "playing" : "watching";
+            next.direction = live.pose.side;
+            next.quietTurns = intent === "play" || intent === "echo" ? 1 : 0;
+          }
           index++;
           previous.current = next;
           sequence.current = [];
@@ -344,7 +366,7 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       document.removeEventListener("visibilitychange", onVisibility);
       director.stop();
     };
-  }, [director, reduced, signature, store, welcome]);
+  }, [director, reduced, runtime, signature, store, welcome]);
   return <Context.Provider value={director}>
     <MotionContext.Provider value={{ guardianReduced, setGuardianReduced }}>
     <SceneContext.Provider value={{ garden, toggleGarden: () => setGarden(open => !open), setRhythmStatus: setStageStatus }}>
@@ -388,7 +410,9 @@ export function AliveProvider({ record, form, editing, children, controls, resti
               {!resting && !editing && !drawing && <Habitat place={place} moment={moment}
                 still={paused || reduced || !stageVisible} inspect={() => {
                   const cue = place.rain ? "splash" : place.light === "moonlight" ? "stargazing" : "discovery";
-                  const played = director.play(cue, { source: "touch", direction: moment.direction, record: false });
+                  const played = director.play(cue, { source: "touch", direction: moment.direction, record: false,
+                    stimulus: { signal: place.rain ? "rain" : place.light === "moonlight" ? "light" : "seed",
+                      x: moment.direction * .82, y: -.25, learn: true } });
                   if (played) director.experience("explore");
                   setStageStatus(played ? (place.rain ? "A little splash!" : place.light === "moonlight"
                     ? "Your pet followed the firefly." : "Your pet inspected the seed.") : "Your pet is settling.");
@@ -398,6 +422,15 @@ export function AliveProvider({ record, form, editing, children, controls, resti
             {physicsOpen && !editing && <PhysicsEnvironments director={director} />}
           </div>
           {!editing && <SocialPlay director={director} disabled={paused || resting || drawing} />}
+          {!editing && <DreamLab seed={signature.seed} personality={director.personality}
+            paused={paused || resting || drawing} reduced={reduced} onSignal={(signal, x, y) => {
+              director.play(signal === "rain" ? "splash" : "social-inspect", {
+                source: "touch", record: false, direction: x < 0 ? -1 : 1,
+                stimulus: { signal, x, y, learn: true },
+              });
+            }}/>}
+          <MemoryControls store={memory} />
+          {process.env.NODE_ENV === "development" && <Observatory runtime={runtime}/>}
           {controls}
           <Habits store={store} moment={moment} favouriteObject={signatureOf(signature).object} onErase={resetEpisode} />
         </div>

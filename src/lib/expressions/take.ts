@@ -76,12 +76,18 @@ export function sampleCue(cue: PerformanceCue, elapsed: number, personality: Per
 }
 
 /** The latest cue owns the face. Carry the previous pose across the interruption. */
-export function sampleTake(take: PerformanceTake, elapsed: number, personality: PersonalityTraits, seed: number, reduced = false) {
+export function sampleTake(take: PerformanceTake, elapsed: number, personality: PersonalityTraits, seed: number,
+  reduced = false, compose?: (sample: PerformanceSample, now: number) => PerformanceSample) {
   const i = take.cues.findLastIndex(cue => cue.at <= elapsed);
   if (i < 0) return null;
-  const current = sampleCue(take.cues[i], elapsed, personality, seed, reduced);
+  // Compose each side before crossfading so interrupted gestures release smoothly.
+  const read = (cue: PerformanceCue) => {
+    const frame = sampleCue(cue, elapsed, personality, seed, reduced);
+    return frame && compose && !reduced ? compose(frame, elapsed) : frame;
+  };
+  const current = read(take.cues[i]);
   if (!current || i < 1 || reduced || elapsed - current.cue.at >= TAKE_BLEND_MS) return current;
-  const previous = sampleCue(take.cues[i - 1], elapsed, personality, seed);
+  const previous = read(take.cues[i - 1]);
   if (!previous) return current;
   const blend = smooth((elapsed - current.cue.at) / TAKE_BLEND_MS);
   const from = weightedFrame(previous);

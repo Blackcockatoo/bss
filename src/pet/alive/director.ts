@@ -1,3 +1,4 @@
+import type { Runtime, Stimulus } from "../unfathomable/runtime";
 import { activityOf, type Activity } from "./genesis";
 import { TAU, wave, type MathSignature } from "@/lib/moss60/living/core";
 import type { Moss60Embodiment } from "@/lib/moss60/embodiment";
@@ -17,6 +18,7 @@ export type Gesture = {
   direction: -1 | 1;
   greetingSide?: GreetingSide;
   tapAt?: number;
+  x?: number; y?: number;
 };
 
 export const CUE_PRIORITY: Record<CueSource, MovementPriority> = {
@@ -66,7 +68,7 @@ const touchVariations: Partial<Record<Gesture["kind"], readonly string[]>> = {
   swipe: ["spin-out", "blue-streak", "wobbly"],
 };
 
-type CueOptions = { travel?: number; source: CueSource; duration?: number; intensity?: number; direction?: -1 | 1; record?: boolean; replay?: Pick<PerformanceCue, "intensity" | "exaggeration"> };
+type CueOptions = { stimulus?: Stimulus; travel?: number; source: CueSource; duration?: number; intensity?: number; direction?: -1 | 1; record?: boolean; replay?: Pick<PerformanceCue, "intensity" | "exaggeration"> };
 type Clock = { now: () => number; request: (f: FrameRequestCallback) => number; cancel: (id: number) => void };
 type DirectorConfig = {
   form: PetForm; personality: PersonalityTraits; seed: number;
@@ -76,6 +78,7 @@ type DirectorConfig = {
   onActivity?: (activity: Activity) => void;
   learnedReply?: (activity: Activity) => string | undefined;
   onGreeting?: (side: GreetingSide) => void;
+  runtime?: Runtime;
   socialContext?: () => SocialContext;
 };
 const clock: Clock = {
@@ -137,7 +140,8 @@ export function createDirector(config: DirectorConfig) {
     }
     if (now - lastTick >= 33 && (!reduced || sample?.cue !== timeline.cues.at(-1))) {
       lastTick = now;
-      const pose = sampleTake(timeline, now, config.personality, config.seed, reduced);
+      const pose = sampleTake(timeline, now, config.personality, config.seed, reduced,
+        !reduced && !recording ? config.runtime?.compose : undefined);
       const signature = config.signature;
       if (pose && signature && !reduced && pose.cue.source === "ambient") {
         const phase = TAU * (now - pose.cue.at) / signature.periodMs;
@@ -159,7 +163,7 @@ export function createDirector(config: DirectorConfig) {
   }
 
   function play(expressionId: string, options: CueOptions) {
-    const expression = getExpression(expressionId);
+    let expression = getExpression(expressionId);
     if (!expression || paused || config.blocked() || (recording && options.source === "ambient")) return false;
     const now = timer.now();
     // Give space is a temporary presentation boundary, never a care penalty.
@@ -173,12 +177,34 @@ export function createDirector(config: DirectorConfig) {
     if (current && now < current.at + current.duration &&
       (options.source === "ambient" || (incoming < CUE_PRIORITY[current.source] &&
         !(options.source === "touch" && current.source === "music")))) return false;
+    // Plan only after all priority gates pass. Ambient cues can improvise.
+    // Directed actions, music timing, takes and care keep their authored cues.
+    const stimulus = options.stimulus ?? (options.source === "music" ? { signal: "beat" as const } : undefined);
+    const context = stimulus && !recording && config.runtime ? config.socialContext?.() : undefined;
+    const response = context && stimulus && (!context.resting || stimulus.signal === "shape")
+      ? config.runtime?.propose({ ...stimulus, energy: context.energy, mood: context.mood, mode,
+          ambient: options.source === "ambient" }, now) : undefined;
+    let duration = options.duration;
+    let direction = options.direction;
+    if (response && stimulus?.improvise && !config.reduced()) {
+      const improvised = getExpression(response.expression);
+      if (improvised) {
+        expression = improvised;
+        expressionId = response.expression;
+        direction = response.pose.side;
+        duration = (duration ?? expression.duration) / response.pose.tempo;
+      }
+    } else if (response && options.source === "touch" && !duration) {
+      duration = durationMs(expression, DEFAULT_SETTINGS, config.personality) /
+        ((config.embodiment?.expressionPace ?? 1) * response.pose.tempo);
+    }
     const cue: PerformanceCue = {
       at: now, expressionId, source: options.source,
-      duration: Math.round(clamp(options.duration ?? durationMs(expression, DEFAULT_SETTINGS, config.personality) / (config.embodiment?.expressionPace ?? 1), 120, 5000)),
+      duration: Math.round(clamp(duration ?? durationMs(expression, DEFAULT_SETTINGS, config.personality) / (config.embodiment?.expressionPace ?? 1), 120, 5000)),
       intensity: options.replay?.intensity ?? clamp(intensity * (options.intensity ?? 1) * (config.embodiment?.expressionStrength ?? 1) * (mode === "calm" ? .68 : 1), .45, 1.45),
-      exaggeration: options.replay?.exaggeration ?? exaggeration, direction: options.direction ?? 1,
+      exaggeration: options.replay?.exaggeration ?? exaggeration, direction: direction ?? 1,
     };
+    if (response) config.runtime?.accept(response, cue, !!stimulus?.learn);
     if (options.source !== "ambient" && options.record !== false) last = cue;
     if (recording && options.record !== false && options.source !== "ambient" && recording.cues.length < TAKE_LIMIT_CUES &&
       now - recording.start <= TAKE_LIMIT_MS) {
@@ -225,6 +251,7 @@ export function createDirector(config: DirectorConfig) {
       return () => { socialListeners.delete(listener); };
     },
     resetSocial() {
+      config.runtime?.reset();
       social = SOCIAL_START;
       invitedTurn = -1;
       lastInviteAt = -Infinity;
@@ -241,7 +268,7 @@ export function createDirector(config: DirectorConfig) {
           context.resting || context.energy < 45 || context.mood < 40 || social.stimulation >= 55) return false;
       const expression = social.offer === "play" ? "social-echo" :
         social.offer === "discover" ? "social-inspect" : "social-settle";
-      if (!play(expression, { source: "ambient", intensity: .65, record: false })) return false;
+      if (!play(expression, { source: "ambient", stimulus: { signal: "peer" }, intensity: .65, record: false })) return false;
       invitedTurn = social.turns;
       lastInviteAt = now;
       social = { ...social, description: "Your companion offers a little gesture of its own." };
@@ -251,7 +278,8 @@ export function createDirector(config: DirectorConfig) {
     socialAction(action: SocialAction) {
       if (!config.socialContext || paused || recording || config.blocked()) return false;
       const reply = planSocialTurn(social, action, .5, config.socialContext(), config.personality, config.seed, timer.now(), mode);
-      if (!reply || !play(reply.expression, { source: "touch", intensity: reply.intensity, record: false })) return false;
+      if (!reply || !play(reply.expression, { source: "touch", intensity: reply.intensity, record: false,
+        stimulus: { signal: action, stimulation: reply.next.stimulation, learn: true } })) return false;
       pendingPair = false;
       for (const listener of stageTapListeners) listener(null);
       publishSocial(reply);
@@ -271,7 +299,8 @@ export function createDirector(config: DirectorConfig) {
         const current = timeline.cues.at(-1);
         if (config.reduced() || now - lastLook < 3000 ||
           (current && current.source !== "ambient" && now < current.at + current.duration)) return false;
-        const accepted = play("curious", { source: "ambient", intensity: .69, direction: gesture.direction });
+        const accepted = play("curious", { source: "ambient", intensity: .69, direction: gesture.direction,
+          stimulus: { signal: "hover", strength: gesture.intensity, x: gesture.x, y: gesture.y } });
         if (accepted) lastLook = now;
         return accepted;
       }
@@ -293,6 +322,8 @@ export function createDirector(config: DirectorConfig) {
       const expression = (useLearned ? learned : undefined) ?? reply?.expression ?? learned ?? variation ?? gestureExpression(gesture, mode, config.personality);
       const accepted = play(expression, {
         source: "touch", direction: gesture.direction,
+        stimulus: { signal: gesture.kind, x: gesture.x ?? gesture.direction * .58, y: gesture.y,
+          strength: gesture.intensity, stimulation: reply?.next.stimulation, learn: true },
         intensity: reply?.intensity ?? .79 + clamp(gesture.intensity, 0, 1) * .46,
         duration: gesture.kind === "release" ? 830 : undefined,
       });
@@ -319,7 +350,7 @@ export function createDirector(config: DirectorConfig) {
     isPaused: () => paused,
     setPaused(next: boolean) {
       paused = next;
-      if (next) { pendingPair = false; stop(); }
+      if (next) { pendingPair = false; config.runtime?.pause(); stop(); }
       for (const listener of policyListeners) listener();
     },
     getMode: () => mode,
@@ -334,7 +365,7 @@ export function createDirector(config: DirectorConfig) {
       const first = cues[0].at;
       return { version: 1, form: config.form, cues: cues.map(cue => ({ ...cue, at: cue.at - first })) };
     },
-    stop,
+    stop() { config.runtime?.pause(); stop(); },
   };
 }
 
