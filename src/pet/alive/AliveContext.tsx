@@ -279,6 +279,10 @@ export function AliveProvider({ record, form, editing, children, controls, resti
       window.clearTimeout(timeout);
       if (!visible.current || document.hidden || reduced || director.isPaused()) return;
       timeout = window.setTimeout(() => {
+        if (!scene.current.resting && !scene.current.drawing && director.offerSocialTurn()) {
+          schedule();
+          return;
+        }
         const { vitals } = useStore.getState();
         const now = new Date();
         const next = decide(previous.current, {

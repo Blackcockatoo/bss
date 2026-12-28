@@ -5,6 +5,7 @@ A presentation-only extension of Project ALIVE. The shared director interprets d
 ## Capability map
 - Five temperament styles: Mischievous, Affectionate, Inquisitive, Independent, Steady.
 - Contextual greeting, touch, play, discovery, quiet and space responses. Recent two-expression memory avoids repetitive poses; recent accepted turns permit a familiar greeting and an optional reciprocal suggestion.
+- A recent reciprocal exchange may produce one optional pet-led gesture through the existing ambient scheduler. No prompt after disengagement, no extra timer, no repeated nudging, no motion in reduced-motion mode.
 - Repeated high-intensity gestures increment a bounded stimulation value which decays with elapsed time. Gentle input reduces it. High stimulation and low vitals select quieter cues. Giving space suppresses ambient cues for eight seconds without writing care state.
 - Five shared original choreography cues: reciprocal bow, cheeky wag, shared discovery, double echo, settle. They use the existing expression contract and sampler for Auralia, Evolved and Geometry, with anticipation, peak, and return to neutral.
 - A mobile-friendly panel provides keyboard-accessible equivalents to direct gestures and a reset. Suggestions are optional and have no streak, score, reminder, penalty or exclusive unlock.

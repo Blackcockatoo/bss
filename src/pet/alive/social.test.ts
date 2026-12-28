@@ -49,6 +49,27 @@ describe("Project Rapport social behaviour", () => {
     }
   });
 
+  it("initiates at most one optional gesture after a reciprocal exchange, without an extra clock", () => {
+    let time = 0;
+    const director = createDirector({
+      form: "auralia", personality: p, seed: 0, socialContext: () => context,
+      blocked: () => false, reduced: () => false,
+      clock: { now: () => time, request: () => 1, cancel: () => {} },
+    });
+    director.socialAction("hello");
+    expect(director.offerSocialTurn()).toBe(false);
+    time = 1000;
+    director.socialAction("play");
+    time = 5000;
+    expect(director.offerSocialTurn()).toBe(true);
+    expect(director.getSocial().description).toMatch(/gesture of its own/);
+    expect(director.getSocial().turns).toBe(2);
+    time = 8000;
+    expect(director.offerSocialTurn()).toBe(false);
+    director.resetSocial();
+    expect(director.offerSocialTurn()).toBe(false);
+  });
+
   it("commits only accepted turns, keeps all three forms in the same director, and respects pause, priority and reset", () => {
     for (const form of ["auralia", "geometry", "evolved"] as const) {
       let time = 0, request: FrameRequestCallback | undefined;

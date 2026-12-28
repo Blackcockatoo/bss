@@ -104,6 +104,8 @@ export function createDirector(config: DirectorConfig) {
   let lastLook = -Infinity;
   const gestures = new Map<Gesture["kind"], number>();
   let social = SOCIAL_START;
+  let invitedTurn = -1;
+  let lastInviteAt = -Infinity;
   const socialListeners = new Set<() => void>();
   function publishSocial(reply: SocialReply) {
     social = reply.next;
@@ -224,7 +226,27 @@ export function createDirector(config: DirectorConfig) {
     },
     resetSocial() {
       social = SOCIAL_START;
+      invitedTurn = -1;
+      lastInviteAt = -Infinity;
       for (const listener of socialListeners) listener();
+    },
+    /** Reuse the ambient scheduler, never a second timer or a notification. */
+    offerSocialTurn() {
+      if (!config.socialContext || paused || recording || config.blocked() || config.reduced() || mode === "calm") return false;
+      const now = timer.now();
+      const elapsed = now - social.lastAt;
+      const context = config.socialContext();
+      if (!social.offer || social.turns < 2 || invitedTurn === social.turns ||
+          elapsed < 3500 || elapsed > 10000 || now - lastInviteAt < 18000 ||
+          context.resting || context.energy < 45 || context.mood < 40 || social.stimulation >= 55) return false;
+      const expression = social.offer === "play" ? "social-echo" :
+        social.offer === "discover" ? "social-inspect" : "social-settle";
+      if (!play(expression, { source: "ambient", intensity: .65, record: false })) return false;
+      invitedTurn = social.turns;
+      lastInviteAt = now;
+      social = { ...social, description: "Your companion offers a little gesture of its own." };
+      for (const listener of socialListeners) listener();
+      return true;
     },
     socialAction(action: SocialAction) {
       if (!config.socialContext || paused || recording || config.blocked()) return false;
