@@ -57,7 +57,7 @@ type State = ReturnType<typeof initial>;
 // effects. The predictor stores one successor per category, never an input sequence.
 export function createBrain(rawSeed: number, p: PersonalityTraits, signature?: MathSignature, omit?: Mechanism | "cycle") {
   const seed = rawSeed >>> 0;
-  const enabled = (m: Mechanism) => m !== omit;
+  const enabled = (m: Mechanism | "cycle") => m !== omit;
   const disposition = {
     curiosity: scale(p.curiosity), pace: scale(p.energy), play: scale(p.playfulness),
     social: scale(p.social), affection: scale(p.affection), steadiness: scale(p.discipline),
