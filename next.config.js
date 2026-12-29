@@ -10,7 +10,28 @@ const SCHOOL_HOST_PATTERN = "(?:www\\.)?metapet\\.school";
 // fresh script nonce instead of 'unsafe-inline'. A second static CSP header
 // here would be enforced in addition to it.
 
+// The Dream laboratory is consumer-only. School and child-safe builds resolve
+// its panel to an empty stand-in, so its code and styles are never emitted.
+const schoolOrChildSafeBuild =
+  `${process.env.NEXT_PUBLIC_APP_PROFILE ?? ""}`.trim().toLowerCase() === "schools" ||
+  ["1", "true", "yes"].includes(`${process.env.NEXT_PUBLIC_CHILD_SAFE_BASELINE ?? ""}`.trim().toLowerCase());
+
 const nextConfig = {
+  webpack(config) {
+    if (schoolOrChildSafeBuild) {
+      // Next resolves the "@/" alias before resolve.alias entries, so swap the
+      // module after resolution instead.
+      const path = require("path");
+      const webpack = require("next/dist/compiled/webpack/webpack").webpack;
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /dreamlab[\\/]DreamLabPanel$/,
+          path.join(__dirname, "src/pet/dreamlab/DreamLabPanel.excluded.tsx"),
+        ),
+      );
+    }
+    return config;
+  },
   ...(isStaticExport ? { output: "export" } : {}),
   turbopack: {
     root: __dirname,

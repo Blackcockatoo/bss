@@ -7,6 +7,11 @@ import { objectAt, type Instinct } from "./instinct";
 import styles from "./Habitat.module.css";
 
 import TwinLab from "./TwinLab";
+import dynamic from "next/dynamic";
+// Consumer-only Dream laboratory fold-out, loaded lazily. In school and
+// child-safe builds, next.config.js swaps it for an empty stand-in, so none of
+// the Dream laboratory code or styles is emitted there.
+const DreamLabPanel = dynamic(() => import("@/pet/dreamlab/DreamLabPanel"));
 const titles = { gentle: "Gentle touch", play: "Play", explore: "Exploring", rhythm: "Rhythm" };
 const lights = { moonlight: "#bbc1ff", gold: "#ffbe7b", daylight: "#82ecdc" };
 
@@ -69,5 +74,6 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
       {lab ? "Close twin experiment" : "Run twin experiment"}
     </button>
     {lab && <TwinLab />}
+    <DreamLabPanel />
   </details>;
 }
