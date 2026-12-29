@@ -41,9 +41,8 @@ export default function DreamPool() {
   const reduced = useAliveReducedMotion();
   const [group, setGroup] = useState(19);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const worldRef = useRef<ReturnType<typeof createGroupWorld> | null>(null);
-  if (!worldRef.current) worldRef.current = createGroupWorld(group);
-  const world = worldRef.current;
+  // One mutable world per mounted pool; group changes reset it in place.
+  const [world] = useState(() => createGroupWorld(19));
   const [item, setItem] = useState<PlaceKind>("seed");
   const [userPaused, setUserPaused] = useState(false);
   const [rain, setRain] = useState(false);
@@ -53,12 +52,13 @@ export default function DreamPool() {
   const still = petPaused || reduced || userPaused;
 
   // A new group starts a fresh pool with that group's seed.
-  useEffect(() => {
-    resetWorld(world, group);
+  function chooseGroup(next: number) {
+    const chosen = clampGroup(next);
+    resetWorld(world, chosen);
+    setGroup(chosen);
     setRain(false);
     setStatus(START_STATUS);
-    redrawRef.current();
-  }, [group, world]);
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -250,7 +250,7 @@ export default function DreamPool() {
           <select
             className={styles.select}
             value={group}
-            onChange={(event) => setGroup(clampGroup(Number(event.target.value)))}
+            onChange={(event) => chooseGroup(Number(event.target.value))}
           >
             {Array.from({ length: GROUP_COUNT }, (_, i) => (
               <option key={i + 1} value={i + 1}>{pad(i + 1)}</option>
@@ -260,7 +260,7 @@ export default function DreamPool() {
         <button
           type="button"
           className={styles.button}
-          onClick={() => setGroup((group % GROUP_COUNT) + 1)}
+          onClick={() => chooseGroup((group % GROUP_COUNT) + 1)}
         >
           Meet another group
           <ChevronRight size={15} aria-hidden="true" />

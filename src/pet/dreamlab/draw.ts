@@ -1,3 +1,4 @@
+/* eslint-disable prefer-const, @typescript-eslint/no-unused-expressions -- line-for-line port of the compiled Dream laboratory build. */
 // Dream laboratory canvas drawing, ported from the compiled offline build.
 import type { DreamWorld } from "./simulation";
 // Same sampler as the simulation (Moss60 sampleMath).

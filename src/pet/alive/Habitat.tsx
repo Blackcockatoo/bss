@@ -7,7 +7,17 @@ import { objectAt, type Instinct } from "./instinct";
 import styles from "./Habitat.module.css";
 
 import TwinLab from "./TwinLab";
-import DreamLabPanel from "@/pet/dreamlab/DreamLabPanel";
+import dynamic from "next/dynamic";
+// Consumer-only. The profile is read straight from process.env so school and
+// child-safe builds drop this import at build time and never ship the panel.
+// Plain comparisons only, so the production minifier folds this to a constant.
+const SCHOOL_OR_CHILD_SAFE_BUILD =
+  process.env.NEXT_PUBLIC_APP_PROFILE === "schools" ||
+  process.env.NEXT_PUBLIC_CHILD_SAFE_BASELINE === "true" ||
+  process.env.NEXT_PUBLIC_CHILD_SAFE_BASELINE === "1";
+const DreamLabPanel = SCHOOL_OR_CHILD_SAFE_BUILD
+  ? null
+  : dynamic(() => import("@/pet/dreamlab/DreamLabPanel"));
 const titles = { gentle: "Gentle touch", play: "Play", explore: "Exploring", rhythm: "Rhythm" };
 const lights = { moonlight: "#bbc1ff", gold: "#ffbe7b", daylight: "#82ecdc" };
 
@@ -70,6 +80,6 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
       {lab ? "Close twin experiment" : "Run twin experiment"}
     </button>
     {lab && <TwinLab />}
-    <DreamLabPanel />
+    {DreamLabPanel && <DreamLabPanel />}
   </details>;
 }

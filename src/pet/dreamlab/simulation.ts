@@ -1,3 +1,4 @@
+/* eslint-disable prefer-const, @typescript-eslint/no-unused-expressions -- line-for-line port of the compiled Dream laboratory build. */
 // Dream laboratory simulation, ported from Tom's compiled offline "Dream laboratory"
 // build (the only copy of it; no source exists in this repo). The logic is kept
 // line-for-line so the same group always behaves the same way. The seeded sampler
@@ -6,7 +7,7 @@ import { sampleMath } from "@/lib/moss60/living/core";
 
 const TAU = 2 * Math.PI;
 const G = sampleMath;
-var df = Object.freeze({
+const df = Object.freeze({
 		hello: 0,
 		play: 0,
 		discover: 0,
@@ -17,8 +18,8 @@ var df = Object.freeze({
 		seed: 0,
 	}),
 	hS = Object.keys(df);
-var sr = ["watch", "investigate", "play", "echo", "settle", "share"];
-var ka = (a, e = 0, t = 1) =>
+const sr = ["watch", "investigate", "play", "echo", "settle", "share"];
+const ka = (a, e = 0, t = 1) =>
 		Number.isFinite(a) ? Math.min(t, Math.max(e, a)) : e,
 	se = (a, e, t, l) => ka(a + (e - a) * (1 - Math.exp(-t / l))),
 	ue = (a) => ka(a / 100),
@@ -400,7 +401,7 @@ function cr(a, e, t?, l?) {
 		},
 	};
 }
-var pa = (a, e, t) => Math.max(e, Math.min(t, a)),
+const pa = (a, e, t) => Math.max(e, Math.min(t, a)),
 	gt = (a, e) => Math.hypot(a.x - e.x, a.y - e.y);
 function FL(a, e, t) {
 	let l = t ? Math.floor(G(a, 20 + t) * 4294967296) : a,

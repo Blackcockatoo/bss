@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getChildSafePolicy, isPathnameAllowedByPolicy } from "@/lib/childSafeBaseline";
@@ -17,19 +17,28 @@ describe("Dream laboratory stays consumer-only", () => {
     const stage = read("src/components/PetRuntimeStage.tsx");
     expect(stage).toMatch(/ENFORCE_CHILD_SAFE_BOUNDARY \|\|[\s\S]*metapet\\\.school[\s\S]*<AliveProvider/);
     const habitat = read("src/pet/alive/Habitat.tsx");
-    expect(habitat).toContain("<DreamLabPanel />");
+    expect(habitat).toContain("{DreamLabPanel && <DreamLabPanel />}");
+    // School builds drop the import entirely.
+    expect(habitat).toContain("const DreamLabPanel = SCHOOL_OR_CHILD_SAFE_BUILD");
+    expect(habitat).toContain("process.env.NEXT_PUBLIC_APP_PROFILE");
     // The panel lives in the Pet habits fold-out, next to the twin experiment.
     expect(habitat.indexOf("<DreamLabPanel />")).toBeGreaterThan(habitat.indexOf("{lab && <TwinLab />}"));
     expect(habitat.indexOf("<DreamLabPanel />")).toBeLessThan(habitat.indexOf("</details>"));
   });
 
   it("is not imported by any school or Field route", () => {
-    const { execSync } = require("node:child_process") as typeof import("node:child_process");
-    const hits = execSync("grep -rl 'dreamlab' src/app/schools src/app/school-game src/components/schools 2>/dev/null || true", {
-      cwd: process.cwd(),
-      encoding: "utf8",
-    }).trim();
-    expect(hits).toBe("");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      let entries: string[] = [];
+      try { entries = readdirSync(dir); } catch { return; }
+      for (const entry of entries) {
+        const path = join(dir, entry);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(tsx?|mjs|js)$/.test(entry) && /dreamlab|DreamLab/.test(readFileSync(path, "utf8"))) offenders.push(path);
+      }
+    };
+    for (const dir of ["src/app/schools", "src/app/school-game", "src/components/schools", "src/lib/schools"]) walk(join(process.cwd(), dir));
+    expect(offenders).toEqual([]);
   });
 
   it("loads the pool lazily and keeps it out of storage", () => {
