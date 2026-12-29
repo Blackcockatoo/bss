@@ -50,7 +50,8 @@ export function BeatReply({ director, controlClass, onStageStatus }: {
       }
       if (director.isPaused() || director.isReduced()) { finish(); return; }
       const delay = gaps[Math.min(index, gaps.length - 1)] ?? 360;
-      if (!director.play(reply.cue, { source: "touch", duration: Math.min(delay, 460), intensity: index === accent ? 1.02 : .78, record: false })) {
+      if (!director.play(reply.cue, { source: "touch", stimulus: index === 0 ? { signal: "rhythm", learn: true } : undefined,
+        duration: Math.min(delay, 460), intensity: index === accent ? 1.02 : .78, record: false })) {
         replying.current = false;
         report("The reply paused while your companion settles.");
         return;

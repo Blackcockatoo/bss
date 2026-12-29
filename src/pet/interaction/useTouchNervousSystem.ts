@@ -264,7 +264,8 @@ export function useTouchNervousSystem(
           const relativeX = bounds?.width ? (event.clientX - bounds.left) / bounds.width : .5;
           const greetingSide = relativeX < .4 ? -1 : relativeX > .6 ? 1 : 0;
           onPerformanceGesture?.({ kind: count === 1 ? "tap" : count === 2 ? "double-tap" : "rhythm",
-            intensity: Math.min(.85, .25 + count * .14), direction: count % 2 ? 1 : -1, greetingSide, tapAt: event.timeStamp });
+            intensity: Math.min(.85, .25 + count * .14), direction: count % 2 ? 1 : -1, greetingSide, tapAt: event.timeStamp,
+            x: relativeX * 2 - 1, y: bounds?.height ? (event.clientY - bounds.top) * 2 / bounds.height - 1 : 0 });
           dispatch("gesture-tap", now);
         } else if (!runFiredRef.current.swipe && window.isFastSwipe) {
           onGesture?.("swipe");
@@ -323,7 +324,8 @@ export function useTouchNervousSystem(
         if (hoverAt.current !== null && now - hoverAt.current >= 380 && !contactRef.current) {
           hoverAt.current = null;
           if (!gateRef.current.reducedMotion && normalized.region !== "outside")
-            onPerformanceGesture?.({ kind: "hover", intensity: .5, direction: normalized.stageX < 0 ? -1 : 1 });
+            onPerformanceGesture?.({ kind: "hover", intensity: Math.min(1, velocityRef.current.velocity),
+              x: normalized.stageX, y: normalized.stageY, direction: normalized.stageX < 0 ? -1 : 1 });
         }
 
         // Smooth velocity/direction from the last committed sample.

@@ -76,14 +76,23 @@ export function sampleCue(cue: PerformanceCue, elapsed: number, personality: Per
 }
 
 /** The latest cue owns the face. Carry the previous pose across the interruption. */
-export function sampleTake(take: PerformanceTake, elapsed: number, personality: PersonalityTraits, seed: number, reduced = false) {
+export function sampleTake(take: PerformanceTake, elapsed: number, personality: PersonalityTraits, seed: number,
+  reduced = false, compose?: (sample: PerformanceSample, now: number) => PerformanceSample) {
   const i = take.cues.findLastIndex(cue => cue.at <= elapsed);
   if (i < 0) return null;
-  const current = sampleCue(take.cues[i], elapsed, personality, seed, reduced);
-  if (!current || i < 1 || reduced || elapsed - current.cue.at >= TAKE_BLEND_MS) return current;
-  const previous = sampleCue(take.cues[i - 1], elapsed, personality, seed);
+  // Compose each side before crossfading so interrupted gestures release smoothly.
+  const read = (cue: PerformanceCue) => {
+    const frame = sampleCue(cue, elapsed, personality, seed, reduced);
+    return frame && compose && !reduced ? compose(frame, elapsed) : frame;
+  };
+  const current = read(take.cues[i]);
+  // A live touch should take the lead in one 30 Hz frame. Recorded takes
+  // and passive cues keep their original crossfade and playback timing.
+  const blendMs = compose && current?.cue.source === "touch" ? 66 : TAKE_BLEND_MS;
+  if (!current || i < 1 || reduced || elapsed - current.cue.at >= blendMs) return current;
+  const previous = read(take.cues[i - 1]);
   if (!previous) return current;
-  const blend = smooth((elapsed - current.cue.at) / TAKE_BLEND_MS);
+  const blend = smooth((elapsed - current.cue.at) / blendMs);
   const from = weightedFrame(previous);
   const to = weightedFrame(current);
   const lerp = (a: number, b: number) => a + (b - a) * blend;
