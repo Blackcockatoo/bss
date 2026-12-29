@@ -48,14 +48,14 @@ function initial() {
       playfulness: .45, fatigue: .16, receptivity: .5, familiarity: .1, interest: .48 },
     x: 0, y: 0, turn: 0, phase: 0, effort: 0, pulse: 0, objectPull: 0, partner: 0,
     last: "still" as Signal, before: "still" as Signal, lastCue: "", penultimateCue: "",
-    repetition: 0, inhibition: zero(), forecast: {} as Partial<Record<Signal, Signal>>,
+    ownTurns: [] as Intent[], repetition: 0, inhibition: zero(), forecast: {} as Partial<Record<Signal, Signal>>,
   };
 }
 type State = ReturnType<typeof initial>;
 
 // The only clock is active time supplied by the caller. A rejected proposal has no
 // effects. The predictor stores one successor per category, never an input sequence.
-export function createBrain(rawSeed: number, p: PersonalityTraits, signature?: MathSignature, omit?: Mechanism) {
+export function createBrain(rawSeed: number, p: PersonalityTraits, signature?: MathSignature, omit?: Mechanism | "cycle") {
   const seed = rawSeed >>> 0;
   const enabled = (m: Mechanism) => m !== omit;
   const disposition = {
@@ -122,6 +122,24 @@ export function createBrain(rawSeed: number, p: PersonalityTraits, signature?: M
       scores[key] -= inhibition[key] * .68;
     }
     const sheltered = gentle || scale(input.stimulation ?? 0) >= .68 || energy < .4 || mood < .35 || input.mode === "calm";
+    // A recurring sequence of the creature's own actions can spring a rut.
+    // Let a close competitor win after three cycles. Strong drives, directed
+    // exchanges and recovery still take precedence over variation.
+    let cycle: Intent | undefined;
+    if (!sheltered && enabled("cycle") && s === "still") {
+      const history = old.ownTurns;
+      for (let period = 2; period <= 6; period++) {
+        const start = history.length - Math.max(12, period * 3);
+        if (start < 0) break;
+        let n = start + period;
+        while (n < history.length && history[n] === history[n - period]) n++;
+        if (n === history.length) {
+          cycle = history[n - period];
+          scores[cycle] -= .25;
+          break;
+        }
+      }
+    }
     const intent = sheltered ? "settle" : intents.reduce((a, b) => scores[a] >= scores[b] ? a : b);
     inhibition[intent] = limit(inhibition[intent] + .78);
     const side: 1 | -1 = Math.sin(phase + tooth * .85) * d.handedness < 0 ? -1 : 1;
@@ -136,10 +154,12 @@ export function createBrain(rawSeed: number, p: PersonalityTraits, signature?: M
     const choices = enabled("contrast") ? cues.filter(id => id !== old.lastCue && id !== old.penultimateCue) : cues;
     const expression = choices[Math.floor(limit(.47 * tooth + .26 * (1 + Math.sin(phase)), 0, .999) * choices.length)];
     const result = { intent, pose, affect, scores, expression, signal: s, familiar, surprise, refrain, cadence,
-      reason: sheltered ? "quiet or recovery" : intent === "echo" && refrain ? "returning pattern" :
+      reason: sheltered ? "quiet or recovery" :
+        cycle && cycle !== intent && scores[cycle] + .25 > scores[intent] ? "leaving a repeated pattern" : intent === "echo" && refrain ? "returning pattern" :
         intent === "investigate" && objectPull > .25 ? "unfinished discovery" :
         intent === "echo" && cadence > .25 ? "recent rhythm" : "strongest drive" };
     const next: State = {
+      ownTurns: [...old.ownTurns.slice(-17), intent],
       affect, x, y, turn, phase, inhibition, repetition, pulse: intent === "echo" ? cadence * .36 : cadence,
       effort: limit(effort + (intent === "play" || intent === "echo" ? .64 : intent === "settle" ? -.4 : .04)),
       objectPull: intent === "investigate" ? 0 : object ? 1 : objectPull,

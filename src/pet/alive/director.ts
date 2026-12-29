@@ -150,9 +150,9 @@ export function createDirector(config: DirectorConfig) {
         const reach = (travel.get(pose.cue) ?? 0) * Math.sin(Math.PI * (now - pose.cue.at) / pose.cue.duration);
         publish({ ...pose, frame: {
           ...pose.frame,
-          x: pose.frame.x + 7 * sway + reach,
+          x: clamp(pose.frame.x + 7 * sway + reach, -40, 40),
           gazeX: clamp(pose.frame.gazeX + reach / 32, -1, 1),
-          y: pose.frame.y + 6 * breath,
+          y: clamp(pose.frame.y + 6 * breath, -45, 34),
           squash: clamp(pose.frame.squash + .035 * breath, -.25, .25),
         } });
       } else {

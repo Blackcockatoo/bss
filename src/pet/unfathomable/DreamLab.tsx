@@ -194,10 +194,8 @@ function Pool({ seed, personality, paused, reduced, onSignal }: Props) {
     let blooms = world.blooms;
     draw.current = () => {
       if (w && h) paint(ctx, background, world, w, h);
-      if (blooms !== world.blooms) {
-        blooms = world.blooms;
-        setStatus("The three visitors opened a seed into light.");
-      }
+      if (world.blooms > blooms) setStatus("The three visitors opened a seed into light.");
+      blooms = world.blooms;
     };
     function resize() {
       if (!el || !sky || !ctx) return;

@@ -312,9 +312,12 @@ export function AliveProvider({ record, form, editing, children, controls, resti
         const improvise = !scene.current.resting && next.intent !== "ritual" && next.intent !== "retreat" &&
           next.intent !== "rest" && !previous.current.quietTurns && previous.current.mood !== "resting" &&
           next.drives.stimulation < 69 && director.getMode() === "playful" && vitals.mood >= 35;
+        const recovering = next.intent === "retreat" || next.intent === "rest" ||
+          !!previous.current.quietTurns || previous.current.mood === "resting";
         const object = next.object === "firefly" ? "light" : next.object === "raindrop" ? "rain" : "seed";
         if (!scene.current.drawing && director.play(next.expression, {
-          stimulus: { signal: next.object !== previous.current.object ? object : "still", object, improvise },
+          stimulus: { signal: recovering ? "quiet" : next.object !== previous.current.object ? object : "still",
+            object, improvise, stimulation: next.drives.stimulation },
           travel: next.travel,
           source: "ambient", intensity: next.intensity, direction: next.direction, duration: next.duration,
         })) {

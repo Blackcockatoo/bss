@@ -86,10 +86,13 @@ export function sampleTake(take: PerformanceTake, elapsed: number, personality: 
     return frame && compose && !reduced ? compose(frame, elapsed) : frame;
   };
   const current = read(take.cues[i]);
-  if (!current || i < 1 || reduced || elapsed - current.cue.at >= TAKE_BLEND_MS) return current;
+  // A live touch should take the lead in one 30 Hz frame. Recorded takes
+  // and passive cues keep their original crossfade and playback timing.
+  const blendMs = compose && current?.cue.source === "touch" ? 66 : TAKE_BLEND_MS;
+  if (!current || i < 1 || reduced || elapsed - current.cue.at >= blendMs) return current;
   const previous = read(take.cues[i - 1]);
   if (!previous) return current;
-  const blend = smooth((elapsed - current.cue.at) / TAKE_BLEND_MS);
+  const blend = smooth((elapsed - current.cue.at) / blendMs);
   const from = weightedFrame(previous);
   const to = weightedFrame(current);
   const lerp = (a: number, b: number) => a + (b - a) * blend;

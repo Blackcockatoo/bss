@@ -30,8 +30,8 @@ Each selector received 100 turns at a nominal three seconds per turn, with energ
 
 | Outcome | ALIVE | Unfathomable |
 | --- | ---: | ---: |
-| Mean distinct cue IDs per run | 12.81 | 20.17 |
-| Mean distinct ordered adjacent cue pairs per run | 52.77 | 64.30 |
+| Mean distinct cue IDs per run | 12.81 | 20.63 |
+| Mean distinct ordered adjacent cue pairs per run | 52.77 | 66.69 |
 | Cue matched either of its last two, out of 6,336 opportunities | 626 | 0 |
 
 More available expressions contribute to diversity. The zero is a direct consequence of excluding the two most recent cues. Neither result establishes a human preference.
@@ -63,3 +63,11 @@ Each row compares the complete model to one run with only the named feature disa
 - A separate set of 96 synthetic signatures passed 13,824 sampled frame checks across six intentions. Mean added displacement during investigation fell from 5.51 to 2.13 viewBox units when fatigue increased from zero to one.
 
 These are deterministic software experiments. They leave actual frame rate, visible response latency, memory use on a phone, offline installation, animation appeal and long-term player experience to runtime and human testing.
+
+## Refinement and runtime checks
+
+A bounded 18-intention history reduces the priority of the next repeating choice during quiet autonomous exploration. With this refinement the longest measured period-four sequence dropped from 48 to 13 turns. The first motif above still occurred. Distinct four-intention motifs that subsequently broke rose from 31 to 49. This experimental detector does not prove that every possible cycle will break. The two most recent cues are excluded from the autonomous selector.
+
+The runtime tests check cue priority, recording independence, recovery, reduced motion and diagnostic history bounds. A local development browser run at 390 px exercised all three bodies, pause and step, editable/erasable interests, and preserved pet identity during disconnected play. The pool rendered at about 29 FPS with motion enabled and zero automatic frames under reduced motion. Twelve tap-to-DOM-cue measurements ranged from 21 to 778 ms; the largest delay exceeded the proposed 120 ms target. No fetch, XHR, ping or WebSocket requests were observed during the disconnected tests. These are browser emulation results, not physical phone results.
+
+The dream world comparison (24 groups over 300 simulated seconds) measured phase coherence 0.536 uncoupled versus 0.791 coupled, 315 versus 325 cooperative blooms, and 2,797 delayed echoes with coupling enabled. A 40-minute simulated pool heap probe with explicit collection retained roughly 7.36–7.40 MB node heap; this is not a mobile browser memory measurement.

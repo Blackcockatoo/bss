@@ -118,8 +118,8 @@ describe("Unfathomable deterministic comparison", () => {
     }
   });
   it("looks for four-intention motifs which repeat three times, then break without a new input", () => {
-    const episodes: number[] = [];
-    for (const omit of [undefined, "effort"] as const) {
+    const episodes: number[] = [], lengths: number[] = [];
+    for (const omit of [undefined, "effort", "cycle"] as const) {
       let found = 0, longest = 0;
       for (const { p, seed, signature } of cases) {
         const b = createBrain(seed, p, signature, omit);
@@ -144,9 +144,11 @@ describe("Unfathomable deterministic comparison", () => {
       }
       console.info("Motifs", omit ?? "full", { found, longest });
       episodes.push(found);
+      lengths.push(longest);
       expect(longest).toBeLessThan(100);
     }
     expect(episodes[0]).toBeGreaterThan(episodes[1]);
+    expect(lengths[0]).toBeLessThan(lengths[2]);
   });
   it("replays identical histories and separates different histories on a common probe", () => {
     let differences = 0;
