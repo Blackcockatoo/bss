@@ -8,16 +8,10 @@ import styles from "./Habitat.module.css";
 
 import TwinLab from "./TwinLab";
 import dynamic from "next/dynamic";
-// Consumer-only. The profile is read straight from process.env so school and
-// child-safe builds drop this import at build time and never ship the panel.
-// Plain comparisons only, so the production minifier folds this to a constant.
-const SCHOOL_OR_CHILD_SAFE_BUILD =
-  process.env.NEXT_PUBLIC_APP_PROFILE === "schools" ||
-  process.env.NEXT_PUBLIC_CHILD_SAFE_BASELINE === "true" ||
-  process.env.NEXT_PUBLIC_CHILD_SAFE_BASELINE === "1";
-const DreamLabPanel = SCHOOL_OR_CHILD_SAFE_BUILD
-  ? null
-  : dynamic(() => import("@/pet/dreamlab/DreamLabPanel"));
+// Consumer-only Dream laboratory fold-out, loaded lazily. In school and
+// child-safe builds, next.config.js swaps it for an empty stand-in, so none of
+// the Dream laboratory code or styles is emitted there.
+const DreamLabPanel = dynamic(() => import("@/pet/dreamlab/DreamLabPanel"));
 const titles = { gentle: "Gentle touch", play: "Play", explore: "Exploring", rhythm: "Rhythm" };
 const lights = { moonlight: "#bbc1ff", gold: "#ffbe7b", daylight: "#82ecdc" };
 
@@ -80,6 +74,6 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
       {lab ? "Close twin experiment" : "Run twin experiment"}
     </button>
     {lab && <TwinLab />}
-    {DreamLabPanel && <DreamLabPanel />}
+    <DreamLabPanel />
   </details>;
 }

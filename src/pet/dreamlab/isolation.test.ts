@@ -17,10 +17,8 @@ describe("Dream laboratory stays consumer-only", () => {
     const stage = read("src/components/PetRuntimeStage.tsx");
     expect(stage).toMatch(/ENFORCE_CHILD_SAFE_BOUNDARY \|\|[\s\S]*metapet\\\.school[\s\S]*<AliveProvider/);
     const habitat = read("src/pet/alive/Habitat.tsx");
-    expect(habitat).toContain("{DreamLabPanel && <DreamLabPanel />}");
-    // School builds drop the import entirely.
-    expect(habitat).toContain("const DreamLabPanel = SCHOOL_OR_CHILD_SAFE_BUILD");
-    expect(habitat).toContain("process.env.NEXT_PUBLIC_APP_PROFILE");
+    expect(habitat).toContain("<DreamLabPanel />");
+    expect(habitat).toContain('dynamic(() => import("@/pet/dreamlab/DreamLabPanel"))');
     // The panel lives in the Pet habits fold-out, next to the twin experiment.
     expect(habitat.indexOf("<DreamLabPanel />")).toBeGreaterThan(habitat.indexOf("{lab && <TwinLab />}"));
     expect(habitat.indexOf("<DreamLabPanel />")).toBeLessThan(habitat.indexOf("</details>"));
@@ -39,6 +37,18 @@ describe("Dream laboratory stays consumer-only", () => {
     };
     for (const dir of ["src/app/schools", "src/app/school-game", "src/components/schools", "src/lib/schools"]) walk(join(process.cwd(), dir));
     expect(offenders).toEqual([]);
+  });
+
+  it("is swapped for an empty stand-in in school and child-safe builds", () => {
+    const config = read("next.config.js");
+    expect(config).toContain("if (schoolOrChildSafeBuild)");
+    expect(config).toContain("NormalModuleReplacementPlugin");
+    expect(config).toContain("DreamLabPanel.excluded.tsx");
+    expect(config).toMatch(/NEXT_PUBLIC_APP_PROFILE[\s\S]*"schools"/);
+    expect(config).toContain("NEXT_PUBLIC_CHILD_SAFE_BASELINE");
+    const excluded = read("src/pet/dreamlab/DreamLabPanel.excluded.tsx");
+    expect(excluded).toContain("return null");
+    expect(excluded).not.toMatch(/import|DreamPool|simulation/);
   });
 
   it("loads the pool lazily and keeps it out of storage", () => {
