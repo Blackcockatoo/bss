@@ -7,6 +7,7 @@ import { objectAt, type Instinct } from "./instinct";
 import styles from "./Habitat.module.css";
 
 import TwinLab from "./TwinLab";
+import DreamLabPanel from "@/pet/dreamlab/DreamLabPanel";
 const titles = { gentle: "Gentle touch", play: "Play", explore: "Exploring", rhythm: "Rhythm" };
 const lights = { moonlight: "#bbc1ff", gold: "#ffbe7b", daylight: "#82ecdc" };
 
@@ -69,5 +70,6 @@ export function Habits({ store, moment, favouriteObject, onErase }: {
       {lab ? "Close twin experiment" : "Run twin experiment"}
     </button>
     {lab && <TwinLab />}
+    <DreamLabPanel />
   </details>;
 }
